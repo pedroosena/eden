@@ -1,0 +1,106 @@
+import React, { useState, useRef, useCallback, useMemo } from "react";
+
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  FlatList,
+  Button,
+} from "react-native";
+import {
+  BottomSheetModal 
+} from '@gorhom/bottom-sheet'
+
+
+import HeaderIcons from "../../components/headerIcons/HeaderIcons";
+import ThemedView from "../../components/themedComponents/ThemedView";
+import HeaderTitle from "../../components/headerTitle/HeaderTitle";
+import SearchBar from "../../components/searchBar/SearchBar";
+import TrailItem from "../../components/trailItem/TrailItem";
+
+import { FontAwesome6, Entypo } from "@expo/vector-icons";
+import ThemedText from "../../components/themedComponents/ThemedText";
+import styles from "./styles";
+import { useTheme } from "../../contexts/ThemeContext";
+
+import { getTrilhas, getLembretes } from "../../../dbTemp";
+import ReminderItem from "../../components/reminderItem/ReminderItem";
+import SettingsModal from "../../components/settingsModal/SettingsModal";
+
+export default function Home() {
+  const { theme } = useTheme();
+
+  const [expandTrials, setExpandTrials] = useState(false);
+
+  const trilhas = getTrilhas();
+  const lembretes = getLembretes();
+
+  //modal
+  const settingsModalRef = useRef<BottomSheetModal>(null);
+  const snapPoints = useMemo(() => ["40%"], []);
+
+  const handlePresentModalPress = useCallback(() => {
+    settingsModalRef.current?.present();
+  }, []);
+
+  
+  return (
+    <ThemedView>
+      <SettingsModal ref={settingsModalRef} snapPoints={snapPoints}/>
+
+      <HeaderIcons onPress={handlePresentModalPress} />
+
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 150 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <HeaderTitle />
+        <SearchBar />
+
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Trilhas iniciadas</ThemedText>
+          <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
+            <FontAwesome6 name="expand" size={20} color={theme.title} />
+          </TouchableOpacity>
+        </View>
+
+        {expandTrials ? (
+          <>
+            {trilhas.map((item, index) => (
+              <TrailItem key={index} data={item} horizontal={false} />
+            ))}
+
+            <ThemedText>Sua trilha chegou ao fim...</ThemedText>
+          </>
+        ) : (
+          <FlatList
+            data={trilhas}
+            renderItem={({ item }) => (
+              <TrailItem data={item} horizontal={true} />
+            )}
+            horizontal={true}
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => String(item.nome)}
+          />
+        )}
+
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Seus lembretes</ThemedText>
+          <TouchableOpacity onPress={() => {}}>
+             <Entypo name="dots-three-vertical" size={20} color={theme.title} />
+          </TouchableOpacity>
+        </View>
+
+        {lembretes.map((item, index) => (
+          <ReminderItem
+            key={index}
+            item={item}
+            index={index}
+            onChange={() => {}}
+          />
+        ))}
+      </ScrollView>
+    </ThemedView>
+  );
+}
