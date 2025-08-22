@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useMemo } from "react";
+import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
 
 import {
   View,
@@ -7,11 +7,9 @@ import {
   TouchableOpacity,
   FlatList,
   Button,
+  Alert,
 } from "react-native";
-import {
-  BottomSheetModal 
-} from '@gorhom/bottom-sheet'
-
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
 import HeaderIcons from "../../components/headerIcons/HeaderIcons";
 import ThemedView from "../../components/themedComponents/ThemedView";
@@ -27,9 +25,12 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/settingsModal/SettingsModal";
+import { useAuth } from "../../contexts/AuthContext";
+
 
 export default function Home() {
   const { theme } = useTheme();
+  const { user } = useAuth();
 
   const [expandTrials, setExpandTrials] = useState(false);
 
@@ -44,10 +45,10 @@ export default function Home() {
     settingsModalRef.current?.present();
   }, []);
 
-  
+
   return (
     <ThemedView>
-      <SettingsModal ref={settingsModalRef} snapPoints={snapPoints}/>
+      <SettingsModal ref={settingsModalRef} snapPoints={snapPoints} />
 
       <HeaderIcons onPress={handlePresentModalPress} />
 
@@ -55,7 +56,7 @@ export default function Home() {
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
       >
-        <HeaderTitle />
+        <HeaderTitle title={"Olá, " + user?.name} subtitle="Lorem Ipsum is simply dummy text" />
         <SearchBar />
 
         <View style={styles.titleContainer}>
@@ -88,7 +89,7 @@ export default function Home() {
         <View style={styles.titleContainer}>
           <ThemedText type="title">Seus lembretes</ThemedText>
           <TouchableOpacity onPress={() => {}}>
-             <Entypo name="dots-three-vertical" size={20} color={theme.title} />
+            <Entypo name="dots-three-vertical" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
 

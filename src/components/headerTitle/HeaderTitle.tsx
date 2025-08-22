@@ -5,14 +5,14 @@ import ThemedText from "../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
 
-export default function HeaderTitle() {
+export default function HeaderTitle({ title, subtitle}: {title: string, subtitle: string}) {
   const { theme } = useTheme();
   return (
     <View style={styles.container}>
       <ThemedText type="title" style={[{ color: theme.primary }, styles.title]}>
-        Olá, Usuário!
+        {title}
       </ThemedText>
-      <ThemedText type="subtitle">Lorem Ipsum is simply dummy text </ThemedText>
+      <ThemedText type="subtitle">{subtitle} </ThemedText>
     </View>
   );
 }
