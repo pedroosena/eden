@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 
 
-const getHortoterapiaStyles = (Colors) => StyleSheet.create({
+const getTherapyStyles = (Colors) => StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
