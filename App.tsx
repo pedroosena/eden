@@ -8,6 +8,9 @@ import { useFonts } from "expo-font";
 import Routes from "./src/routes/routes";
 import ThemeProvider from "./src/contexts/ThemeContext";
 
+import LoginRoutes from "./src/routes/loginRoutes";
+import { AuthProvider } from "./src/contexts/AuthContext";
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     "Lexend-Black": require("./assets/fonts/Lexend-Black.ttf"),
@@ -26,7 +29,13 @@ export default function App() {
       <BottomSheetModalProvider>
         <NavigationContainer>
           <ThemeProvider>
-            <Routes />
+            <AuthProvider>
+              {
+                //<Routes />}
+                //
+              }
+              <Routes />
+            </AuthProvider>
           </ThemeProvider>
         </NavigationContainer>
       </BottomSheetModalProvider>

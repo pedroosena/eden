@@ -1,0 +1,93 @@
+import { View, Text, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
+import React, { useState } from "react";
+
+import ThemedView from "../../components/themedComponents/ThemedView";
+import ThemedText from "../../components/themedComponents/ThemedText";
+
+import styles from "./styles";
+import CompleteLogo from "../../../assets/svg/CompleteLogo";
+import { useTheme } from "../../contexts/ThemeContext";
+import colors from "../../../constants/colors";
+import { useNavigation } from "@react-navigation/native";
+import { supabase } from "../../lib/supabase";
+
+export default function SignIn() {
+  const { theme } = useTheme();
+  const navigation = useNavigation();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit() {
+    if (email == "" || password == "") {
+      Alert.alert("Criar conta", "Preencha todos os campos");
+      return;
+    }
+
+    setLoading(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false)
+
+    if (error){
+      Alert.alert("Login", error.message);
+
+    }
+  }
+
+  return (
+    
+    <ThemedView style={styles.container}>
+      
+      <CompleteLogo />
+
+      <View style={{ width: "85%" }}>
+        <ThemedText style={[{ color: theme.primary }]}>E-mail</ThemedText>
+        <ThemedView type="foreground" style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+          />
+        </ThemedView>
+      </View>
+
+      <View style={{ width: "85%" }}>
+        <ThemedText style={[{ color: theme.primary }]}>Senha</ThemedText>
+        <ThemedView type="foreground" style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+          />
+        </ThemedView>
+      </View>
+
+      <TouchableOpacity
+        style={[styles.button, { backgroundColor: theme.primary }]}
+        onPress={onSubmit}
+      >
+        <ThemedText style={{ color: "#fff" }}>Entrar</ThemedText>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.button, { backgroundColor: colors.brown }]}
+        onPress={() => navigation.navigate("SignUp")}
+      >
+        <ThemedText style={{ color: "#fff" }}>Cadastrar</ThemedText>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.button, { backgroundColor: theme.foreground }]}
+        onPress={onSubmit}
+      >
+        <ThemedText>Entrar com google</ThemedText>
+      </TouchableOpacity>
+    </ThemedView>
+  );
+}

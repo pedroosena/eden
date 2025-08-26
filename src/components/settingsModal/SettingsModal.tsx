@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, Alert } from "react-native";
 import React, { useCallback, useContext } from "react";
 
 import {
@@ -14,9 +14,12 @@ import { Fontisto } from "@expo/vector-icons";
 
 import styles from "./styles";
 import { ThemeContext, useTheme } from "../../contexts/ThemeContext";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();
+  const { setAuth } = useAuth();
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -29,6 +32,17 @@ export default function SettingsModal({ ref, snapPoints }) {
     []
   );
 
+  async function onLogout() {
+        ref.current?.dismiss();
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      Alert.alert("Sair", "Erro ao sair da conta")
+    }
+
+  }
+
   return (
     <>
       <BottomSheetModal
@@ -38,7 +52,7 @@ export default function SettingsModal({ ref, snapPoints }) {
         index={1}
         enablePanDownToClose={true}
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
-        backgroundStyle={{backgroundColor: theme.background}}
+        backgroundStyle={{ backgroundColor: theme.background }}
       >
         <BottomSheetView>
           <View style={styles.container}>
@@ -63,6 +77,11 @@ export default function SettingsModal({ ref, snapPoints }) {
                 <ThemedText type="subtitle">Alterar seus dados</ThemedText>
               </Pressable>
             </View>
+
+            <Pressable style={{width: "100%", justifyContent: "center", alignItems: "center", marginTop: 20}}
+             onPress={onLogout}>
+              <ThemedText type="title">Sair</ThemedText>
+            </Pressable>
           </View>
         </BottomSheetView>
       </BottomSheetModal>

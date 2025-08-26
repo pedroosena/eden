@@ -1,0 +1,2 @@
+export const supaUrl = "https://rzrkzjttctoabzrdpylg.supabase.co";
+export const anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6cmt6anR0Y3RvYWJ6cmRweWxnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ2NDI3NTgsImV4cCI6MjA3MDIxODc1OH0.fMiST--9DAhrsfXVyyD8OCGeD6jJqbI0M2dtJkIH0rI";
