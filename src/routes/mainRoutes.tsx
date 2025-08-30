@@ -17,6 +17,9 @@ import Home from "../pages/home/Home";
 import Plants from "../pages/plants/Plants";
 import Therapy from "../pages/therapy/Therapy";
 import Sustainability from "../pages/sustainability/Sustainability";
+import { useCallback, useMemo, useRef } from "react";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import NewPlantingModal from "../components/newPlantingModal/NewPlantingModal";
 
 const Tabs = createBottomTabNavigator();
 
@@ -60,98 +63,112 @@ const TabIcon = ({
 };
 
 export default function MainRoutes() {
+  //modal
+  const newPlantingModalRef = useRef<BottomSheetModal>(null);
+  const snapPoints = useMemo(() => ["70%", "100%"], []);
+
+  const handleOpenModal = useCallback(() => {
+    newPlantingModalRef.current?.present();
+  }, []);
+
   return (
-    <Tabs.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarStyle: styles.tabBar,
-        tabBarBackground: () => (
-          <View style={{ alignItems: "center", width: "100%" }}>
-            <TabBarBackground />
-          </View>
-        ),
-        tabBarButton: (props) => <Pressable {...props} android_ripple={null} />,
-      }}
-    >
-      <Tabs.Screen
-        name="Home"
-        component={Home}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              icon={<MaterialIcons name="home" size={25} color="#fff" />}
-            />
-          ),
-        }}
-      />
+    <>
+      <NewPlantingModal ref={newPlantingModalRef} snapPoints={snapPoints} />
 
-      <Tabs.Screen
-        name="Plants"
-        component={Plants}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              icon={
-                <Image
-                  source={require("../../assets/icons/plant-icon.png")}
-                  width={27}
-                  height={23}
-                  resizeMode="contain"
-                />
-              }
-            />
-          ),
-        }}
-      />
-
-      <Tabs.Screen
-        name="New"
-        component={() => null}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <FontAwesome5 name="plus" size={25} color="#fff" />
+      <Tabs.Navigator
+        screenOptions={{
+          headerShown: false,
+          tabBarShowLabel: false,
+          tabBarStyle: styles.tabBar,
+          tabBarBackground: () => (
+            <View style={{ alignItems: "center", width: "100%" }}>
+              <TabBarBackground />
+            </View>
           ),
           tabBarButton: (props) => (
-            <CustomTabBarButton {...props} onPress={() => console.log("i")} />
+            <Pressable {...props} android_ripple={null} />
           ),
         }}
-      />
+      >
+        <Tabs.Screen
+          name="Home"
+          component={Home}
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                icon={<MaterialIcons name="home" size={25} color="#fff" />}
+              />
+            ),
+          }}
+        />
 
-      <Tabs.Screen
-        name="Therapy"
-        component={Therapy}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              icon={
-                <FontAwesome5
-                  name="hand-holding-heart"
-                  size={20}
-                  color="#fff"
-                />
-              }
-            />
-          ),
-        }}
-      />
+        <Tabs.Screen
+          name="Plants"
+          component={Plants}
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                icon={
+                  <Image
+                    source={require("../../assets/icons/plant-icon.png")}
+                    width={27}
+                    height={23}
+                    resizeMode="contain"
+                  />
+                }
+              />
+            ),
+          }}
+        />
 
-      <Tabs.Screen
-        name="Sustainability"
-        component={Sustainability}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              icon={<FontAwesome5 name="recycle" size={20} color="#fff" />}
-            />
-          ),
-        }}
-      />
-    </Tabs.Navigator>
+        <Tabs.Screen
+          name="New"
+          component={() => null}
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <FontAwesome5 name="plus" size={25} color="#fff" />
+            ),
+            tabBarButton: (props) => (
+              <CustomTabBarButton {...props} onPress={() => handleOpenModal()} />
+            ),
+          }}
+        />
+
+        <Tabs.Screen
+          name="Therapy"
+          component={Therapy}
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                icon={
+                  <FontAwesome5
+                    name="hand-holding-heart"
+                    size={20}
+                    color="#fff"
+                  />
+                }
+              />
+            ),
+          }}
+        />
+
+        <Tabs.Screen
+          name="Sustainability"
+          component={Sustainability}
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                icon={<FontAwesome5 name="recycle" size={20} color="#fff" />}
+              />
+            ),
+          }}
+        />
+      </Tabs.Navigator>
+    </>
   );
 }
 

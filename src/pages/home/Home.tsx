@@ -26,6 +26,7 @@ import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
+import { getTrails } from "../../../services/trailService";
 
 
 export default function Home() {
@@ -33,6 +34,7 @@ export default function Home() {
   const { user } = useAuth();
 
   const [expandTrials, setExpandTrials] = useState(false);
+
 
   const trilhas = getTrilhas();
   const lembretes = getLembretes();
@@ -44,6 +46,20 @@ export default function Home() {
   const handlePresentModalPress = useCallback(() => {
     settingsModalRef.current?.present();
   }, []);
+
+  const [trails, setTrails] = useState(null);
+
+useEffect(() => {
+  async function fetchTrails() {
+    if (!user?.id) return;
+
+    const result = await getTrails(user.id);
+    console.log("trails", result); // aqui você vê se deu certo
+    setTrails(result);
+  }
+
+  fetchTrails();
+}, [user?.id]);
 
 
   return (
@@ -66,9 +82,10 @@ export default function Home() {
           </TouchableOpacity>
         </View>
 
+
         {expandTrials ? (
           <>
-            {trilhas.map((item, index) => (
+            {trails?.map((item, index) => (
               <TrailItem key={index} data={item} horizontal={false} />
             ))}
 
@@ -76,13 +93,13 @@ export default function Home() {
           </>
         ) : (
           <FlatList
-            data={trilhas}
-            renderItem={({ item }) => (
+            data={trails}
+            renderItem={({ item, index }) => (
               <TrailItem data={item} horizontal={true} />
-            )}
+            )}""
             horizontal={true}
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item.nome)}
+            keyExtractor={(item) => String(item.id)}
           />
         )}
 
