@@ -1,0 +1,111 @@
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import React from "react";
+import ThemedText from "../../themedComponents/ThemedText";
+import Icon from "../../../../assets/icons";
+import { useTheme } from "../../../contexts/ThemeContext";
+import colors from "../../../../constants/colors";
+import { FontAwesome5 } from "@expo/vector-icons"
+
+export default function SunlightStep({ data, onNext, onBack }) {
+  const { theme } = useTheme();
+
+  const descriptions = {
+    "full sun":
+      " Isso significa que ela precisa de luz solar direta por pelo menos 6 horas por dia. O lugar perfeito para ela são jardins e varandas!",
+    "part shade":
+      "Isso significa que ela precisa de luz solar filtrada OU sol direto por 3 a 6 horas por dia, com preferência em horários de sol mais fraco, como pela manhã ou ao fim da tarde. O lugar perfeito para ela são sacadas com cobertura parcial, ambientes próximos a janelas bem iluminadas!",
+    "full shade":
+      "Isso significa que ela precisa apenas de luz solar filtrada ou artificial. O lugar perfeito para ela são ambientes internos com pouca luz natural.",
+  };
+
+  const sunlight = data.sunlight[0]?.toLowerCase();
+
+  return (
+    <View style={styles.container}>
+      <View style={[styles.header, { borderColor: theme.foreground }]}>
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Luz solar</ThemedText>
+
+          <View style={styles.nextButton}>
+            <FontAwesome5 name="step-forward" size={10} color="#fff" />
+          </View>
+        </View>
+
+        <ThemedText>
+        O tipo de sombra ideal para a sua planta é{" "}
+        <ThemedText style={{ color: colors.green }}>
+          {sunlight}!
+        </ThemedText>
+      </ThemedText>
+      </View>
+
+      
+      <ThemedText style={styles.text}>{descriptions[sunlight]}</ThemedText>
+
+      <Image source={require("../../../../assets/images/image_placeholder.png")} style={styles.image}/>
+      
+
+      <View style={styles.buttonsContainer}>
+        <TouchableOpacity style={[styles.button]} onPress={onBack}>
+          <ThemedText style={{ color: "#fff" }} type="text">
+            Voltar
+          </ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={[styles.button]} onPress={onNext}>
+          <ThemedText style={{ color: "#fff" }} type="text">
+            Proximo
+          </ThemedText>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center",
+    paddingBottom: 50,
+  },
+  header: {
+    paddingVertical: 20,
+    marginBottom: 10,
+    borderBottomWidth: 1,
+
+  },
+  titleContainer: {
+    flexDirection: "row",
+    gap: 5,
+    alignItems: "center",
+    marginBottom: 5,
+  },
+  nextButton: {
+    backgroundColor: colors.green,
+    height: 20,
+    width: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+  },
+  image: {
+    height: 150,
+    marginTop: 10,
+    width: "100%",
+    marginBottom: 10,
+  },
+  buttonsContainer: {
+    flexDirection: "row",
+    gap: 20,
+    alignItems: "center",
+  },
+  button: {
+    backgroundColor: colors.green,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 10,
+    borderTopLeftRadius: 10,
+    borderBottomRightRadius: 10,
+    width: 100,
+  },
+});
