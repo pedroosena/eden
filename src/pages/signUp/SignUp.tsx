@@ -64,7 +64,7 @@ export default function SignUp() {
       <ThemedText type="title" style={[{ color: theme.primary }]}>
         Cadastro
       </ThemedText>
-      <ThemedText type="subtitle">Seu jardim com Éden começa aqui!</ThemedText>
+      <ThemedText type="subtitle">Seu jardim com o Éden começa aqui!</ThemedText>
 
       <View style={styles.form}>
         <View style={{ width: "100%" }}>
