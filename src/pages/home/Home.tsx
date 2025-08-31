@@ -96,7 +96,7 @@ useEffect(() => {
             data={trails}
             renderItem={({ item, index }) => (
               <TrailItem data={item} horizontal={true} />
-            )}""
+            )}
             horizontal={true}
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => String(item.id)}

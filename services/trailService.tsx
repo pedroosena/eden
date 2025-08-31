@@ -2,7 +2,7 @@ import { supabase } from "../src/lib/supabase";
 
 export async function savePlant(data) {
   const { data: plant, error } = await supabase
-    .from("plants")
+    .from('plants')
     .upsert({
       id: data.id,
       common_name: data.common_name,
@@ -56,6 +56,7 @@ export async function createTrail(userId, plantData, step) {
     console.log("Error creating trail", error.message);
   }
 }
+
 
 export async function getTrails(userId) {
 

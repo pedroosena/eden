@@ -6,9 +6,14 @@ import {
   Alert,
   ActivityIndicator,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import { useNavigation } from "@react-navigation/native";
+
+
+import perenual from "../../../services/api";
+import { perenualKey } from "../../../services/api";
+
 
 import ThemedView from "../../components/themedComponents/ThemedView";
 import ThemedText from "../../components/themedComponents/ThemedText";
@@ -19,6 +24,9 @@ import colors from "../../../constants/colors";
 import { supabase } from "../../lib/supabase";
 import Icon from "../../../assets/icons";
 import { QuizItem } from "../../components/quizItem/QuizItem";
+import { savePlant } from "../../../services/trailService";
+
+
 
 export default function SignUp() {
   const { theme } = useTheme();
@@ -50,44 +58,72 @@ export default function SignUp() {
       Alert.alert("Por favor, selecione todas as opções antes de enviar.");
       return "";
     }
-
-    const spaceIndex = avaliableSpace.title.indexOf(selectedSpace);
-    const experienceIndex = gardeningExperience.title.indexOf(selectedExperience);
-  
     const request =
-      avaliableSpace.apiValue[spaceIndex] +
-      gardeningExperience.apiValue[experienceIndex];
-
+      selectedSpace +
+      selectedExperience
     return request;
   }
 
-  async function onSubmit() {
-      if (!selectedSpace || !selectedExperience) {
-        Alert.alert("Selecione todas as opções antes de enviar.");
-        return;
-      }
+async function onSubmit() {
+  if (!selectedSpace || !selectedExperience) {
+    Alert.alert("Selecione todas as opções antes de enviar.");
+    return;
+  }
 
-      setLoading(true);
+  setLoading(true);
+  const query = buildApiRequest();
+  console.log(query);
 
+  try {
+    const response = await fetch(
+      `https://perenual.com/api/v2/species-list?key=${perenualKey}${query}`
+    );
+    console.log("onSubmit: species-list chamado");
+
+    const data = await response.json();
+    const lista = Array.isArray(data?.data) ? data.data : data;
+
+    if (!Array.isArray(lista)) {
+      console.error("Formato inesperado da resposta:", data);
+      return;
+    }
+
+    
+    for (const planta of lista) {
       try {
-        const query = buildApiRequest();
+        const detailResponse = await fetch(
+          `https://perenual.com/api/v2/species/details/${planta.id}?key=${perenualKey}`
+        );
+        const plantData = await detailResponse.json();
 
-        const response = await fetch(`https://perenual.com/api/v2/species-list?key=${api_key}${query}`);
-        const data = await response.json();
-
-        setSugestionPlants(data); // salva o retorno
-        console.log("Plantas sugeridas:", data);
-
-        // aqui você pode navegar para outra tela, se quiser:
-        // navigation.navigate("PlantSuggestions", { plants: data });
-
-      } catch (error) {
-        console.error(error);
-        Alert.alert("Erro ao buscar plantas, tente novamente.");
-      } finally {
-        setLoading(false);
+        const plant = await savePlant(plantData);   } catch (err) {
+        console.error(`Erro ao buscar detalhes da planta ${planta.id}:`, err);
       }
     }
+
+    // cria um array só com os IDs das plantas
+    const plantIds = lista.map((planta) => planta.id);
+
+    // atualiza a coluna suggested_plants do usuário
+    const { error } = await supabase
+      .from("users")
+      .update({ suggested_plants: plantIds })
+      .eq("id", userId);
+
+
+        
+
+    if (error) {
+      console.error(error);
+      Alert.alert("Erro ao salvar plantas sugeridas.");
+    } 
+  } catch (err) {
+    console.error("Erro ao buscar lista de plantas:", err);
+    Alert.alert("Erro ao buscar plantas, tente novamente.");
+  } finally {
+    setLoading(false);
+  }
+}
 
 
   return (

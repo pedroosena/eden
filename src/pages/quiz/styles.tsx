@@ -9,17 +9,6 @@ const styles = StyleSheet.create({
     gap: 20,
     marginTop: 40,
   },
-  inputContainer: {
-    borderRadius: 6,
-    paddingLeft: 5,
-    height: 45,
-  },
-  input: {
-    flex: 1,
-    fontFamily: "Lexend-Bold",
-    fontSize: 16,
-    color: "#9c9c9c",
-  },
   button: {
     width: "30%",
     backgroundColor: colors.green,
