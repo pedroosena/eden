@@ -27,8 +27,13 @@ import testData from "../../../teste.json";
 import { TextInput } from "react-native-gesture-handler";
 import { useAuth } from "../../contexts/AuthContext";
 import NewPlantingSteps from "../newPlantingSteps/NewPlantingSteps";
-import { createTrail } from "../../../services/trailService";
+import {
+  createTrail,
+  finishTrail,
+  updateTrailStep,
+} from "../../../services/trailService";
 import { translateText } from "../../../services/translateService";
+import Icon from "../../../assets/icons";
 
 export default function NewPlantingModal({ ref, snapPoints }) {
   const { theme } = useTheme();
@@ -36,9 +41,10 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   const [data, setData] = useState([]);
   const [plantData, setPlantData] = useState([null]);
-  const [selectedPlantId, setSelectedPlantId] = useState(1);
+  const [selectedPlantId, setSelectedPlantId] = useState(null);
   const [search, setSearch] = useState("");
   const [step, setStep] = useState(0);
+  const [currentTrail, setCurrentTrail] = useState("");
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -53,17 +59,12 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   function selectPlant(item) {
     setSelectedPlantId(item.id);
+    console.log(item.id)
   }
 
   function closePlantDetails() {
     setSelectedPlantId(null);
   }
-
-  const nextStep = useCallback(() => setStep((prev) => prev + 1, 5), []);
-  const prevStep = useCallback(
-    () => setStep((prev) => Math.max(prev - 1, 0)),
-    []
-  );
 
   //buscar dados da pesquisa
   async function fetchData(search: string) {
@@ -85,6 +86,8 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   //buscar detalhes da planta
   useEffect(() => {
+    if (!selectedPlantId) return;
+
     async function fetchPlantData() {
       const response = await perenual
         .get(`v2/species/details/${selectedPlantId}`, {
@@ -93,18 +96,20 @@ export default function NewPlantingModal({ ref, snapPoints }) {
           },
         })
         .catch((err) => {
-          console.log(err);
+          console.log("Erro ao buscar detalhes da planta", err);
           setPlantData(testData);
         });
       setPlantData(response.data);
-      console.log(response.data.common_name);
+      //console.log(response.data.common_name);
     }
 
     fetchPlantData();
   }, [selectedPlantId]);
 
+  //steps
   async function startTrail() {
-    createTrail(user?.id, plantData, 0);
+    const trail = await createTrail(user?.id, plantData, 1);
+    setCurrentTrail(trail.id);
 
     setStep(1);
   }
@@ -112,6 +117,19 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   function onSubmitSteps() {
     setStep(0);
   }
+
+  const nextStep = useCallback(() => {
+    setStep((prev) => {
+      const newStep = prev + 1;
+      updateTrailStep(currentTrail, newStep);
+      return newStep;
+    });
+  }, [currentTrail]);
+
+  const prevStep = useCallback(
+    () => setStep((prev) => Math.max(prev - 1, 0)),
+    []
+  );
 
   //STEPS
   if (step > 0) {
@@ -134,6 +152,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 onNext={nextStep}
                 onSubmit={onSubmitSteps}
                 data={plantData}
+                trailId={currentTrail}
               />
             </View>
           </BottomSheetView>
@@ -187,7 +206,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               <BottomSheetFlatList
                 data={data}
                 showsVerticalScrollIndicator={false}
-                style={{paddingBottom: 500}}
+                style={{ paddingBottom: 500 }}
                 renderItem={({ item }) => (
                   <NewPlantItem data={item} onPress={() => selectPlant(item)} />
                 )}

@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
     width: 95,
     resizeMode: "cover",
     borderRadius: 6,
-    borderTopLeftRadius: 30,
+    borderTopLeftRadius: 20,
     borderBottomLeftRadius: 0,
   },
   infoContainer: {

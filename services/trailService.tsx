@@ -1,5 +1,7 @@
 import { supabase } from "../src/lib/supabase";
 
+
+//----------------PLANTA------------------------------
 export async function savePlant(data) {
   const { data: plant, error } = await supabase
     .from("plants")
@@ -38,6 +40,29 @@ export async function savePlant(data) {
   return plant;
 }
 
+export async function getPlant(plantId) {
+  try {
+    const { data, error } = await supabase
+      .from("plants")
+      .select()
+      .eq("id", plantId)
+      .single();
+
+    if (error) {
+      console.log("Erro ao buscar planta", error);
+    }
+
+    return data;
+  } catch (error) {
+    console.log("erro", error);
+  }
+}
+
+
+
+
+//----------------TRILHAS------------------------------
+
 export async function createTrail(userId, plantData, step) {
   // Espera pela inserção da planta antes de prosseguir
   const plant = await savePlant(plantData);
@@ -46,51 +71,88 @@ export async function createTrail(userId, plantData, step) {
     return;
   }
 
-  const { error } = await supabase.from("trails").insert({
-    user_id: userId,
-    plant_id: plantData.id,
-    step: step,
-  });
+  const { data, error } = await supabase
+    .from("trails")
+    .insert({
+      user_id: userId,
+      plant_id: plantData.id,
+      step: step,
+    })
+    .select()
+    .single();
 
   if (error) {
     console.log("Error creating trail", error.message);
   }
+
+  return data;
 }
 
-export async function getTrails(userId) {
+export async function updateTrailStep(trailId, step) {
+  const { error } = await supabase
+    .from("trails")
+    .update({
+      step: step
+    })
+    .eq("id", trailId);
 
+  if (error) {
+    console.log("Erro ao atualizar trilha", error.message);
+  }
+}
+
+export async function finishTrail(trailId, choices) {
+  const { error } = await supabase
+    .from("trails")
+    .update({
+      planting_type: choices.plantingType,
+      location: choices.location,
+      finished: true,
+      last_watering: null, //arrumar
+      next_watering: null, //arrumar
+      next_prun: null, // arrumar
+    })
+    .eq("id", trailId);
+
+  if (error) {
+    console.log("Erro ao finalizar trilha", error.message);
+  }
+}
+
+export async function getUserTrails(userId) {
   try {
     const { data, error } = await supabase
       .from("trails")
       .select()
-      .eq("user_id", userId); 
+      .eq("user_id", userId);
 
     if (error) {
       return { success: false, msg: error.message };
     }
 
-    return data; 
+    return data;
   } catch (error) {
     console.log("erro", error);
     return { success: false, msg: error.message };
   }
 }
 
-export async function getTrailDetails(plantId) {
-   try {
+export async function getTrail(trailId) {
+  try {
     const { data, error } = await supabase
-      .from("plants")
+      .from("trails")
       .select()
-      .eq("id", plantId); 
-      
+      .eq("id", trailId)
+      .single();
 
     if (error) {
-      return { success: false, msg: error.message };
+      return  { msg: `Erro ao buscar trilha: ", ${error.message}` };
     }
 
-    return data; 
+    return data;
   } catch (error) {
     console.log("erro", error);
-    return { success: false, msg: error.message };
+    return  { msg: `Erro ao buscar trilha: ", ${error.message}` };
   }
 }
+

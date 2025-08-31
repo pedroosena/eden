@@ -29,18 +29,18 @@ export default function LocationStep({ onSelect, onBack }) {
           style={styles.optionButtonContainer}
           onPress={() => onSelect("garden")}
         >
-          <ThemedText style={{ color: "#fff" }}>Jardim</ThemedText>
-          <ThemedText type="text" style={{ color: "#fff" }}>
+          <ThemedText color="#fff" >Jardim</ThemedText>
+          <ThemedText type="text" style={styles.buttonSubtitle}>
             Varandas maiores, sacada ou
           </ThemedText>
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.optionButtonContainer}
+          style={[styles.optionButtonContainer, {backgroundColor: colors.brown}]}
           onPress={() => onSelect("vase")}
         >
-          <ThemedText style={{ color: "#fff" }}>Vaso</ThemedText>
-          <ThemedText type="text" style={{ color: "#fff" }}>
+          <ThemedText color="#fff">Vaso</ThemedText>
+          <ThemedText type="text" style={styles.buttonSubtitle}>
             Quero plantar em um vaso
           </ThemedText>
         </TouchableOpacity>
@@ -97,24 +97,14 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
-  continueButton: {
-    backgroundColor: colors.green,
-    flexDirection: "row",
-    gap: 5,
-    alignItems: "flex-start",
-    justifyContent: "flex-start",
-    paddingVertical: 10,
-    borderTopLeftRadius: 10,
-    borderBottomRightRadius: 10,
-    alignSelf: "flex-end",
-    paddingHorizontal: 15,
+  buttonSubtitle: {
+    fontSize: 11,
+    color: "#fff",
+    fontFamily: "Lexend-Regular"
   },
   backButton: {
     backgroundColor: colors.green,
-    flexDirection: "row",
-    gap: 5,
-    alignItems: "flex-start",
-    justifyContent: "flex-start",
+    width: 100,
     paddingVertical: 10,
     borderTopLeftRadius: 10,
     borderBottomRightRadius: 10,

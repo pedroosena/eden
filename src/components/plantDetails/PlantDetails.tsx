@@ -95,12 +95,12 @@ export default function PlantDetails({ data, onPress, onClose }) {
         <ThemedText type="title">Detalhes</ThemedText>
 
         <PlantInfo title={"Rega"} info={data?.watering} />
-        <PlantInfo title={"Luz solar"} info={data?.sunlight.join(", ")} />
+        <PlantInfo title={"Luz solar"} info={data?.sunlight?.join(", ")} />
         <PlantInfo
           title={"Mês de poda"}
-          info={data?.pruning_month.join(", ")}
+          info={data?.pruning_month?.join(", ")}
         />
-        <PlantInfo title={"Quantidade de poda"} info="" />
+        <PlantInfo title={"Quantidade de poda"} info={data?.pruning_count?.amount} />
         <PlantInfo title={"Flores"} info={String(data?.flowers)} />
         <PlantInfo title={"SOlo"} info={data?.soil} />
         <PlantInfo title={"Frutas"} info={String(data?.fruits)} />

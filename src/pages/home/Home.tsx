@@ -1,4 +1,10 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
 
 import {
   View,
@@ -8,6 +14,7 @@ import {
   FlatList,
   Button,
   Alert,
+  RefreshControl,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -26,67 +33,110 @@ import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import { getTrails } from "../../../services/trailService";
-
+import { getUserTrails } from "../../../services/trailService";
+import TrailModal from "../../components/trailModal/TrailModal";
+import colors from "../../../constants/colors";
 
 export default function Home() {
   const { theme } = useTheme();
   const { user } = useAuth();
 
+  const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
+  const [selectedTrail, setSelectedTrail] = useState("");
 
+  const [refreshing, setRefreshing] = useState(false);
 
-  const trilhas = getTrilhas();
   const lembretes = getLembretes();
 
-  //modal
+  //modal de configurações
   const settingsModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => ["40%"], []);
+  const settingsSnapPoints = useMemo(() => ["40%"], []);
 
-  const handlePresentModalPress = useCallback(() => {
+  const handlePresentSettingsModal = useCallback(() => {
     settingsModalRef.current?.present();
   }, []);
 
-  const [trails, setTrails] = useState(null);
+  //modal de trilhas
+  const trailModalRef = useRef<BottomSheetModal>(null);
+  const trailSnapPoints = useMemo(() => ["40%", "80%"], []);
 
-useEffect(() => {
+  const handlePresentTrailModal = useCallback(() => {
+    trailModalRef.current?.present();
+  }, []);
+
+  function selectTrail(item) {
+    handlePresentTrailModal();
+    setSelectedTrail(item);
+  }
+
+  //buscar trilhas
+
   async function fetchTrails() {
     if (!user?.id) return;
 
-    const result = await getTrails(user.id);
-    console.log("trails", result); // aqui você vê se deu certo
+    const result = await getUserTrails(user.id);
     setTrails(result);
   }
 
-  fetchTrails();
-}, [user?.id]);
+  useEffect(() => {
+    fetchTrails();
+    console.log("trilhas", trails)
+  }, [user?.id]);
 
+  //atualizar quando puxar pra cima
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchTrails();
+    setRefreshing(false);
+  }, []);
 
   return (
     <ThemedView>
-      <SettingsModal ref={settingsModalRef} snapPoints={snapPoints} />
+      <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
+      <TrailModal
+        ref={trailModalRef}
+        snapPoints={trailSnapPoints}
+        data={selectedTrail}
+      />
 
-      <HeaderIcons onPress={handlePresentModalPress} />
+      <HeaderIcons onPress={handlePresentSettingsModal} />
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[theme.primary]} progressBackgroundColor={theme.foreground}/>
+        }
       >
-        <HeaderTitle title={"Olá, " + user?.name} subtitle="Lorem Ipsum is simply dummy text" />
+        <HeaderTitle
+          title={"Olá, " + user?.name}
+          subtitle="Lorem Ipsum is simply dummy text"
+        />
         <SearchBar />
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Trilhas iniciadas</ThemedText>
-          <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
+          <TouchableOpacity onPress={() => trails?.length > 0 && setExpandTrials(!expandTrials)}>
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
 
+        {trails?.length === 0  && 
+          <ThemedView type="foreground" style={styles.trailPlaceholderContainer}>
+            <ThemedText>Sem trilhas iniciadas</ThemedText>
+          </ThemedView>
+        }
 
         {expandTrials ? (
           <>
             {trails?.map((item, index) => (
-              <TrailItem key={index} data={item} horizontal={false} />
+              <TrailItem
+                key={index}
+                data={item}
+                horizontal={false}
+                onPress={() => selectTrail(item)}
+              />
             ))}
 
             <ThemedText>Sua trilha chegou ao fim...</ThemedText>
@@ -95,8 +145,12 @@ useEffect(() => {
           <FlatList
             data={trails}
             renderItem={({ item, index }) => (
-              <TrailItem data={item} horizontal={true} />
-            )}""
+              <TrailItem
+                data={item}
+                horizontal={true}
+                onPress={() => selectTrail(item)}
+              />
+            )}
             horizontal={true}
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => String(item.id)}
