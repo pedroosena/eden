@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, ScrollView, TouchableOpacity, FlatList } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, ScrollView, TouchableOpacity, FlatList, Text } from "react-native";
 import HeaderIcons from "../../components/headerIcons/HeaderIcons";
 import ThemedView from "../../components/themedComponents/ThemedView";
 import HeaderTitle from "../../components/headerTitle/HeaderTitle";
@@ -8,36 +8,60 @@ import ThemedText from "../../components/themedComponents/ThemedText";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./styles";
-import TrailItem from "../../components/trailItem/TrailItem"; // Componente para 'Trilhas'
-import PlantItem from '../../components/plantItem/PlantItem';// Novo componente para 'Artigos'
+import TrailItem from "../../components/trailItem/TrailItem";
+import PlantItem from '../../components/plantItem/PlantItem';
 import ArticleItem from '../../components/articleItem/ArticleItem';
 
-// Dados temporários para a tela de Hortoterapia
-const getHortoterapiaData = () => ({
-  trails: [
-    { name: "Cacto", progress: 60, subtitle: "lorem ipsum dolor" },
-    { name: "Lavanda", progress: 80, subtitle: "lorem ipsum dolor" },
-    // Adicione mais trilhas conforme necessário
-  ],
-  plants: [
-    { name: "Cacto", subtitle: "sub título longo", icon: "cactus" },
-    { name: "Lavanda", subtitle: "sub título longo", icon: "lavender" },
-    { name: "Tomate", subtitle: "sub título longo", icon: "tomato" },
-    // Adicione mais plantas conforme necessário
-  ],
-  articles: [
-    { title: "Horta sustentável na prática", subtitle: "Como começar?", progress: 60, type: "Artigo" },
-    { title: "Benefícios da hortoterapia", subtitle: "Descubra como...", progress: 30, type: "Artigo" },
-    // Adicione mais artigos conforme necessário
-  ],
-});
+// Importe as funções de busca do seu serviço
+import { getPlants } from "../../../services/databaseService";
+import
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function Hortotherapy() {
   const { theme } = useTheme();
+  const { user } = useAuth(); // Obtém o usuário logado
+  
   const [expandTrails, setExpandTrails] = useState(false);
   const [expandArticles, setExpandArticles] = useState(false);
   
-  const { trails, plants, articles } = getHortoterapiaData();
+  const [trails, setTrails] = useState<any[]>([]); 
+  const [plants, setPlants] = useState<any[]>([]); 
+  const [articles, setArticles] = useState<any[]>([]); 
+  const [loading, setLoading] = useState(true);
+
+  // Use useEffect para buscar os dados do Supabase
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const fetchedTrails = await getTrails();
+        const fetchedPlants = await getPlants();
+        let fetchedArticles: any[] = []; 
+
+        if (user && user.id) {
+          fetchedArticles = await getArticles(user.id);
+        }
+        
+        setTrails(fetchedTrails);
+        setPlants(fetchedPlants);
+        setArticles(fetchedArticles);
+      } catch (error) {
+        console.error("Falha ao carregar dados", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [user]); // Adiciona a dependência 'user' para recarregar se o usuário mudar
+  
+  // Exibe uma tela de carregamento enquanto os dados são buscados
+  if (loading) {
+    return (
+      <ThemedView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Text>Carregando dados...</Text>
+      </ThemedView>
+    );
+  }
 
   return (
     <ThemedView>
@@ -50,14 +74,13 @@ export default function Hortotherapy() {
         <SearchBar />
 
         {/* Seção de Trilhas de Hortoterapia */}
-          <View style={styles.titleContainer}>
-        {/* O título e o botão devem ser irmãos dentro da View */}
-        <ThemedText type="title">Trilhas de Hortoterapia</ThemedText>
-        <TouchableOpacity onPress={() => setExpandTrails(!expandTrails)}>
-          <FontAwesome6 name="expand" size={20} color={theme.title} />
-        </TouchableOpacity>
-      </View>
-              {expandTrails ? (
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Trilhas de Hortoterapia</ThemedText>
+          <TouchableOpacity onPress={() => setExpandTrails(!expandTrails)}>
+            <FontAwesome6 name="expand" size={20} color={theme.title} />
+          </TouchableOpacity>
+        </View>
+        {expandTrails ? (
           <>
             {trails.map((item, index) => (
               <TrailItem key={index} data={item} horizontal={false} />
@@ -69,7 +92,7 @@ export default function Hortotherapy() {
             renderItem={({ item }) => <TrailItem data={item} horizontal={true} />}
             horizontal={true}
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item.name)}
+            keyExtractor={(item) => String(item.id)} // Use o id do item
           />
         )}
 
@@ -82,7 +105,7 @@ export default function Hortotherapy() {
           renderItem={({ item }) => <PlantItem data={item} />}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item.name)}
+          keyExtractor={(item) => String(item.id)} // Use o id do item
           style={{ marginTop: 10 }}
         />
 

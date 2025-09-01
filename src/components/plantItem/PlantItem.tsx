@@ -2,7 +2,6 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import { useTheme } from "../../contexts/ThemeContext";
-import PointedBorder from "../pointedBorder";
 
 const PlantItem = ({ data }) => {
   const { theme } = useTheme();
@@ -43,7 +42,6 @@ const PlantItem = ({ data }) => {
     <View style={[styles.container, { backgroundColor: colors.backgroundColor }]}>
       {/* Ícone da planta (opcional) */}
       {/* <FontAwesome5 name="seedling" size={30} color={colors.textColor} /> */}
-       <PointedBorder color={colors.borderColor} />
       <View>
         <Text style={[styles.title, { color: colors.textColor }]}>{data.name}</Text>
         <Text style={[styles.subtitle, { color: colors.textColor }]}>{data.subtitle}</Text>
