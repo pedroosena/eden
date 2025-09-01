@@ -14,12 +14,12 @@ import {
   BottomSheetBackdrop,
 } from "@gorhom/bottom-sheet";
 
-import ThemedText from "../themedComponents/ThemedText";
+import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
-import { useTheme } from "../../contexts/ThemeContext";
-import { getPlant, getTrail, updateTrailStep } from "../../../services/trailService";
-import { formatDateTime } from "../../utils/date";
-import NewPlantingSteps from "../newPlantingSteps/NewPlantingSteps";
+import { useTheme } from "../../../contexts/ThemeContext";
+import { getPlant, getTrail, updateTrailStep } from "../../../../services/trailService";
+import { formatDateTime } from "../../../utils/date";
+import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 
 export default function TrailModal({ ref, snapPoints, data }) {
 

@@ -3,19 +3,19 @@ import React, { useEffect, useState } from "react";
 
 import { ScrollView } from "react-native-gesture-handler";
 
-import ThemedText from "../themedComponents/ThemedText";
-import ThemedView from "../themedComponents/ThemedView";
+import ThemedText from "../../themedComponents/ThemedText";
+import ThemedView from "../../themedComponents/ThemedView";
 
 import { useFocusEffect } from "@react-navigation/native";
 
 import styles from "./styles";
-import { useTheme } from "../../contexts/ThemeContext";
+import { useTheme } from "../../../contexts/ThemeContext";
 import { EvilIcons } from "@expo/vector-icons";
-import { translateText } from "../../../services/translateService";
+import { translateText } from "../../../../services/translateService";
 
-import { supabase } from "../../lib/supabase";
-import { useAuth } from "../../contexts/AuthContext";
-import PlantInfo from "../plantInfo/PlantInfo";
+import { supabase } from "../../../lib/supabase";
+import { useAuth } from "../../../contexts/AuthContext";
+import PlantInfo from "../../plantInfo/PlantInfo";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 export default function PlantDetails({ data, onPress, onClose }) {
@@ -100,7 +100,10 @@ export default function PlantDetails({ data, onPress, onClose }) {
           title={"Mês de poda"}
           info={data?.pruning_month?.join(", ")}
         />
-        <PlantInfo title={"Quantidade de poda"} info={data?.pruning_count?.amount} />
+        <PlantInfo
+          title={"Quantidade de poda"}
+          info={data?.pruning_count?.amount}
+        />
         <PlantInfo title={"Flores"} info={String(data?.flowers)} />
         <PlantInfo title={"SOlo"} info={data?.soil} />
         <PlantInfo title={"Frutas"} info={String(data?.fruits)} />

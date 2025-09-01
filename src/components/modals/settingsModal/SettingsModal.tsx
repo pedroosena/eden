@@ -7,15 +7,15 @@ import {
   BottomSheetBackdrop,
 } from "@gorhom/bottom-sheet";
 
-import ThemedView from "../themedComponents/ThemedView";
-import ThemedText from "../themedComponents/ThemedText";
+import ThemedView from "../../themedComponents/ThemedView";
+import ThemedText from "../../themedComponents/ThemedText";
 
 import { Fontisto } from "@expo/vector-icons";
 
 import styles from "./styles";
-import { ThemeContext, useTheme } from "../../contexts/ThemeContext";
-import { supabase } from "../../lib/supabase";
-import { useAuth } from "../../contexts/AuthContext";
+import { ThemeContext, useTheme } from "../../../contexts/ThemeContext";
+import { supabase } from "../../../lib/supabase";
+import { useAuth } from "../../../contexts/AuthContext";
 
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();

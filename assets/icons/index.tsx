@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import React from "react";
-import ArrowRight from "./ArrowLeft";
+import ArrowRight from "./ArrowRight";
 import Filter from "./Filter";
 
 export default function Icon({ name, ...props }) {

@@ -4,7 +4,7 @@ import ThemedText from "../../themedComponents/ThemedText";
 import Icon from "../../../../assets/icons";
 import { useTheme } from "../../../contexts/ThemeContext";
 import colors from "../../../../constants/colors";
-import { FontAwesome5 } from "@expo/vector-icons"
+import { FontAwesome5 } from "@expo/vector-icons";
 
 export default function SunlightStep({ data, onNext, onBack }) {
   const { theme } = useTheme();
@@ -16,6 +16,8 @@ export default function SunlightStep({ data, onNext, onBack }) {
       "Isso significa que ela precisa de luz solar filtrada OU sol direto por 3 a 6 horas por dia, com preferência em horários de sol mais fraco, como pela manhã ou ao fim da tarde. O lugar perfeito para ela são sacadas com cobertura parcial, ambientes próximos a janelas bem iluminadas!",
     "full shade":
       "Isso significa que ela precisa apenas de luz solar filtrada ou artificial. O lugar perfeito para ela são ambientes internos com pouca luz natural.",
+    "sun-part shade":
+      "Isso significa que ela pode crescer tanto em sol pleno (luz solar direta por pelo menos 6 horas) quanto em meia-sombra (luz solar filtrada ou sol direto por 3 a 6 horas). Vai bem em jardins ensolarados, varandas ou locais que recebem sol em parte do dia.",
   };
 
   const sunlight = data.sunlight[0]?.toLowerCase();
@@ -32,18 +34,17 @@ export default function SunlightStep({ data, onNext, onBack }) {
         </View>
 
         <ThemedText>
-        O tipo de sombra ideal para a sua planta é{" "}
-        <ThemedText style={{ color: colors.green }}>
-          {sunlight}!
+          O tipo de sombra ideal para a sua planta é{" "}
+          <ThemedText style={{ color: colors.green }}>{sunlight}!</ThemedText>
         </ThemedText>
-      </ThemedText>
       </View>
 
-      
       <ThemedText style={styles.text}>{descriptions[sunlight]}</ThemedText>
 
-      <Image source={require("../../../../assets/images/image_placeholder.png")} style={styles.image}/>
-      
+      <Image
+        source={require("../../../../assets/images/image_placeholder.png")}
+        style={styles.image}
+      />
 
       <View style={styles.buttonsContainer}>
         <TouchableOpacity style={[styles.button]} onPress={onBack}>
@@ -72,7 +73,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
     marginBottom: 10,
     borderBottomWidth: 1,
-
   },
   titleContainer: {
     flexDirection: "row",

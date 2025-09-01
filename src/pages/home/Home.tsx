@@ -31,10 +31,10 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
-import SettingsModal from "../../components/settingsModal/SettingsModal";
+import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
 import { getUserTrails } from "../../../services/trailService";
-import TrailModal from "../../components/trailModal/TrailModal";
+import TrailModal from "../../components/modals/trailModal/TrailModal";
 import colors from "../../../constants/colors";
 
 export default function Home() {
