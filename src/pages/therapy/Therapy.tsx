@@ -50,13 +50,14 @@ export default function Hortotherapy() {
         <SearchBar />
 
         {/* Seção de Trilhas de Hortoterapia */}
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Trilhas de Hortoterapia</ThemedText>
-          <TouchableOpacity onPress={() => setExpandTrails(!expandTrails)}>
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
-          </TouchableOpacity>
-        </View>
-        {expandTrails ? (
+          <View style={styles.titleContainer}>
+        {/* O título e o botão devem ser irmãos dentro da View */}
+        <ThemedText type="title">Trilhas de Hortoterapia</ThemedText>
+        <TouchableOpacity onPress={() => setExpandTrails(!expandTrails)}>
+          <FontAwesome6 name="expand" size={20} color={theme.title} />
+        </TouchableOpacity>
+      </View>
+              {expandTrails ? (
           <>
             {trails.map((item, index) => (
               <TrailItem key={index} data={item} horizontal={false} />

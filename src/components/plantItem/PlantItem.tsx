@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { FontAwesome5 } from "@expo/vector-icons";
 import { useTheme } from "../../contexts/ThemeContext";
+import PointedBorder from "../pointedBorder";
 
 const PlantItem = ({ data }) => {
   const { theme } = useTheme();
@@ -42,7 +43,7 @@ const PlantItem = ({ data }) => {
     <View style={[styles.container, { backgroundColor: colors.backgroundColor }]}>
       {/* Ícone da planta (opcional) */}
       {/* <FontAwesome5 name="seedling" size={30} color={colors.textColor} /> */}
-      
+       <PointedBorder color={colors.borderColor} />
       <View>
         <Text style={[styles.title, { color: colors.textColor }]}>{data.name}</Text>
         <Text style={[styles.subtitle, { color: colors.textColor }]}>{data.subtitle}</Text>
@@ -53,12 +54,15 @@ const PlantItem = ({ data }) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: 130, // Largura fixa do card
-    height: 100, // Altura fixa do card
-    borderRadius: 15,
+    width: 140, // Largura fixa do card
+    height: 80, // Altura fixa do card
+    borderTopLeftRadius: 20, // Borda superior esquerda arredondada
+    borderTopRightRadius: 0, // Borda superior direita reta
+    borderBottomLeftRadius: 0, // Borda inferior esquerda reta
+    borderBottomRightRadius: 35,
     justifyContent: "center", // Centraliza o conteúdo verticalmente
     padding: 15,
-    marginRight: 15, // Espaçamento entre os cards
+    marginRight: 10, // Espaçamento entre os cards
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -67,6 +71,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    marginBottom: 10,
+     position: 'relative', // Importante para posicionar o SVG
+    overflow: 'visible',
   },
   title: {
     fontFamily: "Lexend-Bold",
