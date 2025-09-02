@@ -10,17 +10,23 @@ import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
 import { getPlant } from "../../../services/plantService";
 import CardBackground from "../../../assets/svg/CardBackground";
+import { formatDateTime } from "../../utils/date";
 
 
 export default function PlantItem({index, item, data, onChange }) {
     const { theme } = useTheme();
     const [plant, setPlant] = useState([]);
 
+    const { time: wateringTime } = formatDateTime(
+        item.next_watering
+      );
+
 
   useEffect(() => {
     async function fetchTrailDetals() {
       const result = await getPlant(data.plant_id);
       setPlant(result);
+      console.log(typeof(startedDate))
     }
 
     fetchTrailDetals();
@@ -30,7 +36,7 @@ export default function PlantItem({index, item, data, onChange }) {
     
   return (
     <View style={{flexDirection: 'row', justifyContent: 'space-between', width: '95%', alignSelf:'center'}  }>
-        <ThemedText style={{width: '30%', textAlign: 'center'}}>{plant?.next_watering}</ThemedText>
+        <ThemedText style={{width: '30%', textAlign: 'center'}}>{wateringTime}</ThemedText>
         <View style={index === 0 ? styles.firstItemContainer : styles.container}>
           {index != 0 && (
             <CardBackground

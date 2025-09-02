@@ -51,7 +51,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   const [data, setData] = useState([]);
   const [plantData, setPlantData] = useState([null]);
-  const [selectedPlantId, setSelectedPlantId] = useState(5);
+  const [selectedPlantId, setSelectedPlantId] = useState(null);
   const [search, setSearch] = useState("");
   const [step, setStep] = useState(0);
   const [currentTrail, setCurrentTrail] = useState("");

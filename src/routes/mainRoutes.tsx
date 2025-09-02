@@ -1,221 +1,40 @@
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  Pressable,
-} from "react-native";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import HomeTabs from "./homeTabs";
+import Quiz from "../pages/quiz/Quiz";
+import { useEffect } from "react";
+import { getSuggestedPlants } from "../../services/plantService";
+import { useAuth } from "../contexts/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
-import TabBarBackground from "../../assets/svg/TabBarBackground";
-
-import { MaterialIcons, Ionicons, FontAwesome5 } from "@expo/vector-icons";
-import { useTheme } from "../contexts/ThemeContext";
-import colors from "../../constants/colors";
-
-import Home from "../pages/home/Home";
-import Plants from "../pages/plants/Plants";
-import Therapy from "../pages/therapy/Therapy";
-import Sustainability from "../pages/sustainability/Sustainability";
-import { useCallback, useMemo, useRef } from "react";
-import { BottomSheetModal } from "@gorhom/bottom-sheet";
-import NewPlantingModal from "../components/modals/newPlantingModal/NewPlantingModal";
-import HomeStack from "./homeStack";
-
-
-const Tabs = createBottomTabNavigator();
-
-const CustomTabBarButton = ({ children, onPress }: any) => (
-  <TouchableOpacity
-    style={styles.customButtonContainer}
-    onPress={onPress}
-    activeOpacity={0.8}
-    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-  >
-    <View style={styles.customButton}>{children}</View>
-  </TouchableOpacity>
-);
-
-const TabIcon = ({
-  focused,
-  icon,
-}: {
-  focused: boolean;
-  icon: React.ReactNode;
-}) => {
-  const { currentTheme } = useTheme();
-  const theme = colors[currentTheme] ?? colors.light;
-
-  return (
-    <View
-      style={[
-        styles.iconContainer,
-        focused && {
-          backgroundColor: theme.primary,
-          shadowColor: "#000",
-          shadowOpacity: 0.3,
-          shadowRadius: 5,
-          elevation: 5,
-        },
-      ]}
-    >
-      {icon}
-    </View>
-  );
-};
+const Stack = createNativeStackNavigator();
 
 export default function MainRoutes() {
-  //modal
-  const newPlantingModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => ["70%", "100%"], []);
+  const { user } = useAuth();
+  const navigation = useNavigation();
+  
 
-  const handleOpenModal = useCallback(() => {
-    newPlantingModalRef.current?.present();
-  }, []);
+  useEffect(() => {
+    async function fetchSuggestedPlants() {
+      if (!user?.id) return;
+
+      const result = await getSuggestedPlants(user.id);
+      console.log("sugestions", result); // aqui você vê se deu certo
+
+      if (result.length == 0) {
+        navigation.navigate('MainRoutes', { screen: 'Quiz' })
+      }
+    }
+
+    fetchSuggestedPlants();
+  }, [user?.id]);
 
   return (
-    <>
-      <NewPlantingModal ref={newPlantingModalRef} snapPoints={snapPoints} />
-
-      <Tabs.Navigator
-        screenOptions={{
-          headerShown: false,
-          tabBarShowLabel: false,
-          tabBarStyle: styles.tabBar,
-          tabBarBackground: () => (
-            <View style={{ alignItems: "center", width: "100%" }}>
-              <TabBarBackground />
-            </View>
-          ),
-          tabBarButton: (props) => (
-            <Pressable {...props} android_ripple={null} />
-          ),
-        }}
-      >
-        <Tabs.Screen
-          name="Home"
-          component={HomeStack}
-          options={{
-            tabBarIcon: ({ focused }) => (
-              <TabIcon
-                focused={focused}
-                icon={<MaterialIcons name="home" size={25} color="#fff" />}
-              />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="Plants"
-          component={Plants}
-          options={{
-            tabBarIcon: ({ focused }) => (
-              <TabIcon
-                focused={focused}
-                icon={
-                  <Image
-                    source={require("../../assets/icons/plant-icon.png")}
-                    width={27}
-                    height={23}
-                    resizeMode="contain"
-                  />
-                }
-              />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="New"
-          component={() => null}
-          options={{
-            tabBarIcon: ({ focused }) => (
-              <FontAwesome5 name="plus" size={25} color="#fff" />
-            ),
-            tabBarButton: (props) => (
-              <CustomTabBarButton
-                {...props}
-                onPress={() => handleOpenModal()}
-              />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="Therapy"
-          component={Therapy}
-          options={{
-            tabBarIcon: ({ focused }) => (
-              <TabIcon
-                focused={focused}
-                icon={
-                  <FontAwesome5
-                    name="hand-holding-heart"
-                    size={20}
-                    color="#fff"
-                  />
-                }
-              />
-            ),
-          }}
-        />
-
-        <Tabs.Screen
-          name="Sustainability"
-          component={Sustainability}
-          options={{
-            tabBarIcon: ({ focused }) => (
-              <TabIcon
-                focused={focused}
-                icon={<FontAwesome5 name="recycle" size={20} color="#fff" />}
-              />
-            ),
-          }}
-        />
-      </Tabs.Navigator>
-    </>
+    <Stack.Navigator
+      screenOptions={{ headerShown: false }}
+      initialRouteName="HomeTabs"
+    >
+      <Stack.Screen name="Quiz" component={Quiz} />
+      <Stack.Screen name="HomeTabs" component={HomeTabs} />
+    </Stack.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  icon: {
-    backgroundColor: "#254D33",
-    height: 40,
-    width: 40,
-    borderRadius: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowOffset: { width: 0, height: 8 },
-  },
-  customButtonContainer: {
-    top: -20,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  customButton: {
-    width: 50,
-    height: 50,
-    borderRadius: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#254D33",
-  },
-  tabBar: {
-    position: "absolute",
-    height: 60,
-    bottom: 40,
-    elevation: 0,
-    paddingTop: 10,
-    borderTopWidth: 0,
-    paddingHorizontal: 20,
-  },
-  iconContainer: {
-    backgroundColor: "transparent",
-    height: 40,
-    width: 40,
-    borderRadius: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowOffset: { width: 0, height: 8 },
-  },
-});

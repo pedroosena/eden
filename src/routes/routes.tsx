@@ -20,7 +20,6 @@ export default function Routes() {
   useEffect(() => {
     supabase.auth.onAuthStateChange((_event, session) => {
 
-        //console.log("session", session)
 
       if (session) {
         setAuth(session.user);

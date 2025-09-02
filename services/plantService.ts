@@ -49,7 +49,7 @@ export async function getPlant(plantId: string) {
       .single();
 
     if (error) {
-      console.log("Erro ao buscar planta", error);
+      console.log("Erro ao buscar plannnnnnnnnnnnnnnnta", error);
     }
 
     return data;
@@ -60,6 +60,7 @@ export async function getPlant(plantId: string) {
 
 
 export async function saveSuggestedPlant(userId, plantId) {
+
   const { data, error } = await supabase
     .from("suggested_plants")
     .insert([

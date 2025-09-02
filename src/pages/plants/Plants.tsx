@@ -1,4 +1,10 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
 
 import {
   View,
@@ -27,17 +33,15 @@ import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
 import { getTrails, getUserTrails } from "../../../services/trailService";
-import { getSuggestedPlants} from "../../../services/plantService";
+import { getSuggestedPlants } from "../../../services/plantService";
 import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
-
 
 export default function Plants() {
   const { theme } = useTheme();
   const { user } = useAuth();
 
   const [expandTrials, setExpandTrials] = useState(false);
-
 
   //modal
   const settingsModalRef = useRef<BottomSheetModal>(null);
@@ -51,19 +55,17 @@ export default function Plants() {
   const [suggestedPlants, setSuggestedPlants] = useState(null);
 
   useEffect(() => {
-  async function fetchTrails() {
-    if (!user?.id) return;
+    async function fetchTrails() {
+      if (!user?.id) return;
 
-
-    const result = await getUserTrails(user.id);
-    setTrails(result);
-  }
-
+      const result = await getUserTrails(user.id);
+      setTrails(result);
+    }
 
     fetchTrails();
   }, [user?.id]);
 
-    useEffect(() => {
+  useEffect(() => {
     async function fetchSuggestedPlants() {
       if (!user?.id) return;
 
@@ -72,9 +74,8 @@ export default function Plants() {
       setSuggestedPlants(result);
     }
 
-   fetchSuggestedPlants();
+    fetchSuggestedPlants();
   }, [user?.id]);
-
 
   return (
     <ThemedView>
@@ -86,16 +87,18 @@ export default function Plants() {
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
       >
-        <HeaderTitle title={"Olá, " + user?.name} subtitle="Lorem Ipsum is simply dummy text" />
+        <HeaderTitle
+          title={"Olá, " + user?.name}
+          subtitle="Lorem Ipsum is simply dummy text"
+        />
         <SearchBar />
 
-        
         <View style={styles.titleContainer}>
           <ThemedText type="title">Suas plantas</ThemedText>
-          
-           <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
-                <FontAwesome6 name="expand" size={20} color={theme.title} />
-            </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
+            <FontAwesome6 name="expand" size={20} color={theme.title} />
+          </TouchableOpacity>
         </View>
         <View style={styles.titleContainer}>
           <ThemedText type="subtitle">Regar</ThemedText>
@@ -103,45 +106,45 @@ export default function Plants() {
         </View>
 
         {expandTrials ? (
-                  <>
-                     {trails?.map((data, index, item) => (
-                    <PlantItem
-                      index={index}
-                      item={item}
-                      data={data}
-                      onChange={() => {}}
-                    />
-                  ))}
-        
-                    <ThemedText>Suas plantas chegeram ao fim...</ThemedText>
-                  </>
-                ) : (
-              <>
-                {trails?.slice(0, 3).map((data, index) => (
-                  <PlantItem
-                    key={index}
-                    index={index}
-                    item={data}
-                    data={data}
-                    onChange={() => {}}
-                  />
-                ))}
-              </>
-            )}
+          <>
+            {trails?.map((data, index, item) => (
+              <PlantItem
+                index={index}
+                item={item}
+                data={data}
+                onChange={() => {}}
+              />
+            ))}
+
+            <ThemedText>Suas plantas chegeram ao fim...</ThemedText>
+          </>
+        ) : (
+          <>
+            {trails?.slice(0, 3).map((data, index) => (
+              <PlantItem
+                key={index}
+                index={index}
+                item={data}
+                data={data}
+                onChange={() => {}}
+              />
+            ))}
+          </>
+        )}
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
-            <FlatList
-              data={suggestedPlants}
-              renderItem={({ item }) => (
-                <SuggestedPlantItem data={item} horizontal={true} />
-              )}
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item) => String(item.id)}
-            />
+        <FlatList
+          data={suggestedPlants}
+          renderItem={({ item }) => (
+            <SuggestedPlantItem data={item} horizontal={true} />
+          )}
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item) => String(item.id)}
+        />
       </ScrollView>
     </ThemedView>
   );

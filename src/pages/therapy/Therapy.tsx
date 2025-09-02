@@ -14,6 +14,7 @@ import ArticleItem from '../../components/articleItem/ArticleItem';
 import { getPlants, getTrails, getArticles } from "../../../services/databaseService";
 import { getUserTrails } from "../../../services/trailService";
 import { useAuth } from '../../contexts/AuthContext';
+import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
 
 export default function Hortotherapy() {
 
@@ -106,7 +107,7 @@ export default function Hortotherapy() {
         </View>
               <FlatList
           data={plants}
-          renderItem={({ item, index }) => <PlantItem data={item} index={index} />}
+          renderItem={({ item, index }) => <TherapyPlantItem data={item} index={index} />}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}

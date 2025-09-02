@@ -22,18 +22,13 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();
   const { setAuth } = useAuth();
-    const navigation = useNavigation();
-    const route = useRoute();
+  const navigation = useNavigation();
+  const route = useRoute();
 
   const handlePress = () => {
-    
-    if (route.name === "Home") {
       navigation.navigate("Quiz");
-    } 
-    
-    else {
-      navigation.navigate("Home", { screen: "Quiz" });
-    }}
+      ref.current.dismiss()
+  };
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -47,14 +42,13 @@ export default function SettingsModal({ ref, snapPoints }) {
   );
 
   async function onLogout() {
-        ref.current?.dismiss();
+    ref.current?.dismiss();
 
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-      Alert.alert("Sair", "Erro ao sair da conta")
+      Alert.alert("Sair", "Erro ao sair da conta");
     }
-
   }
 
   return (
@@ -88,12 +82,19 @@ export default function SettingsModal({ ref, snapPoints }) {
               </Pressable>
 
               <Pressable onPress={handlePress}>
-                <ThemedText type="subtitle" >Alterar seus dados</ThemedText>
+                <ThemedText type="subtitle">Alterar seus dados</ThemedText>
               </Pressable>
             </View>
 
-            <Pressable style={{width: "100%", justifyContent: "center", alignItems: "center", marginTop: 20}}
-             onPress={onLogout}>
+            <Pressable
+              style={{
+                width: "100%",
+                justifyContent: "center",
+                alignItems: "center",
+                marginTop: 20,
+              }}
+              onPress={onLogout}
+            >
               <ThemedText type="title">Sair</ThemedText>
             </Pressable>
           </View>

@@ -10,12 +10,13 @@ const styles = StyleSheet.create({
   },
   optionsContainer: {
     flexDirection: "row",
-    gap: 12,
+    gap: 6,
     marginTop: '5%'
   },
   option: {
-    width:'30%',
-    padding: 16,
+    width:'33%',
+    paddingVertical: 16,
+    paddingHorizontal: 8,
     borderRadius: 12,
   },
   optionTitle: {
@@ -24,7 +25,7 @@ const styles = StyleSheet.create({
     color: "#333",
   },
   optionDescription: {
-    fontSize: 12,
+    fontSize: 10,
     color: "#555",
     marginTop: 4,
   },
