@@ -17,13 +17,18 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
-import { getPlant, getTrail, updateTrailStep } from "../../../../services/trailService";
-import { formatDateTime } from "../../../utils/date";
+import {
+  getTrail,
+  updateTrail,
+  updateTrailStep,
+} from "../../../../services/trailService";
+import { getPlant } from "../../../../services/plantService";
+import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
+import { Image } from "expo-image";
 
 export default function TrailModal({ ref, snapPoints, data }) {
-
-    if (!data) return;
+  if (!data.id) return null;
 
   const { theme } = useTheme();
   const [loading, setLoading] = useState(false);
@@ -33,8 +38,21 @@ export default function TrailModal({ ref, snapPoints, data }) {
   const [step, setStep] = useState(0);
 
   const { date: startedDate, time: startedTime } = formatDateTime(
-    data.created_at
+    trail?.created_at
   );
+
+  function formatDaysDifference(days: number): string {
+
+    if (days === 0) {
+      return "Hoje";
+
+    } else if (days > 0) {
+      return `Daqui a ${days} dia${days > 1 ? "s" : ""}`;
+    } else {
+      const pastDays = Math.abs(days);
+      return `${pastDays} dia${pastDays > 1 ? "s" : ""} atrás`;
+    }
+  }
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -50,7 +68,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
   function onClose(index: number) {
     if (index == -1) {
       setStep(0);
-      setTrail({})
+      data = [];
     }
   }
 
@@ -64,14 +82,13 @@ export default function TrailModal({ ref, snapPoints, data }) {
       setLoading(false);
     }
     fetchData();
-  }, [data]);
+  }, [trail]);
 
-  //buscar atualizações da trilha 
+  //buscar atualizações da trilha
   useEffect(() => {
     async function fetchTrailData() {
       const result = await getTrail(data.id);
       setTrail(result);
-      console.log("TRilhahahahahahaha", result.id)
     }
     fetchTrailData();
   }, [step, data]);
@@ -80,7 +97,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
   async function startSteps() {
     setStep(trail.step || 1);
     console.log("COmecei o step no ", trail.step);
-    console.log(data.step)
+    console.log(data.step);
   }
 
   function onSubmitSteps() {
@@ -90,8 +107,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
   const nextStep = useCallback(() => {
     setStep((prev) => {
       const newStep = prev + 1;
-      updateTrailStep(trail.id, newStep);
-
+      updateTrail(trail.id, {step: newStep});
 
       return newStep;
     });
@@ -125,17 +141,42 @@ export default function TrailModal({ ref, snapPoints, data }) {
           />
         ) : (
           <>
-            <ThemedText type="title">{plantInfo?.common_name}</ThemedText>
-
-            <ThemedText type="text">
-              Trilha iniciada em: {startedDate} às {startedTime}
+            <ThemedText type="title" color={theme.primary}>
+              {plantInfo?.common_name}
             </ThemedText>
+            <Image
+              source={{ uri: plantInfo?.image_url }}
+              style={styles.image}
+              placeholder={require("../../../../assets/images/image_placeholder.png")}
+              placeholderContentFit="cover"
+              contentFit="cover"
+              transition={1000}
+            />
 
-            {trail?.finished ? (
-              <ThemedText>FInalizado</ThemedText>
-            ) : (
+            {trail.created_at != null && (
               <>
-                <ThemedText> finalziar </ThemedText>
+                <ThemedText type="text">
+                  Trilha iniciada em: {startedDate} às {startedTime}
+                </ThemedText>
+                <ThemedText type="text">
+                  Trilha iniciada em: {startedDate} às {startedTime}
+                </ThemedText>
+                <ThemedText type="text">
+                  regar a cada {trail?.watering_frequency} dias
+                </ThemedText>
+                <ThemedText type="text">
+                  Comestivel: {plantInfo?.edible_fruit == true ? "SIM" : "NÂO"}
+                </ThemedText>
+                <ThemedText type="text">{plantInfo?.sunlight}</ThemedText>
+                <ThemedText type="text">
+                  Próxima rega: {formatDaysDifference(daysDifference(trail?.next_watering))}
+                </ThemedText>
+              </>
+            )}
+
+            {!trail?.finished && (
+              <>
+                <ThemedText> Você ainda não finalizou essa trilha </ThemedText>
                 <TouchableOpacity onPress={startSteps}>
                   <ThemedText>Clique aqui para finalizar</ThemedText>
                 </TouchableOpacity>

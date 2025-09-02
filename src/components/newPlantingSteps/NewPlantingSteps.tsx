@@ -7,9 +7,11 @@ import LocationStep from "./steps/LocationStep";
 import PlantingTypeStep from "./steps/PlantingTypeStep";
 import FinalStep from "./steps/FinalStep";
 import { finishTrail } from "../../../services/trailService";
+import { useAuth } from "../../contexts/AuthContext";
 
 
 export default function NewPlantingSteps({ step, onBack, onNext, data, onSubmit, trailId }) {
+  const {user} = useAuth();
   const [choices, setChoices] = useState({
     location: null, 
     plantingType: null, 
@@ -17,12 +19,12 @@ export default function NewPlantingSteps({ step, onBack, onNext, data, onSubmit,
 
   function handleChoice(field, value)  {
     setChoices((prev) => ({ ...prev, [field]: value }));
+    console.log(user?.name)
     onNext(); 
   };
 
   function onFinish() {
     onSubmit();
-    console.log("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
     finishTrail(trailId, choices);
   }
 

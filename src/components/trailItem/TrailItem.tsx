@@ -8,7 +8,7 @@ import ThemedText from "../themedComponents/ThemedText";
 import styles from "./styles";
 
 import { useTheme } from "../../contexts/ThemeContext";
-import { getPlant } from "../../../services/trailService";
+import { getPlant } from "../../../services/plantService";
 
 export default function TrailItem({ data, horizontal, onPress }) {
   const { theme } = useTheme();

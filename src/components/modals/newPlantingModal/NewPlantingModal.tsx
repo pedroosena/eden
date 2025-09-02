@@ -38,7 +38,7 @@ import { useAuth } from "../../../contexts/AuthContext";
 import {
   createTrail,
   finishTrail,
-  updateTrailStep,
+  updateTrail,
 } from "../../../../services/trailService";
 import { translateText } from "../../../../services/translateService";
 import Icon from "../../../../assets/icons";
@@ -51,7 +51,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   const [data, setData] = useState([]);
   const [plantData, setPlantData] = useState([null]);
-  const [selectedPlantId, setSelectedPlantId] = useState(null);
+  const [selectedPlantId, setSelectedPlantId] = useState(5);
   const [search, setSearch] = useState("");
   const [step, setStep] = useState(0);
   const [currentTrail, setCurrentTrail] = useState("");
@@ -108,7 +108,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
     setLoading(false);
     setData(response.data.data);
-    console.log(response.data.data);
+    //console.log(response.data.data);
   }
 
   //buscar detalhes da planta
@@ -127,7 +127,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
           setPlantData(testData);
         });
       setPlantData(response.data);
-      //console.log(response.data.common_name);
+      console.log(response.data.common_name);
     }
 
     fetchPlantData();
@@ -145,10 +145,15 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     setStep(0);
   }
 
+  const onClose = useCallback((index: number) => {
+    if (index === -1) setStep(0);
+  
+  }, []);
+
   const nextStep = useCallback(() => {
     setStep((prev) => {
       const newStep = prev + 1;
-      updateTrailStep(currentTrail, newStep);
+      updateTrail(currentTrail, {step: newStep});
       return newStep;
     });
   }, [currentTrail]);
@@ -167,6 +172,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
           backdropComponent={renderBackdrop}
           snapPoints={snapPoints}
           index={1}
+          onChange={onClose}
           enablePanDownToClose={true}
           handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
           backgroundStyle={{ backgroundColor: theme.background }}
