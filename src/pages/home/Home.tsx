@@ -26,7 +26,8 @@ import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import { getTrails } from "../../../services/trailService";
+import { getSuggestedPlants, getTrails } from "../../../services/trailService";
+import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
 
 
 export default function Home() {
@@ -48,6 +49,7 @@ export default function Home() {
   }, []);
 
   const [trails, setTrails] = useState(null);
+  const [suggestedPlants, setSuggestedPlants] = useState(null);
 
 useEffect(() => {
   async function fetchTrails() {
@@ -60,6 +62,18 @@ useEffect(() => {
 
   fetchTrails();
 }, [user?.id]);
+
+    useEffect(() => {
+    async function fetchSuggestedPlants() {
+      if (!user?.id) return;
+
+      const result = await getSuggestedPlants(user.id);
+      console.log("sugestions", result); // aqui você vê se deu certo
+      setSuggestedPlants(result);
+    }
+
+   fetchSuggestedPlants();
+  }, [user?.id]);
 
 
   return (
@@ -118,6 +132,20 @@ useEffect(() => {
             onChange={() => {}}
           />
         ))}
+
+          <View style={styles.titleContainer}>
+          <ThemedText type="title">Recomendações de plantio</ThemedText>
+        </View>
+
+            <FlatList
+              data={suggestedPlants}
+              renderItem={({ item, index }) => (
+                <SuggestedPlantItem data={item} horizontal={true} />
+              )}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => String(item.id)}
+            />
       </ScrollView>
     </ThemedView>
   );

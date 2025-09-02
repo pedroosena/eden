@@ -95,3 +95,57 @@ export async function getTrailDetails(plantId) {
     return { success: false, msg: error.message };
   }
 }
+
+export async function saveSuggestedPlant(userId, plantId) {
+  const { data, error } = await supabase
+    .from("suggested_plants")
+    .insert([
+      {
+        user_id: userId,
+        plant_id: plantId,
+      },
+    ]);
+
+  if (error) {
+    console.error("Erro ao salvar planta:", error);
+    return null;
+  }
+
+  return data;
+}
+
+export async function getSuggestedPlants(userId) {
+  try {
+    const { data, error } = await supabase
+      .from("suggested_plants")
+      .select()
+      .eq("user_id", userId); 
+
+    if (error) {
+      return { success: false, msg: error.message };
+    }
+
+    return data; 
+  } catch (error) {
+    console.log("erro", error);
+    return { success: false, msg: error.message };
+  }
+}
+
+export async function getPlantById(plantId: number) {
+  try {
+    const { data, error } = await supabase
+      .from("plants")
+      .select()
+      .eq("id", plantId) 
+
+    if (error) {
+      return { success: false, msg: error.message }
+    }
+
+    return data
+  } catch (error: any) {
+    console.error("Erro ao buscar planta:", error)
+    return { success: false, msg: error.message }
+  }
+}

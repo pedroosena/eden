@@ -1,10 +1,151 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
+
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  FlatList,
+  Button,
+  Alert,
+} from "react-native";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+
+import HeaderIcons from "../../components/headerIcons/HeaderIcons";
+import ThemedView from "../../components/themedComponents/ThemedView";
+import HeaderTitle from "../../components/headerTitle/HeaderTitle";
+import SearchBar from "../../components/searchBar/SearchBar";
+import TrailItem from "../../components/trailItem/TrailItem";
+
+import { FontAwesome6, Entypo } from "@expo/vector-icons";
+import ThemedText from "../../components/themedComponents/ThemedText";
+import styles from "./styles";
+import { useTheme } from "../../contexts/ThemeContext";
+
+import { getTrilhas, getLembretes } from "../../../dbTemp";
+import ReminderItem from "../../components/reminderItem/ReminderItem";
+import SettingsModal from "../../components/settingsModal/SettingsModal";
+import { useAuth } from "../../contexts/AuthContext";
+import { getSuggestedPlants, getTrails } from "../../../services/trailService";
+import PlantItem from "../../components/plantItem/PlantItem";
+import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
+
 
 export default function Plants() {
+  const { theme } = useTheme();
+  const { user } = useAuth();
+
+  const [expandTrials, setExpandTrials] = useState(false);
+
+
+  const trilhas = getTrilhas();
+  
+
+  const lembretes = getLembretes();
+
+  //modal
+  const settingsModalRef = useRef<BottomSheetModal>(null);
+  const snapPoints = useMemo(() => ["40%"], []);
+
+  const handlePresentModalPress = useCallback(() => {
+    settingsModalRef.current?.present();
+  }, []);
+
+  const [trails, setTrails] = useState(null);
+  const [suggestedPlants, setSuggestedPlants] = useState(null);
+
+  useEffect(() => {
+    async function fetchTrails() {
+      if (!user?.id) return;
+
+      const result = await getTrails(user.id);
+      console.log("trails", result); // aqui você vê se deu certo
+      setTrails(result);
+    }
+
+    fetchTrails();
+  }, [user?.id]);
+
+    useEffect(() => {
+    async function fetchSuggestedPlants() {
+      if (!user?.id) return;
+
+      const result = await getSuggestedPlants(user.id);
+      console.log("sugestions", result); // aqui você vê se deu certo
+      setSuggestedPlants(result);
+    }
+
+   fetchSuggestedPlants();
+  }, [user?.id]);
+
+
   return (
-    <View>
-      <Text>Plants</Text>
-    </View>
-  )
+    <ThemedView>
+      <SettingsModal ref={settingsModalRef} snapPoints={snapPoints} />
+
+      <HeaderIcons onPress={handlePresentModalPress} />
+
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 150 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <HeaderTitle title={"Olá, " + user?.name} subtitle="Lorem Ipsum is simply dummy text" />
+        <SearchBar />
+
+        
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Suas plantas</ThemedText>
+          
+           <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
+                <FontAwesome6 name="expand" size={20} color={theme.title} />
+            </TouchableOpacity>
+        </View>
+        <View style={styles.titleContainer}>
+          <ThemedText type="subtitle">Regar</ThemedText>
+          <ThemedText type="subtitle">Nome da Planta </ThemedText>
+        </View>
+
+        {expandTrials ? (
+                  <>
+                     {trails?.map((data, index, item) => (
+                    <PlantItem
+                      index={index}
+                      item={item}
+                      data={data}
+                      onChange={() => {}}
+                    />
+                  ))}
+        
+                    <ThemedText>Suas plantas chegeram ao fim...</ThemedText>
+                  </>
+                ) : (
+              <>
+                {trails?.slice(0, 3).map((data, index) => (
+                  <PlantItem
+                    key={index}
+                    index={index}
+                    item={data}
+                    data={data}
+                    onChange={() => {}}
+                  />
+                ))}
+              </>
+            )}
+
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Recomendações de plantio</ThemedText>
+        </View>
+
+            <FlatList
+              data={suggestedPlants}
+              renderItem={({ item, index }) => (
+                <SuggestedPlantItem data={item} horizontal={true} />
+              )}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => String(item.id)}
+            />
+      </ScrollView>
+    </ThemedView>
+  );
 }

@@ -24,19 +24,20 @@ import colors from "../../../constants/colors";
 import { supabase } from "../../lib/supabase";
 import Icon from "../../../assets/icons";
 import { QuizItem } from "../../components/quizItem/QuizItem";
-import { savePlant } from "../../../services/trailService";
+import { savePlant, saveSuggestedPlant } from "../../../services/trailService";
+import { useAuth } from "../../contexts/AuthContext";
 
 
 
-export default function SignUp() {
+export default function Quiz() {
   const { theme } = useTheme();
   const navigation = useNavigation();
+  const { user } = useAuth();
+  
 
   const [selectedSpace, setSelectedSpace] = useState<string | null>(null);
   const [selectedExperience, setSelectedExperience] = useState<string | null>(null);
-
-  const [apiRequest, setApiRequest] = useState("");
-  const [sugestionPlants, setSugestionPlants] = useState([]);
+  
   const [loading, setLoading] = useState(false);
 
   const avaliableSpace = {
@@ -78,15 +79,9 @@ async function onSubmit() {
     const response = await fetch(
       `https://perenual.com/api/v2/species-list?key=${perenualKey}${query}`
     );
-    console.log("onSubmit: species-list chamado");
 
     const data = await response.json();
     const lista = Array.isArray(data?.data) ? data.data : data;
-
-    if (!Array.isArray(lista)) {
-      console.error("Formato inesperado da resposta:", data);
-      return;
-    }
 
     
     for (const planta of lista) {
@@ -96,27 +91,14 @@ async function onSubmit() {
         );
         const plantData = await detailResponse.json();
 
-        const plant = await savePlant(plantData);   } catch (err) {
+        const plant = await savePlant(plantData);  
+        const suggested_plant = await saveSuggestedPlant(user?.id, planta.id); 
+      } catch (err) {
         console.error(`Erro ao buscar detalhes da planta ${planta.id}:`, err);
       }
     }
-
-    // cria um array só com os IDs das plantas
-    const plantIds = lista.map((planta) => planta.id);
-
-    // atualiza a coluna suggested_plants do usuário
-    const { error } = await supabase
-      .from("users")
-      .update({ suggested_plants: plantIds })
-      .eq("id", userId);
-
-
+    navigation.navigate("Home");
         
-
-    if (error) {
-      console.error(error);
-      Alert.alert("Erro ao salvar plantas sugeridas.");
-    } 
   } catch (err) {
     console.error("Erro ao buscar lista de plantas:", err);
     Alert.alert("Erro ao buscar plantas, tente novamente.");
@@ -145,7 +127,7 @@ async function onSubmit() {
         </View>
 
         <View style={{ width: "100%" }}>
-          <ThemedText style={[{ color: theme.primary }]}>Qual sua experiência com a horta?</ThemedText>
+          <ThemedText style={[{ color: theme.primary }]}>Qual sua experiência com o cultivo?</ThemedText>
              
             <QuizItem
               optionsDict={gardeningExperience}

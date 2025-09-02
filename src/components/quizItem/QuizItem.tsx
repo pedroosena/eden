@@ -12,7 +12,7 @@ type Dictionary = {
 };
 
 type Props = {
-  optionsDict: Dictionary; // <-- recebe o dicionário
+  optionsDict: Dictionary;
   selected: string | null;
   onSelect: (value: string) => void;
 };

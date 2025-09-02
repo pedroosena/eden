@@ -20,6 +20,7 @@ import Sustainability from "../pages/sustainability/Sustainability";
 import { useCallback, useMemo, useRef } from "react";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import NewPlantingModal from "../components/newPlantingModal/NewPlantingModal";
+import HomeStack from "./homeStack";
 
 const Tabs = createBottomTabNavigator();
 
@@ -92,7 +93,7 @@ export default function MainRoutes() {
       >
         <Tabs.Screen
           name="Home"
-          component={Home}
+          component={HomeStack}
           options={{
             tabBarIcon: ({ focused }) => (
               <TabIcon

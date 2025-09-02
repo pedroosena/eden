@@ -56,6 +56,8 @@ export default function SignUp() {
     console.log(session)
 
     if (error) Alert.alert(error.message);
+    navigation.navigate("Home", { screen: "Quiz" });
+
     
   }
 

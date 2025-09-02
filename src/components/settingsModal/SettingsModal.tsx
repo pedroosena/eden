@@ -16,10 +16,23 @@ import styles from "./styles";
 import { ThemeContext, useTheme } from "../../contexts/ThemeContext";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../contexts/AuthContext";
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();
   const { setAuth } = useAuth();
+    const navigation = useNavigation();
+    const route = useRoute();
+
+  const handlePress = () => {
+    
+    if (route.name === "Home") {
+      navigation.navigate("Quiz");
+    } 
+    
+    else {
+      navigation.navigate("Home", { screen: "Quiz" });
+    }}
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -73,8 +86,8 @@ export default function SettingsModal({ ref, snapPoints }) {
                 <ThemedText type="subtitle">Modo claro</ThemedText>
               </Pressable>
 
-              <Pressable>
-                <ThemedText type="subtitle">Alterar seus dados</ThemedText>
+              <Pressable onPress={handlePress}>
+                <ThemedText type="subtitle" >Alterar seus dados</ThemedText>
               </Pressable>
             </View>
 
