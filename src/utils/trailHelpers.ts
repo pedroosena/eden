@@ -1,9 +1,6 @@
-<<<<<<< HEAD
-=======
 import { createReminder, deleteReminder } from "../../services/reminderService";
 import { getTrail, updateTrail } from "../../services/trailService";
 
->>>>>>> main
 export function convertWateringBenchmark(value): number | null{
     
   console.log(value)
@@ -20,8 +17,6 @@ export function convertWateringBenchmark(value): number | null{
   if (!max) return min;
 
   return Math.round((min + max) / 2);
-<<<<<<< HEAD
-=======
 }
 
 
@@ -45,5 +40,4 @@ export async function updateWatering(trailId, reminderId = null) {
 
   createReminder(trail?.user_id, trailId, trail.plant_id, nextWatering.toISOString(), "watering");
 
->>>>>>> main
 }
