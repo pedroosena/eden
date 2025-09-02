@@ -62,7 +62,8 @@ export default function PlantDetails({ data, onPress, onClose }) {
   }
 
   return (
-    <View>
+    <View style={{ 
+  width: "90%",  alignSelf: "center",  }}>
       <BottomSheetScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 50 }}

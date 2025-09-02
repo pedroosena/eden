@@ -33,9 +33,10 @@ import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
 import { getTrails, getUserTrails } from "../../../services/trailService";
-import { getSuggestedPlants } from "../../../services/plantService";
+import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
+import PlantDetails from "../../components/modals/plantDetails/PlantDetails";
 
 export default function Plants() {
   const { theme } = useTheme();
@@ -52,7 +53,7 @@ export default function Plants() {
   }, []);
 
   const [trails, setTrails] = useState(null);
-  const [suggestedPlants, setSuggestedPlants] = useState(null);
+
 
   useEffect(() => {
     async function fetchTrails() {
@@ -65,17 +66,39 @@ export default function Plants() {
     fetchTrails();
   }, [user?.id]);
 
-  useEffect(() => {
-    async function fetchSuggestedPlants() {
-      if (!user?.id) return;
+const plantDetailsModalRef = useRef<BottomSheetModal>(null);
+      const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
+      const [selectedPlant, setSelectedPlant] = useState(null);
+      const [suggestedPlants, setSuggestedPlants] = useState(null);
 
-      const result = await getSuggestedPlants(user.id);
-      console.log("sugestions", result); // aqui você vê se deu certo
-      setSuggestedPlants(result);
+      const handlePresentPlantDetails = useCallback(() => {
+        plantDetailsModalRef.current?.present();
+      }, []);
+
+    async function selectPlant(item) {
+      try {
+        const plantData = await getPlant(item.plant_id); // busca os dados
+        if (!plantData || plantData.length === 0) return;
+
+        setSelectedPlant(plantData); // atualiza state
+
+        plantDetailsModalRef.current?.present(); // abre o modal
+      } catch (err) {
+        console.log("Erro ao buscar planta:", err);
+      }
     }
 
-    fetchSuggestedPlants();
-  }, [user?.id]);
+      useEffect(() => {
+        async function fetchSuggestedPlants() {
+          if (!user?.id) return;
+
+          const result = await getSuggestedPlants(user.id);
+          console.log("sugestions", result);
+          setSuggestedPlants(result);
+        }
+
+        fetchSuggestedPlants();
+      }, [user?.id]);
 
   return (
     <ThemedView>
@@ -136,15 +159,27 @@ export default function Plants() {
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
-        <FlatList
-          data={suggestedPlants}
-          renderItem={({ item }) => (
-            <SuggestedPlantItem data={item} horizontal={true} />
-          )}
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item.id)}
-        />
+       <FlatList
+               data={suggestedPlants}
+               renderItem={({ item }) => (
+                 <SuggestedPlantItem
+                   data={item}
+                   horizontal={true}
+                   onPress={() => selectPlant(item)} // chama função da tela
+                 />
+               )}
+               horizontal={true}
+               showsHorizontalScrollIndicator={false}
+               keyExtractor={(item) => String(item.id)}
+             />
+       
+             <BottomSheetModal ref={plantDetailsModalRef} snapPoints={["50%"]}>
+               {selectedPlant && (
+                 <PlantDetails
+                     data={selectedPlant}
+                     onClose={() => plantDetailsModalRef.current?.dismiss()} onPress={undefined}          />
+               )}
+             </BottomSheetModal>
       </ScrollView>
     </ThemedView>
   );

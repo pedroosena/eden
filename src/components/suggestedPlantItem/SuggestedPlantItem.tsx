@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, Pressable } from "react-native";
 import React, { useEffect, useState } from "react";
 import * as Progress from "react-native-progress";
 
@@ -41,5 +41,7 @@ export default function SuggestedPlantItem({ data, horizontal, onPress }) {
 
       </TouchableOpacity>
     </ThemedView>
+
+
   );
 }
