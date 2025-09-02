@@ -57,3 +57,40 @@ export async function getPlant(plantId: string) {
     console.log("erro", error);
   }
 }
+
+
+export async function saveSuggestedPlant(userId, plantId) {
+  const { data, error } = await supabase
+    .from("suggested_plants")
+    .insert([
+      {
+        user_id: userId,
+        plant_id: plantId,
+      },
+    ]);
+
+  if (error) {
+    console.error("Erro ao salvar planta:", error);
+    return null;
+  }
+
+  return data;
+}
+
+export async function getSuggestedPlants(userId) {
+  try {
+    const { data, error } = await supabase
+      .from("suggested_plants")
+      .select()
+      .eq("user_id", userId); 
+
+    if (error) {
+      return { success: false, msg: error.message };
+    }
+
+    return data; 
+  } catch (error) {
+    console.log("erro", error);
+    return { success: false, msg: error.message };
+  }
+}

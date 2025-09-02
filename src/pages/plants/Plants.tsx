@@ -24,9 +24,10 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
-import SettingsModal from "../../components/settingsModal/SettingsModal";
+import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import { getSuggestedPlants, getTrails } from "../../../services/trailService";
+import { getTrails, getUserTrails } from "../../../services/trailService";
+import { getSuggestedPlants} from "../../../services/plantService";
 import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
 
@@ -37,11 +38,6 @@ export default function Plants() {
 
   const [expandTrials, setExpandTrials] = useState(false);
 
-
-  const trilhas = getTrilhas();
-  
-
-  const lembretes = getLembretes();
 
   //modal
   const settingsModalRef = useRef<BottomSheetModal>(null);
@@ -55,13 +51,14 @@ export default function Plants() {
   const [suggestedPlants, setSuggestedPlants] = useState(null);
 
   useEffect(() => {
-    async function fetchTrails() {
-      if (!user?.id) return;
+  async function fetchTrails() {
+    if (!user?.id) return;
 
-      const result = await getTrails(user.id);
-      console.log("trails", result); // aqui você vê se deu certo
-      setTrails(result);
-    }
+
+    const result = await getUserTrails(user.id);
+    setTrails(result);
+  }
+
 
     fetchTrails();
   }, [user?.id]);
@@ -138,7 +135,7 @@ export default function Plants() {
 
             <FlatList
               data={suggestedPlants}
-              renderItem={({ item, index }) => (
+              renderItem={({ item }) => (
                 <SuggestedPlantItem data={item} horizontal={true} />
               )}
               horizontal={true}

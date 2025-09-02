@@ -13,16 +13,11 @@ import ThemedText from "../../themedComponents/ThemedText";
 import { Fontisto } from "@expo/vector-icons";
 
 import styles from "./styles";
-<<<<<<< HEAD:src/components/settingsModal/SettingsModal.tsx
-import { ThemeContext, useTheme } from "../../contexts/ThemeContext";
-import { supabase } from "../../lib/supabase";
-import { useAuth } from "../../contexts/AuthContext";
-import { useNavigation, useRoute } from "@react-navigation/native";
-=======
 import { ThemeContext, useTheme } from "../../../contexts/ThemeContext";
 import { supabase } from "../../../lib/supabase";
 import { useAuth } from "../../../contexts/AuthContext";
->>>>>>> bdc17ab6e84f8427385be70ef3c2287f2511ab95:src/components/modals/settingsModal/SettingsModal.tsx
+
+import { useNavigation, useRoute } from "@react-navigation/native";
 
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();

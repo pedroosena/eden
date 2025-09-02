@@ -40,9 +40,8 @@ import colors from "../../../constants/colors";
 import { getReminders } from "../../../services/reminderService";
 import { daysDifference } from "../../utils/date";
 import ReminderModal from "../../components/modals/reminderModal/ReminderModal";
-import { getSuggestedPlants, getTrails } from "../../../services/trailService";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
-
+import { getSuggestedPlants } from "../../../services/plantService";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -103,10 +102,6 @@ export default function Home() {
   }
 
   //buscar trilhas
-  const [trails, setTrails] = useState(null);
-  const [suggestedPlants, setSuggestedPlants] = useState(null);
-
-useEffect(() => {
   async function fetchTrails() {
     if (!user?.id) return;
 
@@ -133,9 +128,8 @@ useEffect(() => {
     fetchReminders();
     console.log("trilhas", trails);
   }, [user?.id]);
-  fetchTrails();
-}, [user?.id]);
 
+   const [suggestedPlants, setSuggestedPlants] = useState(null);
     useEffect(() => {
     async function fetchSuggestedPlants() {
       if (!user?.id) return;
@@ -229,10 +223,6 @@ useEffect(() => {
               />
             )}
             horizontal
-            renderItem={({ item, index }) => (
-              <TrailItem data={item} horizontal={true} />
-            )}
-            horizontal={true}
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => String(item.id)}
           />
@@ -255,13 +245,14 @@ useEffect(() => {
           />
         ))}
 
-          <View style={styles.titleContainer}>
+        
+        <View style={styles.titleContainer}>
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
             <FlatList
               data={suggestedPlants}
-              renderItem={({ item, index }) => (
+              renderItem={({ item }) => (
                 <SuggestedPlantItem data={item} horizontal={true} />
               )}
               horizontal={true}

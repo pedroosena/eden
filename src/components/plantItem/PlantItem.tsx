@@ -8,7 +8,7 @@ import ThemedText from "../themedComponents/ThemedText";
 import styles from "./styles";
 
 import { useTheme } from "../../contexts/ThemeContext";
-import { getTrailDetails } from "../../../services/trailService";
+import { getPlant } from "../../../services/plantService";
 import CardBackground from "../../../assets/svg/CardBackground";
 
 
@@ -17,15 +17,15 @@ export default function PlantItem({index, item, data, onChange }) {
     const [plant, setPlant] = useState([]);
 
 
-    useEffect(() => {
-      async function fetchTrailDetals() {
-    
-        const result = await getTrailDetails(data.plant_id)
-        setPlant(result[0]);
-      }
-    
-      fetchTrailDetals();
-    }, []);
+  useEffect(() => {
+    async function fetchTrailDetals() {
+      const result = await getPlant(data.plant_id);
+      setPlant(result);
+    }
+
+    fetchTrailDetals();
+  }, []);
+
       
     
   return (
