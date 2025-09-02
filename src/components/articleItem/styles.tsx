@@ -3,17 +3,16 @@ import { StyleSheet } from "react-native";
 
 const styles = StyleSheet.create({
   container: {
-    // Aumentando a largura e diminuindo a altura, e corrigindo as bordas
     backgroundColor: "#EDEDED", 
-    borderTopLeftRadius: 35, // Borda superior esquerda arredondada
-    borderTopRightRadius: 0, // Borda superior direita reta
-    borderBottomLeftRadius: 0, // Borda inferior esquerda reta
-    borderBottomRightRadius: 35, // Borda inferior direita arredondada
-    padding: 30, // Reduzindo o padding para diminuir a altura
+    borderTopLeftRadius: 35, 
+    borderTopRightRadius: 0, 
+    borderBottomLeftRadius: 0, 
+    borderBottomRightRadius: 35, 
+    padding: 30, 
     marginVertical: 10,
-    width: '98%', // Aumentando a largura para 95% da tela
+    width: '98%', 
     height: '15%',
-    alignSelf: 'center', // Centralizando o componente
+    alignSelf: 'center', 
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -27,19 +26,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 5, // Espaço entre o header e o subtítulo
+    marginBottom: 5, 
   },
   title: {
     fontSize: 14,
     fontFamily: "Lexend-Bold",
-    flex: 1, // Permite que o texto ocupe o espaço disponível
-    marginRight: 10, // Espaço entre o título e a badge
+    flex: 1, 
+    marginRight: 10, 
     position: "static",
   },
   subtitle: {
     fontSize: 11,
     fontFamily: "Lexend-Regular",
-    marginBottom: 0, // Espaço entre o subtítulo e a barra de progresso
+    marginBottom: 0, 
   },
   typeBadge: {
     flexDirection: "row",
@@ -54,7 +53,7 @@ const styles = StyleSheet.create({
     width: 15,
     height: 8,
     borderRadius: 4,
-    backgroundColor: "#50704D", // Cor do círculo, pode ser ajustado
+    backgroundColor: "#50704D", 
     marginLeft: 5,
   },
   typeText: {

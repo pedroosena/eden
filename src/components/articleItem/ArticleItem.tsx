@@ -7,20 +7,17 @@ import styles from "./styles";
 
 const ArticleItem = ({ data, horizontal}) => {
    const { theme } = useTheme();
-  // Ajustes de estilo para a "badge" e a cor do texto para combinar com a imagem
-  const typeBadgeBackgroundColor = "#EDEDED"; // Cor de fundo da "badge" (verde escuro)
-  const titleColor = "#254D33"; // Cor do título (verde escuro)
-  const subtitleColor = "#607D6A"; // Cor do subtítulo (verde mais claro)
+  const typeBadgeBackgroundColor = "#EDEDED"; 
+  const titleColor = "#254D33"; 
+  const subtitleColor = "#607D6A"; 
 
   return (
     <View style={styles.container}>
-      {/* Header com o título e a badge lado a lado */}
       <View style={styles.header}>
         
         <ThemedText type="subtitle" style={[styles.title, { color: titleColor }]}>
           {data.title}
         </ThemedText> 
-        {/* Badge de tipo de artigo, agora alinhada no canto superior direito */}
        
         <View style={[styles.typeBadge, { backgroundColor: typeBadgeBackgroundColor }]}>
           
@@ -28,11 +25,9 @@ const ArticleItem = ({ data, horizontal}) => {
            <View style={styles.badgeIndicator} />
         </View>
       </View>
-      {/* Subtítulo */}
       <ThemedText style={[styles.subtitle, { color: subtitleColor }]}>
         {data.subtitle}
       </ThemedText>
-      {/* Barra de progresso com a cor desejada */}
        <View style={styles.progressContainer}>
          <Progress.Bar
           style={styles.progress}

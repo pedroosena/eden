@@ -2,14 +2,9 @@ import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 const PointedBorder = ({ color }) => {
-  const width = 15; // Largura do "ponto"
-  const height = 15; // Altura do "ponto"
+  const width = 15; 
+  const height = 15; 
 
-  // O 'd' define o caminho de desenho:
-  // M0,0 - Move para a coordenada (0,0)
-  // L${width},0 - Desenha uma linha até o final da largura (canto superior direito)
-  // L0,${height} - Desenha uma linha de volta, criando um triângulo
-  // Z - Fecha o caminho
   const path = `M0,0 L${width},0 L0,${height} Z`;
 
   return (

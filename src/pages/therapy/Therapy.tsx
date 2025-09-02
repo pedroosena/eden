@@ -35,7 +35,6 @@ export default function Hortotherapy() {
   // const [articles, setArticles] = useState<any[]>([]); 
   const [loading, setLoading] = useState(true);
 
-  // Use useEffect para buscar os dados do Supabase
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -49,7 +48,7 @@ export default function Hortotherapy() {
         
         setTrails(fetchedTrails);
         setPlants(fetchedPlants);
-        setArticles(fetchedArticles);
+        // setArticles(fetchedArticles);
       } catch (error) {
         console.error("Falha ao carregar dados", error);
       } finally {
@@ -58,9 +57,8 @@ export default function Hortotherapy() {
     };
 
     fetchData();
-  }, [user]); // Adiciona a dependência 'user' para recarregar se o usuário mudar
+  }, [user]); 
   
-  // Exibe uma tela de carregamento enquanto os dados são buscados
   if (loading) {
     return (
       <ThemedView style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -76,7 +74,7 @@ export default function Hortotherapy() {
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
       >
-        <HeaderTitle title="Olá, Usuário!" subtitle="Lorem Ipsum is simply dummy text" />
+         <HeaderTitle title={"Olá, " + user?.name} subtitle="Lorem Ipsum is simply dummy text" />
         <SearchBar />
 
         {/* Seção de Trilhas de Hortoterapia */}
@@ -98,7 +96,7 @@ export default function Hortotherapy() {
             renderItem={({ item }) => <TrailItem data={item} horizontal={true} />}
             horizontal={true}
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item.id)} // Use o id do item
+            keyExtractor={(item) => String(item.id)} 
           />
         )}
 
