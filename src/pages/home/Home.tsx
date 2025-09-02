@@ -40,6 +40,8 @@ import colors from "../../../constants/colors";
 import { getReminders } from "../../../services/reminderService";
 import { daysDifference } from "../../utils/date";
 import ReminderModal from "../../components/modals/reminderModal/ReminderModal";
+import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
+import { getSuggestedPlants } from "../../../services/plantService";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -135,6 +137,19 @@ export default function Home() {
     fetchTrails();
     fetchReminders();
     console.log("trilhas", trails);
+  }, [user?.id]);
+
+   const [suggestedPlants, setSuggestedPlants] = useState(null);
+    useEffect(() => {
+    async function fetchSuggestedPlants() {
+      if (!user?.id) return;
+
+      const result = await getSuggestedPlants(user.id);
+      console.log("sugestions", result); // aqui você vê se deu certo
+      setSuggestedPlants(result);
+    }
+
+   fetchSuggestedPlants();
   }, [user?.id]);
 
   //atualizar quando puxar pra cima
@@ -244,6 +259,21 @@ export default function Home() {
             onPress={() => selectReminder(item)}
           />
         ))}
+
+        
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Recomendações de plantio</ThemedText>
+        </View>
+
+            <FlatList
+              data={suggestedPlants}
+              renderItem={({ item }) => (
+                <SuggestedPlantItem data={item} horizontal={true} />
+              )}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => String(item.id)}
+            />
       </ScrollView>
     </ThemedView>
   );

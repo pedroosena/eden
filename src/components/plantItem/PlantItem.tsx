@@ -1,61 +1,63 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text } from "react-native";
+import React, { useEffect, useState } from "react";
+
+import {Feather } from "@expo/vector-icons";
+
+import ThemedText from "../themedComponents/ThemedText";
+
+import styles from "./styles";
+
 import { useTheme } from "../../contexts/ThemeContext";
+import { getPlant } from "../../../services/plantService";
+import CardBackground from "../../../assets/svg/CardBackground";
 
-const PlantItem = ({ data, index = 0 }) => { 
-  const { theme } = useTheme();
 
-  const colorSequence = [
-    { background: "#607D6A", text: "#FFFFFF", border: "#607D6A" }, 
-    { background: "#9BAA58", text: "#ffffffff", border: "#9BAA58" }, 
-    { background: "#7C6956", text: "#FFFFFF", border: "#7C6956" }, 
-  ];
+export default function PlantItem({index, item, data, onChange }) {
+    const { theme } = useTheme();
+    const [plant, setPlant] = useState([]);
 
-  const colors = colorSequence[index % colorSequence.length] || {
-    background: theme.background,
-    text: theme.title,
-    border: theme.border,
-  };
 
+  useEffect(() => {
+    async function fetchTrailDetals() {
+      const result = await getPlant(data.plant_id);
+      setPlant(result);
+    }
+
+    fetchTrailDetals();
+  }, []);
+
+      
+    
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View>
-        <Text style={[styles.title, { color: colors.text }]}>{data.name}</Text>
-        <Text style={[styles.subtitle, { color: colors.text }]}>{data.subtitle}</Text>
-      </View>
+    <View style={{flexDirection: 'row', justifyContent: 'space-between', width: '95%', alignSelf:'center'}  }>
+        <ThemedText style={{width: '30%', textAlign: 'center'}}>{plant?.next_watering}</ThemedText>
+        <View style={index === 0 ? styles.firstItemContainer : styles.container}>
+          {index != 0 && (
+            <CardBackground
+              width="100%"
+              height={87}
+              style={{ position: "absolute", left: 0, top: -14 }}/>
+          )}
+
+          <View style={[styles.content, ]}>
+            <View style={{ flexDirection: "row" }}>
+              
+
+              <View style={styles.descriptionContainer}>
+                <ThemedText type="text" style={styles.title}>
+                  {plant?.common_name}
+                </ThemedText>
+                <ThemedText style={styles.priority}>{plant?.scientific_name}</ThemedText>
+              </View>
+            </View>
+                                    
+            <View style={styles.checkboxContainer}>
+              {item.concluido && <Feather name="check" size={15} color="#000" />}
+            </View>
+          </View>
+          </View>
     </View>
+
+    
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    width: 140,
-    height: 80,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 0,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 35,
-    justifyContent: "center",
-    padding: 15,
-    marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-    marginBottom: 30,
-    position: "relative",
-    overflow: "visible",
-  },
-  title: {
-    fontFamily: "Lexend-Bold",
-    fontSize: 16,
-    marginBottom: 5,
-  },
-  subtitle: {
-    fontFamily: "Lexend-Regular",
-    fontSize: 12,
-  },
-});
-
-export default PlantItem;
+}
