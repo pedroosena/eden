@@ -1,0 +1,50 @@
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+import ThemedText from "../themedComponents/ThemedText";
+import * as Progress from "react-native-progress";
+import { useTheme } from "../../contexts/ThemeContext";
+import styles from "./styles";
+
+const ArticleItem = ({ data, horizontal}) => {
+   const { theme } = useTheme();
+  const typeBadgeBackgroundColor = "#EDEDED"; 
+  const titleColor = "#254D33"; 
+  const subtitleColor = "#607D6A"; 
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        
+        <ThemedText type="subtitle" style={[styles.title, { color: titleColor }]}>
+          {data.title}
+        </ThemedText> 
+       
+        <View style={[styles.typeBadge, { backgroundColor: typeBadgeBackgroundColor }]}>
+          
+          <Text style={styles.typeText}>{data.type}</Text>
+           <View style={styles.badgeIndicator} />
+        </View>
+      </View>
+      <ThemedText style={[styles.subtitle, { color: subtitleColor }]}>
+        {data.subtitle}
+      </ThemedText>
+       <View style={styles.progressContainer}>
+         <Progress.Bar
+          style={styles.progress}
+          progress={data.progresso / 100}
+          color={theme.primary}
+          unfilledColor="rgba(80, 112, 77, 0.8)"
+          borderWidth={0}
+          height={horizontal ? 8 : 10}
+          width={null}
+        />
+          <ThemedText
+          type='text'
+          style={[styles.description, { fontSize: horizontal ? 10 : 13} ]}
+        ></ThemedText>
+        </View>
+    </View>
+  );
+};
+
+export default ArticleItem;

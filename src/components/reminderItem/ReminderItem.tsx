@@ -9,9 +9,16 @@ import CardBackground from "../../../assets/svg/CardBackground";
 
 import { getPlant } from "../../../services/plantService";
 import { daysDifference, formatDateTime } from "../../utils/date";
+import colors from "../../../constants/colors";
 
 export default function ReminderItem({ item, index, onPress, priority }) {
   const [plantData, setPlantData] = useState({});
+
+  const backgroundColors = {
+    High: colors.brown,
+    Medium: colors.yellow,
+    Low: colors.green,
+  };
 
   const date = daysDifference(item.date);
 
@@ -19,11 +26,12 @@ export default function ReminderItem({ item, index, onPress, priority }) {
     if (date === 0) {
       return "Hoje";
     } else if (date == 1) {
-      return "Amanhã"
-    }else if (date > 0) {
-      return `Daqui a ${days} dia${days > 1 ? "s" : ""}`;
-    } else {
-      const pastDate = Math.abs(days);
+      return "Amanhã";
+    } else if (date > 0) {
+      return `Daqui a ${date} dia${date > 1 ? "s" : ""}`;
+    } 
+    else {
+      const pastDate = Math.abs(date);
       return `${pastDate} dia${pastDate > 1 ? "s" : ""} atrás`;
     }
   }
@@ -38,11 +46,18 @@ export default function ReminderItem({ item, index, onPress, priority }) {
   }, []);
 
   return (
-    <View style={index === 0 ? styles.firstItemContainer : styles.container}>
+    <View
+      style={
+        index === 0
+          ? [styles.firstItemContainer, { backgroundColor: backgroundColors[priority] }]
+          : styles.container
+      }
+    >
       {index != 0 && (
         <CardBackground
           width="100%"
           height={87}
+          fillColor={backgroundColors[priority]}
           style={{ position: "absolute", left: 0, top: -14 }}
         />
       )}

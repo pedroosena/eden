@@ -19,7 +19,7 @@ export default function ThemedText({
   const { theme } = useTheme();
 
   const fontSizes: Record<TextType, number> = {
-    title: 20,
+    title: 19.5,
     subtitle: 16,
     text: 14,
   };

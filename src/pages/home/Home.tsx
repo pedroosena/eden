@@ -51,25 +51,23 @@ export default function Home() {
   const [expandTrials, setExpandTrials] = useState(false);
   const [selectedTrail, setSelectedTrail] = useState("");
 
-  const [reminders, setReminders] = useState([])
+  const [reminders, setReminders] = useState([]);
+  const [selectedReminder, setSelectedReminder] = useState("");
 
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [remindersLoading, setRemindersLoading] = useState(false);
 
-  function calculateReminderPriority(timestamp : string) {
+  function calculateReminderPriority(timestamp: string) {
     const difference = daysDifference(timestamp);
 
     if (difference < 0) {
+      return "High";
+    } else if (difference === 0) {
+      return "Medium";
+    } else {
       return "Low";
     }
-    else if (difference === 0 )  {
-      return "Medium";
-    }
-    else {
-      return "High";
-    }
-
   }
 
   //modal de configurações
@@ -82,11 +80,23 @@ export default function Home() {
 
   //modal de lembretes
   const reminderModalRef = useRef<BottomSheetModal>(null);
-  const reminderSnapPoints = useMemo(() => ["40%"], []);
+  const reminderSnapPoints = useMemo(() => ["35%"], []);
 
   const handlePresentReminderModal = useCallback(() => {
     reminderModalRef.current?.present();
   }, []);
+
+
+  function selectReminder(item) {
+    handlePresentReminderModal();
+    setSelectedReminder(item);
+  }
+
+  async function concludeReminder() {
+    reminderModalRef.current?.dismiss();
+    await fetchTrails();
+    await fetchReminders();
+  }
 
   //modal de trilhas
   const trailModalRef = useRef<BottomSheetModal>(null);
@@ -158,7 +168,12 @@ export default function Home() {
         snapPoints={trailSnapPoints}
         data={selectedTrail}
       />
-      <ReminderModal ref={reminderModalRef} snapPoints={reminderSnapPoints} data={[]} />
+      <ReminderModal
+        ref={reminderModalRef}
+        snapPoints={reminderSnapPoints}
+        data={selectedReminder}
+        onFinish={concludeReminder}
+      />
 
       <HeaderIcons onPress={handlePresentSettingsModal} />
 
@@ -241,7 +256,7 @@ export default function Home() {
             item={item}
             index={index}
             priority={calculateReminderPriority(item.date)}
-            onPress={handlePresentReminderModal}
+            onPress={() => selectReminder(item)}
           />
         ))}
 

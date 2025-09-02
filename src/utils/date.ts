@@ -12,6 +12,8 @@ export function formatDateTime(timestamp: string, locale: string = "pt-BR") {
 }
 
 export function daysDifference(timestampz: string) {
+  if (timestampz == null) return null;
+  
   const targetDate = new Date(timestampz);
   const now = new Date();
 

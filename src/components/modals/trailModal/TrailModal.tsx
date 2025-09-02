@@ -42,12 +42,12 @@ export default function TrailModal({ ref, snapPoints, data }) {
   );
 
   function formatDaysDifference(days: number): string {
-
     if (days === 0) {
       return "Hoje";
-
     } else if (days > 0) {
       return `Daqui a ${days} dia${days > 1 ? "s" : ""}`;
+    } else if (days == null) {
+      return "";
     } else {
       const pastDays = Math.abs(days);
       return `${pastDays} dia${pastDays > 1 ? "s" : ""} atrás`;
@@ -107,7 +107,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
   const nextStep = useCallback(() => {
     setStep((prev) => {
       const newStep = prev + 1;
-      updateTrail(trail.id, {step: newStep});
+      updateTrail(trail.id, { step: newStep });
 
       return newStep;
     });
@@ -169,7 +169,12 @@ export default function TrailModal({ ref, snapPoints, data }) {
                 </ThemedText>
                 <ThemedText type="text">{plantInfo?.sunlight}</ThemedText>
                 <ThemedText type="text">
-                  Próxima rega: {formatDaysDifference(daysDifference(trail?.next_watering))}
+                  Ultima rega:{" "}
+                  {formatDaysDifference(daysDifference(trail?.last_watering))}
+                </ThemedText>
+                <ThemedText type="text">
+                  Próxima rega:{" "}
+                  {formatDaysDifference(daysDifference(trail?.next_watering))}
                 </ThemedText>
               </>
             )}
