@@ -64,6 +64,7 @@ export default function SignIn() {
             style={styles.input}
             value={password}
             onChangeText={setPassword}
+            secureTextEntry
           />
         </ThemedView>
       </View>

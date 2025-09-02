@@ -6,12 +6,14 @@ type TextType = "text" | "subtitle" | "title";
 
 interface ThemedTextProps extends TextProps {
   type?: TextType;
+  color?: string;
   style?: StyleProp<TextStyle>;
 }
 
 export default function ThemedText({
   style,
   type = "subtitle",
+  color,
   ...props
 }: ThemedTextProps) {
   const { theme } = useTheme();
@@ -22,11 +24,17 @@ export default function ThemedText({
     text: 14,
   };
 
+  const customColor = color
+    ? color
+    : type === "title"
+    ? theme.title
+    : theme.subTitle;
+
   return (
     <Text
       style={[
         {
-          color: type === "title" ? theme.title : theme.subTitle,
+          color: customColor,
           fontSize: fontSizes[type],
           fontFamily: "Lexend-Bold",
         },
