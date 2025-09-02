@@ -53,7 +53,7 @@ export default function SignUp() {
 
     setLoading(false);
 
-    console.log(session)
+    //console.log(session)
 
     if (error) Alert.alert(error.message);
     navigation.navigate("Home", { screen: "Quiz" });

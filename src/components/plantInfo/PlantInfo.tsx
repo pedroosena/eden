@@ -5,7 +5,6 @@ import styles from './styles'
 import ThemedText from '../themedComponents/ThemedText'
 
 export default function PlantInfo({title, info}) {
-  if (!info || info == null || info == undefined) return;
 
   return (
     <ThemedView type="foreground" style={styles.container}>

@@ -19,8 +19,12 @@ import Therapy from "../pages/therapy/Therapy";
 import Sustainability from "../pages/sustainability/Sustainability";
 import { useCallback, useMemo, useRef } from "react";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
+<<<<<<< HEAD
 import NewPlantingModal from "../components/newPlantingModal/NewPlantingModal";
 import HomeStack from "./homeStack";
+=======
+import NewPlantingModal from "../components/modals/newPlantingModal/NewPlantingModal";
+>>>>>>> bdc17ab6e84f8427385be70ef3c2287f2511ab95
 
 const Tabs = createBottomTabNavigator();
 
@@ -132,7 +136,10 @@ export default function MainRoutes() {
               <FontAwesome5 name="plus" size={25} color="#fff" />
             ),
             tabBarButton: (props) => (
-              <CustomTabBarButton {...props} onPress={() => handleOpenModal()} />
+              <CustomTabBarButton
+                {...props}
+                onPress={() => handleOpenModal()}
+              />
             ),
           }}
         />
