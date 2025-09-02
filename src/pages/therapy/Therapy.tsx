@@ -11,13 +11,19 @@ import styles from "./styles";
 import TrailItem from "../../components/trailItem/TrailItem";
 import PlantItem from '../../components/plantItem/PlantItem';
 import ArticleItem from '../../components/articleItem/ArticleItem';
-
-// Importe as funções de busca do seu serviço
-import { getPlants } from "../../../services/databaseService";
-import
+import { getPlants, getTrails, getArticles } from "../../../services/databaseService";
+import { getUserTrails } from "../../../services/trailService";
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function Hortotherapy() {
+
+   const articles = [
+    { id: "article-1", title: "Como plantar Alecrim", subtitle: "Dicas de cultivo", progress: 50 },
+    { id: "article-2", title: "Benefícios da Lavanda", subtitle: "Cuidados e usos", progress: 0 },
+    { id: "article-3", title: "Camomila medicinal", subtitle: "Propriedades e aplicações", progress: 100 }
+  ];
+
+
   const { theme } = useTheme();
   const { user } = useAuth(); // Obtém o usuário logado
   
@@ -26,7 +32,7 @@ export default function Hortotherapy() {
   
   const [trails, setTrails] = useState<any[]>([]); 
   const [plants, setPlants] = useState<any[]>([]); 
-  const [articles, setArticles] = useState<any[]>([]); 
+  // const [articles, setArticles] = useState<any[]>([]); 
   const [loading, setLoading] = useState(true);
 
   // Use useEffect para buscar os dados do Supabase
@@ -100,17 +106,27 @@ export default function Hortotherapy() {
         <View style={styles.titleContainer}>
           <ThemedText type="title">Plantas terapêuticas e medicinais</ThemedText>
         </View>
-        <FlatList
+              <FlatList
           data={plants}
-          renderItem={({ item }) => <PlantItem data={item} />}
-          horizontal={true}
+          renderItem={({ item, index }) => <PlantItem data={item} index={index} />}
+          horizontal
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item.id)} // Use o id do item
-          style={{ marginTop: 10 }}
+          keyExtractor={(item) => String(item.id)}
         />
 
         {/* Seção de Artigos e Tutoriais */}
-        <View style={styles.titleContainer}>
+           <View style={styles.titleContainer}>
+          <ThemedText type="title">Artigos e Tutoriais</ThemedText>
+          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
+            <FontAwesome6 name="expand" size={20} color={theme.title} />
+          </TouchableOpacity>
+        </View>
+        {expandArticles ? (
+          articles.map((item, index) => <ArticleItem key={index} data={item} />)
+        ) : (
+          articles.slice(0, 2).map((item, index) => <ArticleItem key={index} data={item} />)
+        )}
+        {/* <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
           <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
             <FontAwesome6 name="expand" size={20} color={theme.title} />
@@ -128,7 +144,7 @@ export default function Hortotherapy() {
               <ArticleItem key={index} data={item} />
             ))}
           </>
-        )}
+        )} */}
       </ScrollView>
     </ThemedView>
   );

@@ -12,6 +12,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: "Lexend-Bold",
+    fontSize: 10,
   },
   text: {
     fontFamily: "Lexend-Bold",
