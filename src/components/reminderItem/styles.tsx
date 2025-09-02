@@ -15,7 +15,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     paddingHorizontal: 15,
-    paddingVertical: 20,
+    paddingVertical: 10,
   },
   descriptionContainer: {
     marginLeft: 5,
@@ -24,18 +24,8 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   priority: {
-    fontSize: 12,
-    marginTop: -5,
+    fontSize: 10,
     color: "#fff",
-  },
-  checkboxContainer: {
-    marginLeft: 25,
-    backgroundColor: "#fff",
-    height: 20,
-    width: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 2,
   },
 });
 

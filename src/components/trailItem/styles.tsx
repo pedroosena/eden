@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
         marginLeft: 1,
     },
     progress: {
-        width: '85%',
+        width: '80%',
         marginRight: 4,
         marginLeft: 3,
     },

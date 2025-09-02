@@ -8,7 +8,6 @@ import { useFonts } from "expo-font";
 import Routes from "./src/routes/routes";
 import ThemeProvider from "./src/contexts/ThemeContext";
 
-import LoginRoutes from "./src/routes/loginRoutes";
 import { AuthProvider } from "./src/contexts/AuthContext";
 
 export default function App() {
@@ -25,20 +24,16 @@ export default function App() {
   });
 
   return (
-    <GestureHandlerRootView>
-      <BottomSheetModalProvider>
-        <NavigationContainer>
+    <NavigationContainer>
+      <GestureHandlerRootView>
+        <BottomSheetModalProvider>
           <ThemeProvider>
             <AuthProvider>
-              {
-                //<Routes />}
-                //
-              }
               <Routes />
             </AuthProvider>
           </ThemeProvider>
-        </NavigationContainer>
-      </BottomSheetModalProvider>
-    </GestureHandlerRootView>
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>
+    </NavigationContainer>
   );
 }

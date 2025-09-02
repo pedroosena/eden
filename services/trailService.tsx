@@ -1,64 +1,7 @@
 import { supabase } from "../src/lib/supabase";
-
-
-//----------------PLANTA------------------------------
-export async function savePlant(data) {
-  const { data: plant, error } = await supabase
-    .from("plants")
-    .upsert({
-      id: data.id,
-      common_name: data.common_name,
-      scientific_name: data.scientific_name[0],
-      image_url: data.default_image.original_url,
-      watering_frequency: data.watering,
-      sunlight: data.sunlight,
-      pruning_month: data.pruning_month,
-      pruning_count: data.pruning_count.amount,
-      flowers: data.flowers,
-      flowering_season: data.flowering_season,
-      soil: data.soil,
-      fruits: data.fruits,
-      edible_fruits: data.edible_fruits,
-      fruiting_season: data.fruiting_season,
-      harvest_season: data.harvest_season,
-      harvest_method: data.harvest_method,
-      growth_rate: data.growth_rate,
-      maintenance: data.maintenance,
-      medicinal: data.medicinal,
-      poisonous_to_humans: data.poisonous_to_humans,
-      poisonous_to_pets: data.poisonous_to_pets,
-      indoor: data.indoor,
-      description: data.description,
-    })
-    .select();
-
-  if (error) {
-    console.log("Error saving plant", error.message);
-    return null;
-  }
-
-  return plant;
-}
-
-export async function getPlant(plantId) {
-  try {
-    const { data, error } = await supabase
-      .from("plants")
-      .select()
-      .eq("id", plantId)
-      .single();
-
-    if (error) {
-      console.log("Erro ao buscar planta", error);
-    }
-
-    return data;
-  } catch (error) {
-    console.log("erro", error);
-  }
-}
-
-
+import { convertWateringBenchmark } from "../src/utils/trailHelpers";
+import { savePlant } from "./plantService";
+import { createReminder } from "./reminderService";
 
 
 //----------------TRILHAS------------------------------
@@ -66,10 +9,12 @@ export async function getPlant(plantId) {
 export async function createTrail(userId, plantData, step) {
   // Espera pela inserção da planta antes de prosseguir
   const plant = await savePlant(plantData);
+  
 
   if (!plant) {
     return;
   }
+  console.log("ASKDJSDKA", plantData?.watering_benchmark);
 
   const { data, error } = await supabase
     .from("trails")
@@ -77,6 +22,9 @@ export async function createTrail(userId, plantData, step) {
       user_id: userId,
       plant_id: plantData.id,
       step: step,
+      watering_frequency: convertWateringBenchmark(
+        plantData?.watering_general_benchmark?.value
+      ),
     })
     .select()
     .single();
@@ -88,12 +36,10 @@ export async function createTrail(userId, plantData, step) {
   return data;
 }
 
-export async function updateTrailStep(trailId, step) {
+export async function updateTrail(trailId, params) {
   const { error } = await supabase
     .from("trails")
-    .update({
-      step: step
-    })
+    .update(params)
     .eq("id", trailId);
 
   if (error) {
@@ -102,21 +48,30 @@ export async function updateTrailStep(trailId, step) {
 }
 
 export async function finishTrail(trailId, choices) {
+
+  //buscando o id do usuario na trilha para salvar o lembrete
+  const trail = await getTrail(trailId);
+  console.log
+
   const { error } = await supabase
     .from("trails")
     .update({
       planting_type: choices.plantingType,
       location: choices.location,
+      created_at: new Date().toISOString(),
       finished: true,
-      last_watering: null, //arrumar
-      next_watering: null, //arrumar
+      next_watering: new Date().toISOString(), //arrumar
       next_prun: null, // arrumar
     })
     .eq("id", trailId);
 
   if (error) {
-    console.log("Erro ao finalizar trilha", error.message);
+    return console.log("Erro ao finalizar trilha", error.message);
   }
+
+  //criando o lembrete
+  createReminder(trail?.user_id, trailId, trail.plant_id, new Date().toISOString(), "watering");
+
 }
 
 export async function getUserTrails(userId) {
@@ -124,7 +79,8 @@ export async function getUserTrails(userId) {
     const { data, error } = await supabase
       .from("trails")
       .select()
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
 
     if (error) {
       return { success: false, msg: error.message };
@@ -146,13 +102,12 @@ export async function getTrail(trailId) {
       .single();
 
     if (error) {
-      return  { msg: `Erro ao buscar trilha: ", ${error.message}` };
+      return { msg: `Erro ao buscar trilha: ", ${error.message}` };
     }
 
     return data;
   } catch (error) {
     console.log("erro", error);
-    return  { msg: `Erro ao buscar trilha: ", ${error.message}` };
+    return { msg: `Erro ao buscar trilha: ", ${error.message}` };
   }
 }
-

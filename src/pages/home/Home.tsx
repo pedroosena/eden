@@ -1,4 +1,10 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
 
 import {
   View,
@@ -8,6 +14,8 @@ import {
   FlatList,
   Button,
   Alert,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -24,65 +32,199 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
-import SettingsModal from "../../components/settingsModal/SettingsModal";
+import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-
+import { getUserTrails } from "../../../services/trailService";
+import TrailModal from "../../components/modals/trailModal/TrailModal";
+import colors from "../../../constants/colors";
+import { getReminders } from "../../../services/reminderService";
+import { daysDifference } from "../../utils/date";
+import ReminderModal from "../../components/modals/reminderModal/ReminderModal";
 
 export default function Home() {
   const { theme } = useTheme();
   const { user } = useAuth();
 
+  const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
+  const [selectedTrail, setSelectedTrail] = useState("");
 
-  const trilhas = getTrilhas();
-  const lembretes = getLembretes();
+  const [reminders, setReminders] = useState([]);
+  const [selectedReminder, setSelectedReminder] = useState("");
 
-  //modal
+  const [refreshing, setRefreshing] = useState(false);
+  const [trailsLoading, setTrailsLoading] = useState(false);
+  const [remindersLoading, setRemindersLoading] = useState(false);
+
+  function calculateReminderPriority(timestamp: string) {
+    const difference = daysDifference(timestamp);
+
+    if (difference < 0) {
+      return "High";
+    } else if (difference === 0) {
+      return "Medium";
+    } else {
+      return "Low";
+    }
+  }
+
+  //modal de configurações
   const settingsModalRef = useRef<BottomSheetModal>(null);
-  const snapPoints = useMemo(() => ["40%"], []);
+  const settingsSnapPoints = useMemo(() => ["40%"], []);
 
-  const handlePresentModalPress = useCallback(() => {
+  const handlePresentSettingsModal = useCallback(() => {
     settingsModalRef.current?.present();
   }, []);
 
+  //modal de lembretes
+  const reminderModalRef = useRef<BottomSheetModal>(null);
+  const reminderSnapPoints = useMemo(() => ["35%"], []);
+
+  const handlePresentReminderModal = useCallback(() => {
+    reminderModalRef.current?.present();
+  }, []);
+
+
+  function selectReminder(item) {
+    handlePresentReminderModal();
+    setSelectedReminder(item);
+  }
+
+  async function concludeReminder() {
+    reminderModalRef.current?.dismiss();
+    await fetchTrails();
+    await fetchReminders();
+  }
+
+  //modal de trilhas
+  const trailModalRef = useRef<BottomSheetModal>(null);
+  const trailSnapPoints = useMemo(() => ["40%", "80%"], []);
+
+  const handlePresentTrailModal = useCallback(() => {
+    trailModalRef.current?.present();
+  }, []);
+
+  function selectTrail(item) {
+    handlePresentTrailModal();
+    setSelectedTrail(item);
+  }
+
+  //buscar trilhas
+  async function fetchTrails() {
+    if (!user?.id) return;
+
+    setTrailsLoading(true);
+
+    const result = await getUserTrails(user.id);
+    setTrails(result);
+    setTrailsLoading(false);
+  }
+
+  //buscar lembretes
+  async function fetchReminders() {
+    if (!user?.id) return;
+
+    setRemindersLoading(true);
+
+    const result = await getReminders();
+    setReminders(result);
+    setRemindersLoading(false);
+  }
+
+  useEffect(() => {
+    fetchTrails();
+    fetchReminders();
+    console.log("trilhas", trails);
+  }, [user?.id]);
+
+  //atualizar quando puxar pra cima
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchTrails();
+    await fetchReminders();
+    setRefreshing(false);
+  }, []);
 
   return (
     <ThemedView>
-      <SettingsModal ref={settingsModalRef} snapPoints={snapPoints} />
+      <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
+      <TrailModal
+        ref={trailModalRef}
+        snapPoints={trailSnapPoints}
+        data={selectedTrail}
+      />
+      <ReminderModal
+        ref={reminderModalRef}
+        snapPoints={reminderSnapPoints}
+        data={selectedReminder}
+        onFinish={concludeReminder}
+      />
 
-      <HeaderIcons onPress={handlePresentModalPress} />
+      <HeaderIcons onPress={handlePresentSettingsModal} />
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.primary]}
+            progressBackgroundColor={theme.foreground}
+          />
+        }
       >
-        <HeaderTitle title={"Olá, " + user?.name} subtitle="Lorem Ipsum is simply dummy text" />
+        <HeaderTitle
+          title={"Olá, " + user?.name}
+          subtitle="Lorem Ipsum is simply dummy text"
+        />
         <SearchBar />
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Trilhas iniciadas</ThemedText>
-          <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
+          <TouchableOpacity
+            onPress={() => trails?.length > 0 && setExpandTrials(!expandTrials)}
+          >
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
 
-        {expandTrials ? (
+        {trailsLoading ? (
+          <View style={styles.trailPlaceholderContainer}>
+            <ActivityIndicator size={20} color={theme.primary} />
+          </View>
+        ) : trails?.length === 0 ? (
+          <ThemedView
+            type="foreground"
+            style={styles.trailPlaceholderContainer}
+          >
+            <ThemedText>Sem trilhas iniciadas</ThemedText>
+          </ThemedView>
+        ) : expandTrials ? (
           <>
-            {trilhas.map((item, index) => (
-              <TrailItem key={index} data={item} horizontal={false} />
+            {trails.map((item, index) => (
+              <TrailItem
+                key={index}
+                data={item}
+                horizontal={false}
+                onPress={() => selectTrail(item)}
+              />
             ))}
-
             <ThemedText>Sua trilha chegou ao fim...</ThemedText>
           </>
         ) : (
           <FlatList
-            data={trilhas}
+            data={trails}
             renderItem={({ item }) => (
-              <TrailItem data={item} horizontal={true} />
+              <TrailItem
+                data={item}
+                horizontal={true}
+                onPress={() => selectTrail(item)}
+              />
             )}
-            horizontal={true}
+            horizontal
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item.nome)}
+            keyExtractor={(item) => String(item.id)}
           />
         )}
 
@@ -93,12 +235,13 @@ export default function Home() {
           </TouchableOpacity>
         </View>
 
-        {lembretes.map((item, index) => (
+        {reminders?.map((item, index) => (
           <ReminderItem
             key={index}
             item={item}
             index={index}
-            onChange={() => {}}
+            priority={calculateReminderPriority(item.date)}
+            onPress={() => selectReminder(item)}
           />
         ))}
       </ScrollView>
