@@ -1,6 +1,5 @@
 import { supabase } from "../src/lib/supabase";
 
-// Trilhas com planta vinculada
 export const getTrails = async () => {
   try {
     const { data: trailsData, error: trailsError } = await supabase
@@ -21,7 +20,7 @@ export const getTrails = async () => {
         id: trail.id,
         name: plant?.common_name || 'Sem planta',
         subtitle: `Etapa ${trail.step}`,
-        progress: (trail.step / 5) * 100, // Ajuste se tiver outra lógica
+        progress: (trail.step / 5) * 100, 
       };
     });
 
@@ -31,7 +30,6 @@ export const getTrails = async () => {
   }
 };
 
-// Plantas medicinais
 export const getPlants = async () => {
   try {
     const { data, error } = await supabase
@@ -53,7 +51,6 @@ export const getPlants = async () => {
   }
 };
 
-// Artigos com progresso do usuário
 export const getArticles = async (userId?: string) => {
   try {
     const { data: articles, error: articlesError } = await supabase
