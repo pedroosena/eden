@@ -1,14 +1,30 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
-import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from "react-native";
+import React, { useEffect, useState } from "react";
 import ThemedText from "../../themedComponents/ThemedText";
 import Icon from "../../../../assets/icons";
 import { useTheme } from "../../../contexts/ThemeContext";
 import colors from "../../../../constants/colors";
 import { FontAwesome5 } from "@expo/vector-icons";
+import { translateText } from "../../../../services/translateService";
 
 export default function SunlightStep({ data, onNext, onBack }) {
   const { theme } = useTheme();
+  const [translatedSunlight, setTranslatedSunlight] = useState();
+  const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (!data) return;
+    
+    async function translateSunlight() {
+      setLoading(true);
+      const translation = await translateText(data.sunlight[0], "EN", "PT");
+      setTranslatedSunlight(translation);
+      setLoading(false)
+    }
+
+    translateSunlight();
+    
+  }, [data]);
 
   const sunlightData = {
     "full sun": {
@@ -33,55 +49,54 @@ export default function SunlightStep({ data, onNext, onBack }) {
     },
   };
 
-
   const sunlight = data.sunlight[0]?.toLowerCase();
 
-  
+  if (loading) {
+    return (
+      <View style={[styles.container, {height: 200, alignItems: "center"}]}>
+        <ActivityIndicator size={30} color={theme.primary} />
+      </View>
+    )
+  }
 
 
   return (
-      <View style={styles.container}>
-    <View style={[styles.header, { borderColor: theme.foreground }]}>
-      <View style={styles.titleContainer}>
-        <ThemedText type="title">Luz solar</ThemedText>
+    <View style={styles.container}>
+      <View style={[styles.header, { borderColor: theme.foreground }]}>
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Luz solar</ThemedText>
 
-        <View style={styles.nextButton}>
-          <FontAwesome5 name="step-forward" size={10} color="#fff" />
+          <View style={styles.nextButton}>
+            <FontAwesome5 name="step-forward" size={10} color="#fff" />
+          </View>
         </View>
+
+        <ThemedText>
+          O tipo de sombra ideal para a sua planta é{" "}
+          <ThemedText style={{ color: colors.green }}>{translatedSunlight}!</ThemedText>
+        </ThemedText>
       </View>
 
-      <ThemedText>
-        O tipo de sombra ideal para a sua planta é{" "}
-        <ThemedText style={{ color: colors.green }}>{sunlight}!</ThemedText>
+      <ThemedText style={styles.text}>
+        {sunlightData[sunlight]?.description}
       </ThemedText>
+
+      <Image source={sunlightData[sunlight]?.image} style={styles.image} />
+
+      <View style={styles.buttonsContainer}>
+        <TouchableOpacity style={[styles.button]} onPress={onBack}>
+          <ThemedText style={{ color: "#fff" }} type="text">
+            Voltar
+          </ThemedText>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={[styles.button]} onPress={onNext}>
+          <ThemedText style={{ color: "#fff" }} type="text">
+            Próximo
+          </ThemedText>
+        </TouchableOpacity>
+      </View>
     </View>
-
-
-    <ThemedText style={styles.text}>
-      {sunlightData[sunlight]?.description}
-    </ThemedText>
-
-
-    <Image
-      source={sunlightData[sunlight]?.image}
-      style={styles.image}
-    />
-
-    <View style={styles.buttonsContainer}>
-      <TouchableOpacity style={[styles.button]} onPress={onBack}>
-        <ThemedText style={{ color: "#fff" }} type="text">
-          Voltar
-        </ThemedText>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={[styles.button]} onPress={onNext}>
-        <ThemedText style={{ color: "#fff" }} type="text">
-          Próximo
-        </ThemedText>
-      </TouchableOpacity>
-    </View>
-  </View>
-
   );
 }
 

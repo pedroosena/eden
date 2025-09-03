@@ -21,7 +21,7 @@ import { Picker } from "@react-native-picker/picker";
 
 import ThemedView from "../../themedComponents/ThemedView";
 import ThemedText from "../../themedComponents/ThemedText";
-import PlantDetails from "../plantDetails/PlantDetails";
+import PlantDetails from "../../plantDetails/PlantDetails";
 import NewPlantItem from "../../newPlantItem/NewPlantItem";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 
@@ -44,6 +44,8 @@ import { translateText } from "../../../../services/translateService";
 import Icon from "../../../../assets/icons";
 import FilterCheckBox from "../../filterCheckbox/FilterCheckBox";
 import FilterPicker from "../../filterPicker/FilterPicker";
+import { supabase } from "../../../lib/supabase";
+import { getPlant } from "../../../../services/plantService";
 
 export default function NewPlantingModal({ ref, snapPoints }) {
   const { theme } = useTheme();
@@ -51,7 +53,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   const [data, setData] = useState([]);
   const [plantData, setPlantData] = useState([null]);
-  const [selectedPlantId, setSelectedPlantId] = useState(null);
+  const [selectedPlantId, setSelectedPlantId] = useState(1);
   const [search, setSearch] = useState("");
   const [step, setStep] = useState(0);
   const [currentTrail, setCurrentTrail] = useState("");
@@ -116,18 +118,28 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     if (!selectedPlantId) return;
 
     async function fetchPlantData() {
-      const response = await perenual
-        .get(`v2/species/details/${selectedPlantId}`, {
-          params: {
-            key: perenualKey,
-          },
-        })
-        .catch((err) => {
-          console.log("Erro ao buscar detalhes da planta", err);
-          setPlantData(testData);
-        });
-      setPlantData(response.data);
-      console.log(response.data.common_name);
+      const plant = await getPlant(selectedPlantId);
+      console.log(plant);
+      
+      if (plant == null) {
+        console.log("testeteste")
+        const response = await perenual
+          .get(`v2/species/details/${selectedPlantId}`, {
+            params: {
+              key: perenualKey,
+            },
+          })
+          .catch((err) => {
+            console.log("Erro ao buscar detalhes da planta", err);
+            setPlantData(testData);
+          });
+        setPlantData(response.data);
+        console.log(response.data.common_name);
+      }
+      else {
+        setPlantData(plant)
+        console.log("peguei do db")
+      }
     }
 
     fetchPlantData();
@@ -147,13 +159,12 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   const onClose = useCallback((index: number) => {
     if (index === -1) setStep(0);
-  
   }, []);
 
   const nextStep = useCallback(() => {
     setStep((prev) => {
       const newStep = prev + 1;
-      updateTrail(currentTrail, {step: newStep});
+      updateTrail(currentTrail, { step: newStep });
       return newStep;
     });
   }, [currentTrail]);
@@ -292,7 +303,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
               {/*FLATLIST COM O RESULTADO DA PESQUISA */}
               {loading ? (
-                <View style={{ height: 200, justifyContent: "center", alignItems: "center"}}>
+                <View
+                  style={{
+                    height: 200,
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
               ) : (

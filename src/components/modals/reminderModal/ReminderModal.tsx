@@ -52,8 +52,9 @@ export default function SettingsModal({ ref, snapPoints, data, onFinish }) {
   );
 
   function onConclude() {
+    updateWatering(data.trail_id, data.id);
     onFinish();
-    updateWatering(data.trail_id, data.id)
+    
   }
 
   useEffect(() => {

@@ -1,69 +1,54 @@
-import { View, Text, TouchableOpacity, Pressable, Image } from "react-native";
+import { View, Text, TouchableOpacity, Pressable } from "react-native";
 import React, { useEffect, useState } from "react";
 
 import { ScrollView } from "react-native-gesture-handler";
 
-import ThemedText from "../../themedComponents/ThemedText";
-import ThemedView from "../../themedComponents/ThemedView";
+import ThemedText from "../themedComponents/ThemedText";
+import ThemedView from "../themedComponents/ThemedView";
 
 import { useFocusEffect } from "@react-navigation/native";
 
 import styles from "./styles";
-import { useTheme } from "../../../contexts/ThemeContext";
+import { useTheme } from "../../contexts/ThemeContext";
 import { EvilIcons } from "@expo/vector-icons";
-import { translateText } from "../../../../services/translateService";
+import { translateText } from "../../../services/translateService";
 
-import { supabase } from "../../../lib/supabase";
-import { useAuth } from "../../../contexts/AuthContext";
-import PlantInfo from "../../plantInfo/PlantInfo";
+import { supabase } from "../../lib/supabase";
+import { useAuth } from "../../contexts/AuthContext";
+import PlantInfo from "../plantInfo/PlantInfo";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import { Image } from "expo-image";
+import { getPlant } from "../../../services/plantService";
 
 export default function PlantDetails({ data, onPress, onClose }) {
   const { theme } = useTheme();
 
   const [translated, setTranslated] = useState(null);
 
-  /*useEffect(() => {
-    if (!data) return;
+useEffect(() => {
+  if (!data) return;
 
-    async function translateAll() {
-      const fields = [
-        data.common_name,
-        data.description,
-        data.care_level,
-        data.watering,
-        data.sunlight,
-        data.pruning_month?.join(", "),
-        data.soil,
-        data.flowering_season,
-      ];
+  async function translateAll() {
+    // monta o array de campos para tradução, ignorando undefined/null
 
-      // traduz todos de uma vez
-      //const translations = await translateText(fields, "EN", "PT");
+    // traduz todos de uma vez
+    //const translations = await translateText(fieldsToTranslate, "EN", "PT");
 
-      // remonta o objeto traduzido
-      setTranslated({
-        common_name: translations[0],
-        description: translations[1],
-        care_level: translations[2],
-        watering: translations[3],
-        sunlight: translations[4],
-        pruning_month: translations[5],
-        soil: translations[6],
-        flowering_season: translations[7],
-      });
-    }
 
-    translateAll();
-  }, [data]);*/
+
+    //setTranslated(translatedObj);
+  }
+  console.log(data)
+  translateAll();
+}, [data]);
+
 
   if (data == null /*|| !translated*/) {
     return <Text>carregando</Text>;
   }
 
   return (
-    <View style={{ 
-  width: "90%",  alignSelf: "center",  }}>
+    <View>
       <BottomSheetScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 50 }}
@@ -76,21 +61,26 @@ export default function PlantDetails({ data, onPress, onClose }) {
           </Pressable>
           <View style={styles.titleContainer}>
             <ThemedText type="title" style={styles.title}>
-              {data?.common_name}
+              {data.pt_name ? data.pt_name : data?.common_name}
             </ThemedText>
             <ThemedText type="text">{data?.scientific_name}</ThemedText>
           </View>
         </View>
 
         <Image
-          source={{ uri: data?.default_image?.original_url }}
+          source={{ uri: data?.default_image?.original_url || data?.image_url}}
           style={styles.image}
+          placeholder={require("../../../assets/images/image_placeholder.png")}
+          placeholderContentFit="cover"
+          contentFit="cover"
+          transition={1000}
         />
+
         <ThemedText
           type="text"
           style={{ textAlign: "justify", marginBottom: 10 }}
         >
-          {data?.description}
+          {data.pt_description ? data.pt_description : data?.description}
         </ThemedText>
 
         <ThemedText type="title">Detalhes</ThemedText>
@@ -106,7 +96,7 @@ export default function PlantDetails({ data, onPress, onClose }) {
           info={data?.pruning_count?.amount}
         />
         <PlantInfo title={"Flores"} info={String(data?.flowers)} />
-        <PlantInfo title={"SOlo"} info={data?.soil} />
+        {data?.soil?.length > 0 && (<PlantInfo title={"Solo"} info={data?.soil} />) }
         <PlantInfo title={"Frutas"} info={String(data?.fruits)} />
         <PlantInfo title={"Comestível"} info={String(data?.edible_fruit)} />
         <PlantInfo
