@@ -33,7 +33,7 @@ export default function SuggestedPlantItem({ data, horizontal, onPress }) {
           type={horizontal ? "text" : "subtitle"}
           style={{ color: theme.primary }}
         >
-          {plant?.common_name}
+          {plant?.pt_name ? plant?.pt_name : plant?.common_name}
         </ThemedText>
         <ThemedText type="text" style={styles.description}>
           {plant?.scientific_name}

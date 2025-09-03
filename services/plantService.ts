@@ -14,6 +14,8 @@ export async function savePlant(data: any) {
   let ptName = existingPlant?.pt_name;
   let ptDescription = existingPlant?.pt_description;
 
+  console.log(existingPlant)
+
   // Traduzir nome se não existir
   if (!existingPlant || !existingPlant.pt_name) {
     const translated = await translateText(
@@ -27,6 +29,7 @@ export async function savePlant(data: any) {
     console.log("Traduzi nome:", ptName);
   }
 
+
   // Traduzir descrição se não existir
   if (!existingPlant || !existingPlant.pt_description) {
     const translated = await translateText(
@@ -39,6 +42,9 @@ export async function savePlant(data: any) {
     ptDescription = translated[0]; // pega só a string
     console.log("Traduzi descrição:", ptDescription);
   }
+
+
+  console.log(data)
 
   const { data: plant, error } = await supabase
     .from("plants")
@@ -76,6 +82,7 @@ export async function savePlant(data: any) {
     console.log("Error saving plant", error.message);
     return null;
   }
+
 
   return plant;
 }

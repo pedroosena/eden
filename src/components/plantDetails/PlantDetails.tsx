@@ -24,23 +24,16 @@ export default function PlantDetails({ data, onPress, onClose }) {
   const { theme } = useTheme();
 
   const [translated, setTranslated] = useState(null);
+  const [plant, setPlant] = useState()
 
-useEffect(() => {
-  if (!data) return;
-
-  async function translateAll() {
-    // monta o array de campos para tradução, ignorando undefined/null
-
-    // traduz todos de uma vez
-    //const translations = await translateText(fieldsToTranslate, "EN", "PT");
-
-
-
-    //setTranslated(translatedObj);
-  }
-  console.log(data)
-  translateAll();
-}, [data]);
+  useEffect(() => {
+    async function fetchData(){
+      const response = await getPlant(data.id)
+      setPlant(response)
+      console.log(response)
+    }
+    fetchData();
+  }, [])
 
 
   if (data == null /*|| !translated*/) {
@@ -61,7 +54,7 @@ useEffect(() => {
           </Pressable>
           <View style={styles.titleContainer}>
             <ThemedText type="title" style={styles.title}>
-              {data.pt_name ? data.pt_name : data?.common_name}
+              {plant?.pt_name ? plant?.pt_name : data?.common_name}
             </ThemedText>
             <ThemedText type="text">{data?.scientific_name}</ThemedText>
           </View>
@@ -80,7 +73,7 @@ useEffect(() => {
           type="text"
           style={{ textAlign: "justify", marginBottom: 10 }}
         >
-          {data.pt_description ? data.pt_description : data?.description}
+          {plant?.pt_description ? plant?.pt_description : data?.description}
         </ThemedText>
 
         <ThemedText type="title">Detalhes</ThemedText>

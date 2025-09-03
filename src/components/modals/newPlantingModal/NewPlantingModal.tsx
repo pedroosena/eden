@@ -118,6 +118,20 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     if (!selectedPlantId) return;
 
     async function fetchPlantData() {
+      const response = await perenual
+          .get(`v2/species/details/${selectedPlantId}`, {
+            params: {
+              key: perenualKey,
+            },
+          })
+          .catch((err) => {
+            console.log("Erro ao buscar detalhes da planta", err);
+            setPlantData(testData);
+          });
+        setPlantData(response.data);
+        console.log(response.data.common_name);
+      /*
+      console.log(selectedPlantId)
       const plant = await getPlant(selectedPlantId);
       console.log(plant);
       
@@ -139,7 +153,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
       else {
         setPlantData(plant)
         console.log("peguei do db")
-      }
+      }*/
     }
 
     fetchPlantData();

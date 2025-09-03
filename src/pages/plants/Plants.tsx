@@ -14,6 +14,7 @@ import {
   FlatList,
   Button,
   Alert,
+  RefreshControl,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -43,6 +44,7 @@ export default function Plants() {
   const { user } = useAuth();
 
   const [expandTrials, setExpandTrials] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   //modal
   const settingsModalRef = useRef<BottomSheetModal>(null);
@@ -54,16 +56,7 @@ export default function Plants() {
 
   const [trails, setTrails] = useState(null);
 
-  useEffect(() => {
-    async function fetchTrails() {
-      if (!user?.id) return;
 
-      const result = await getUserTrails(user.id);
-      setTrails(result);
-    }
-
-    fetchTrails();
-  }, [user?.id]);
 
   const plantDetailsModalRef = useRef<BottomSheetModal>(null);
   const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
@@ -87,8 +80,16 @@ export default function Plants() {
     }
   }
 
-  useEffect(() => {
-    async function fetchSuggestedPlants() {
+  async function fetchTrails() {
+      if (!user?.id) return;
+
+      const result = await getUserTrails(user.id);
+      setTrails(result);
+    }
+
+    fetchTrails();
+
+  async function fetchSuggestedPlants() {
       if (!user?.id) return;
 
       const result = await getSuggestedPlants(user.id);
@@ -96,8 +97,18 @@ export default function Plants() {
       setSuggestedPlants(result);
     }
 
+  useEffect(() => {
+    
+    fetchTrails();
     fetchSuggestedPlants();
   }, [user?.id]);
+
+  const onRefresh = useCallback(async () => {
+      setRefreshing(true);
+      await fetchTrails();
+      await fetchTrails();
+      setRefreshing(false);
+    }, []);
 
   return (
     <ThemedView>
@@ -107,7 +118,15 @@ export default function Plants() {
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
-        showsVerticalScrollIndicator={false}
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={[theme.primary]}
+                    progressBackgroundColor={theme.foreground}
+                  />
+                }
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
