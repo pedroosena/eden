@@ -16,7 +16,7 @@ import { getUserTrails } from "../../../services/trailService";
 import { useAuth } from '../../contexts/AuthContext';
 import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
 
-export default function Hortotherapy() {
+export default function Therapy() {
 
    const articles = [
     { id: "article-1", title: "Como plantar Alecrim", subtitle: "Dicas de cultivo", progress: 50 },
@@ -39,7 +39,7 @@ export default function Hortotherapy() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const fetchedTrails = await getTrails();
+        const fetchedTrails = await getUserTrails(user?.id);
         const fetchedPlants = await getPlants();
         let fetchedArticles: any[] = []; 
 
@@ -48,6 +48,7 @@ export default function Hortotherapy() {
         }
         
         setTrails(fetchedTrails);
+        console.log("KKKKKKKKKKKKKKKKKKKKKKKKKKK", fetchedTrails)
         setPlants(fetchedPlants);
         // setArticles(fetchedArticles);
       } catch (error) {
@@ -58,7 +59,7 @@ export default function Hortotherapy() {
     };
 
     fetchData();
-  }, [user]); 
+  }, [user.id]); 
   
   if (loading) {
     return (
@@ -70,7 +71,7 @@ export default function Hortotherapy() {
 
   return (
     <ThemedView>
-      <HeaderIcons />
+      <HeaderIcons onPress={() => console.log("A")}/>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
@@ -88,13 +89,13 @@ export default function Hortotherapy() {
         {expandTrails ? (
           <>
             {trails.map((item, index) => (
-              <TrailItem key={index} data={item} horizontal={false} />
+              <TrailItem key={index} data={item} horizontal={false} onPress={() => console.log("B")} />
             ))}
           </>
         ) : (
           <FlatList
             data={trails}
-            renderItem={({ item }) => <TrailItem data={item} horizontal={true} />}
+            renderItem={({ item }) => <TrailItem data={item} horizontal={true} onPress={() => console.log("B")}/>}
             horizontal={true}
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => String(item.id)} 
