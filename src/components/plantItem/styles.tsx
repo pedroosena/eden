@@ -26,11 +26,11 @@ const styles = StyleSheet.create({
   },
   title: {
     color: "#fff",
-    fontSize:18,
+    fontSize:16,
     marginTop: -5,
   },
   priority: {
-    fontSize: 12,
+    fontSize: 10,
     marginTop: -5,
     color: "#fff",
   },
