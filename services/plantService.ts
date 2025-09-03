@@ -18,7 +18,7 @@ export async function savePlant(data: any) {
       flowering_season: data.flowering_season,
       soil: data.soil,
       fruits: data.fruits,
-      edible_fruits: data.edible_fruits,
+      edible_fruits: data.edible_fruit,
       fruiting_season: data.fruiting_season,
       harvest_season: data.harvest_season,
       harvest_method: data.harvest_method,

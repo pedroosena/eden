@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import React, { useEffect, useState } from "react";
 
-import { useNavigation } from "@react-navigation/native";
+import { StackActions, useNavigation } from "@react-navigation/native";
 
 import perenual from "../../../services/api";
 import { perenualKey } from "../../../services/api";
@@ -133,7 +133,7 @@ export default function Quiz() {
       
     } finally {
       setLoading(false);
-      navigation.navigate("HomeTabs");
+      navigation.dispatch(StackActions.replace("HomeTabs"));
     }
   }
 
