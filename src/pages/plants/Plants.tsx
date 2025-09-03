@@ -38,6 +38,7 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
 import PlantDetails from "../../components/plantDetails/PlantDetails";
+import PlantModal from "../../components/modals/plantModal/PlantModal";
 
 export default function Plants() {
   const { theme } = useTheme();
@@ -56,8 +57,6 @@ export default function Plants() {
 
   const [trails, setTrails] = useState(null);
 
-
-
   const plantDetailsModalRef = useRef<BottomSheetModal>(null);
   const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
   const [selectedPlant, setSelectedPlant] = useState(null);
@@ -74,41 +73,40 @@ export default function Plants() {
 
       setSelectedPlant(plantData); // atualiza state
 
-      plantDetailsModalRef.current?.present(); // abre o modal
+      handlePresentPlantDetails(); // abre o modal
     } catch (err) {
       console.log("Erro ao buscar planta:", err);
     }
   }
 
   async function fetchTrails() {
-      if (!user?.id) return;
+    if (!user?.id) return;
 
-      const result = await getUserTrails(user.id);
-      setTrails(result);
-    }
+    const result = await getUserTrails(user.id);
+    setTrails(result);
+  }
 
-    fetchTrails();
+  fetchTrails();
 
   async function fetchSuggestedPlants() {
-      if (!user?.id) return;
+    if (!user?.id) return;
 
-      const result = await getSuggestedPlants(user.id);
-      console.log("sugestions", result);
-      setSuggestedPlants(result);
-    }
+    const result = await getSuggestedPlants(user.id);
+    console.log("sugestions", result);
+    setSuggestedPlants(result);
+  }
 
   useEffect(() => {
-    
     fetchTrails();
     fetchSuggestedPlants();
   }, [user?.id]);
 
   const onRefresh = useCallback(async () => {
-      setRefreshing(true);
-      await fetchTrails();
-      await fetchTrails();
-      setRefreshing(false);
-    }, []);
+    setRefreshing(true);
+    await fetchTrails();
+    await fetchSuggestedPlants();
+    setRefreshing(false);
+  }, []);
 
   return (
     <ThemedView>
@@ -118,15 +116,15 @@ export default function Plants() {
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
-                showsVerticalScrollIndicator={false}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={onRefresh}
-                    colors={[theme.primary]}
-                    progressBackgroundColor={theme.foreground}
-                  />
-                }
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.primary]}
+            progressBackgroundColor={theme.foreground}
+          />
+        }
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
@@ -191,15 +189,6 @@ export default function Plants() {
           keyExtractor={(item) => String(item.id)}
         />
 
-        <BottomSheetModal ref={plantDetailsModalRef} snapPoints={["50%"]}>
-          {selectedPlant && (
-            <PlantDetails
-              data={selectedPlant}
-              onClose={() => plantDetailsModalRef.current?.dismiss()}
-              onPress={undefined}
-            />
-          )}
-        </BottomSheetModal>
       </ScrollView>
     </ThemedView>
   );

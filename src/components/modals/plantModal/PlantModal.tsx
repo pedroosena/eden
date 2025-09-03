@@ -49,6 +49,7 @@ export default function PlantModal({ ref, snapPoints, data }) {
       data = [];
     }
   }
+  
   return (
     <BottomSheetModal
       ref={ref}
