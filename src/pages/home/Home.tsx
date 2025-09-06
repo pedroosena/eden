@@ -41,7 +41,10 @@ import { getReminders } from "../../../services/reminderService";
 import { daysDifference } from "../../utils/date";
 import ReminderModal from "../../components/modals/reminderModal/ReminderModal";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
-import { getSuggestedPlants } from "../../../services/plantService";
+import { getPlant, getSuggestedPlants } from "../../../services/plantService";
+
+import PlantDetails from "../../components/plantDetails/PlantDetails";
+import PlantModal from "../../components/modals/plantModal/PlantModal";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -53,6 +56,9 @@ export default function Home() {
 
   const [reminders, setReminders] = useState([]);
   const [selectedReminder, setSelectedReminder] = useState("");
+
+  const [selectedPlant, setSelectedPlant] = useState(null);
+  const [suggestedPlants, setSuggestedPlants] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
@@ -86,16 +92,16 @@ export default function Home() {
     reminderModalRef.current?.present();
   }, []);
 
-
   function selectReminder(item) {
     handlePresentReminderModal();
     setSelectedReminder(item);
   }
 
   async function concludeReminder() {
-    reminderModalRef.current?.dismiss();
     await fetchTrails();
     await fetchReminders();
+    reminderModalRef.current?.dismiss();
+
   }
 
   //modal de trilhas
@@ -111,12 +117,31 @@ export default function Home() {
     setSelectedTrail(item);
   }
 
+  // modal de plantas sugeridas
+  const plantDetailsModalRef = useRef<BottomSheetModal>(null);
+  const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
+
+  const handlePresentPlantDetails = useCallback(() => {
+    plantDetailsModalRef.current?.present();
+  }, []);
+
+  async function selectPlant(item) {
+    try {
+      const plantData = await getPlant(item.plant_id); // busca os dados
+      if (!plantData || plantData.length === 0) return;
+
+      setSelectedPlant(plantData); // atualiza state
+
+      handlePresentPlantDetails(); // abre o modal
+    } catch (err) {
+      console.log("Erro ao buscar planta:", err);
+    }
+  }
+
   //buscar trilhas
   async function fetchTrails() {
     if (!user?.id) return;
-
     setTrailsLoading(true);
-
     const result = await getUserTrails(user.id);
     setTrails(result);
     setTrailsLoading(false);
@@ -125,31 +150,26 @@ export default function Home() {
   //buscar lembretes
   async function fetchReminders() {
     if (!user?.id) return;
-
     setRemindersLoading(true);
-
     const result = await getReminders();
-    setReminders(result);
+    setReminders(result); 
+    console.log(result);
     setRemindersLoading(false);
   }
 
+  //buscar plantas sugeridas
+  async function fetchSuggestedPlants() {
+    if (!user?.id) return;
+
+    const result = await getSuggestedPlants(user.id);
+    console.log("sugestions", result);
+    setSuggestedPlants(result);
+  }
+
   useEffect(() => {
-    fetchTrails();
+    fetchSuggestedPlants();
     fetchReminders();
-    console.log("trilhas", trails);
-  }, [user?.id]);
-
-   const [suggestedPlants, setSuggestedPlants] = useState(null);
-    useEffect(() => {
-    async function fetchSuggestedPlants() {
-      if (!user?.id) return;
-
-      const result = await getSuggestedPlants(user.id);
-      console.log("sugestions", result); // aqui você vê se deu certo
-      setSuggestedPlants(result);
-    }
-
-   fetchSuggestedPlants();
+    fetchTrails();
   }, [user?.id]);
 
   //atualizar quando puxar pra cima
@@ -174,6 +194,7 @@ export default function Home() {
         data={selectedReminder}
         onFinish={concludeReminder}
       />
+      <PlantModal ref={plantDetailsModalRef} snapPoints={plantDetailsSnapPoints} data={selectedPlant} />
 
       <HeaderIcons onPress={handlePresentSettingsModal} />
 
@@ -260,20 +281,24 @@ export default function Home() {
           />
         ))}
 
-        
         <View style={styles.titleContainer}>
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
-            <FlatList
-              data={suggestedPlants}
-              renderItem={({ item }) => (
-                <SuggestedPlantItem data={item} horizontal={true} />
-              )}
+        <FlatList
+          data={suggestedPlants}
+          renderItem={({ item }) => (
+            <SuggestedPlantItem
+              data={item}
               horizontal={true}
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item) => String(item.id)}
+              onPress={() => selectPlant(item)} // chama função da tela
             />
+          )}
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item) => String(item.id)}
+        />
+
       </ScrollView>
     </ThemedView>
   );

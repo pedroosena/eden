@@ -1,18 +1,18 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import ThemedText from "../themedComponents/ThemedText";
 import * as Progress from "react-native-progress";
 import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./styles";
 
-const ArticleItem = ({ data, horizontal}) => {
+const ArticleItem = ({ data, horizontal, onPress}) => {
    const { theme } = useTheme();
   const typeBadgeBackgroundColor = "#EDEDED"; 
   const titleColor = "#254D33"; 
   const subtitleColor = "#607D6A"; 
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={onPress}>
       <View style={styles.header}>
         
         <ThemedText type="subtitle" style={[styles.title, { color: titleColor }]}>
@@ -43,7 +43,7 @@ const ArticleItem = ({ data, horizontal}) => {
           style={[styles.description, { fontSize: horizontal ? 10 : 13} ]}
         ></ThemedText>
         </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

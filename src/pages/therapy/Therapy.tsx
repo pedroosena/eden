@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { View, ScrollView, TouchableOpacity, FlatList, Text } from "react-native";
 import HeaderIcons from "../../components/headerIcons/HeaderIcons";
 import ThemedView from "../../components/themedComponents/ThemedView";
@@ -7,7 +7,7 @@ import SearchBar from "../../components/searchBar/SearchBar";
 import ThemedText from "../../components/themedComponents/ThemedText";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "../../contexts/ThemeContext";
-import styles from "./styles";
+import styles from "../sustainability/styles";
 import TrailItem from "../../components/trailItem/TrailItem";
 import PlantItem from '../../components/plantItem/PlantItem';
 import ArticleItem from '../../components/articleItem/ArticleItem';
@@ -15,6 +15,8 @@ import { getPlants, getTrails, getArticles } from "../../../services/databaseSer
 import { getUserTrails } from "../../../services/trailService";
 import { useAuth } from '../../contexts/AuthContext';
 import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
+import ArticleModal from "../../components/modals/articleModal/ArticleModal";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
 export default function Therapy() {
 
@@ -30,11 +32,24 @@ export default function Therapy() {
   
   const [expandTrails, setExpandTrails] = useState(false);
   const [expandArticles, setExpandArticles] = useState(false);
+
+    const [selectedArticle, setSelectedArticle] = useState()
+  
   
   const [trails, setTrails] = useState<any[]>([]); 
   const [plants, setPlants] = useState<any[]>([]); 
   // const [articles, setArticles] = useState<any[]>([]); 
   const [loading, setLoading] = useState(true);
+
+  const articleModalRef = useRef<BottomSheetModal>(null);
+  const articleSnapPoints = useMemo(() => ["40%"], []);
+
+  const handlePresentArticleModal = useCallback((item) => {
+    articleModalRef.current?.present();
+    setSelectedArticle(item)
+  }, []);
+
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -71,6 +86,8 @@ export default function Therapy() {
 
   return (
     <ThemedView>
+            <ArticleModal ref={articleModalRef} snapPoints={articleSnapPoints} data={selectedArticle} />
+      
       <HeaderIcons onPress={() => console.log("A")}/>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
@@ -122,9 +139,9 @@ export default function Therapy() {
           </TouchableOpacity>
         </View>
         {expandArticles ? (
-          articles.map((item, index) => <ArticleItem key={index} data={item} />)
+          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
         ) : (
-          articles.slice(0, 2).map((item, index) => <ArticleItem key={index} data={item} />)
+          articles.slice(0, 2).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
         )}
         {/* <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>

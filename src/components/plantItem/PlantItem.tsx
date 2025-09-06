@@ -17,7 +17,7 @@ export default function PlantItem({index, item, data, onChange }) {
     const { theme } = useTheme();
     const [plant, setPlant] = useState([]);
 
-    const { time: wateringTime } = formatDateTime(
+    const { date: wateringTime } = formatDateTime(
         item.next_watering
       );
 
@@ -36,7 +36,7 @@ export default function PlantItem({index, item, data, onChange }) {
     
   return (
     <View style={{flexDirection: 'row', justifyContent: 'space-between', width: '95%', alignSelf:'center'}  }>
-        <ThemedText style={{width: '30%', textAlign: 'center'}}>{wateringTime}</ThemedText>
+        <ThemedText style={{width: '30%', textAlign: 'center'}}>{wateringTime.substring(0,5)}</ThemedText>
         <View style={index === 0 ? styles.firstItemContainer : styles.container}>
           {index != 0 && (
             <CardBackground
@@ -51,15 +51,13 @@ export default function PlantItem({index, item, data, onChange }) {
 
               <View style={styles.descriptionContainer}>
                 <ThemedText type="text" style={styles.title}>
-                  {plant?.common_name}
+                  {plant?.pt_name ? plant?.pt_name : plant?.common_name}
                 </ThemedText>
                 <ThemedText style={styles.priority}>{plant?.scientific_name}</ThemedText>
               </View>
             </View>
                                     
-            <View style={styles.checkboxContainer}>
-              {item.concluido && <Feather name="check" size={15} color="#000" />}
-            </View>
+            
           </View>
           </View>
     </View>

@@ -68,7 +68,7 @@ export default function ReminderItem({ item, index, onPress, priority }) {
 
           <View style={styles.descriptionContainer}>
             <ThemedText type="text" style={styles.title}>
-              {item.type == "watering" && "Regar " + plantData.common_name}
+              {item.type == "watering" && "Regar " + plantData?.pt_name ? plantData?.pt_name : plantData.common_name}
             </ThemedText>
             <ThemedText type="text" style={styles.priority}>
               Prioridade: {priority}

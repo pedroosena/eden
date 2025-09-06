@@ -14,6 +14,7 @@ import {
   FlatList,
   Button,
   Alert,
+  RefreshControl,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -33,15 +34,18 @@ import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
 import { getTrails, getUserTrails } from "../../../services/trailService";
-import { getSuggestedPlants } from "../../../services/plantService";
+import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
+import PlantDetails from "../../components/plantDetails/PlantDetails";
+import PlantModal from "../../components/modals/plantModal/PlantModal";
 
 export default function Plants() {
   const { theme } = useTheme();
   const { user } = useAuth();
 
   const [expandTrials, setExpandTrials] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   //modal
   const settingsModalRef = useRef<BottomSheetModal>(null);
@@ -52,30 +56,57 @@ export default function Plants() {
   }, []);
 
   const [trails, setTrails] = useState(null);
+
+  const plantDetailsModalRef = useRef<BottomSheetModal>(null);
+  const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
+  const [selectedPlant, setSelectedPlant] = useState(null);
   const [suggestedPlants, setSuggestedPlants] = useState(null);
 
-  useEffect(() => {
-    async function fetchTrails() {
-      if (!user?.id) return;
+  const handlePresentPlantDetails = useCallback(() => {
+    plantDetailsModalRef.current?.present();
+  }, []);
 
-      const result = await getUserTrails(user.id);
-      setTrails(result);
+  async function selectPlant(item) {
+    try {
+      const plantData = await getPlant(item.plant_id); // busca os dados
+      if (!plantData || plantData.length === 0) return;
+
+      setSelectedPlant(plantData); // atualiza state
+
+      handlePresentPlantDetails(); // abre o modal
+    } catch (err) {
+      console.log("Erro ao buscar planta:", err);
     }
+  }
 
+  async function fetchTrails() {
+    if (!user?.id) return;
+
+    const result = await getUserTrails(user.id);
+    setTrails(result);
+  }
+
+  fetchTrails();
+
+  async function fetchSuggestedPlants() {
+    if (!user?.id) return;
+
+    const result = await getSuggestedPlants(user.id);
+    console.log("sugestions", result);
+    setSuggestedPlants(result);
+  }
+
+  useEffect(() => {
     fetchTrails();
-  }, [user?.id]);
-
-  useEffect(() => {
-    async function fetchSuggestedPlants() {
-      if (!user?.id) return;
-
-      const result = await getSuggestedPlants(user.id);
-      console.log("sugestions", result); // aqui você vê se deu certo
-      setSuggestedPlants(result);
-    }
-
     fetchSuggestedPlants();
   }, [user?.id]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchTrails();
+    await fetchSuggestedPlants();
+    setRefreshing(false);
+  }, []);
 
   return (
     <ThemedView>
@@ -86,6 +117,14 @@ export default function Plants() {
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.primary]}
+            progressBackgroundColor={theme.foreground}
+          />
+        }
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
@@ -139,12 +178,17 @@ export default function Plants() {
         <FlatList
           data={suggestedPlants}
           renderItem={({ item }) => (
-            <SuggestedPlantItem data={item} horizontal={true} />
+            <SuggestedPlantItem
+              data={item}
+              horizontal={true}
+              onPress={() => selectPlant(item)} // chama função da tela
+            />
           )}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}
         />
+
       </ScrollView>
     </ThemedView>
   );

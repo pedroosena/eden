@@ -1,7 +1,51 @@
 import { supabase } from "../src/lib/supabase";
+import { translateText } from "./translateService";
 
 //----------------PLANTA------------------------------
 export async function savePlant(data: any) {
+  const { data: existingPlant, error: fetchError } = await supabase
+    .from("plants")
+    .select("id, pt_name, pt_description")
+    .eq("id", data.id)
+    .maybeSingle();
+
+  console.log("oioioi", existingPlant?.pt_name);
+
+  let ptName = existingPlant?.pt_name;
+  let ptDescription = existingPlant?.pt_description;
+
+  console.log(existingPlant)
+
+  // Traduzir nome se não existir
+  if (!existingPlant || !existingPlant.pt_name) {
+    const translated = await translateText(
+      data.common_name,
+      "EN",
+      "PT-BR",
+      "It is a plant common name"
+    );
+
+    ptName = translated[0];
+    console.log("Traduzi nome:", ptName);
+  }
+
+
+  // Traduzir descrição se não existir
+  if (!existingPlant || !existingPlant.pt_description) {
+    const translated = await translateText(
+      data.description || "No description available",
+      "EN",
+      "PT-BR",
+      "It is a plant description"
+    );
+
+    ptDescription = translated[0]; // pega só a string
+    console.log("Traduzi descrição:", ptDescription);
+  }
+
+
+  console.log(data)
+
   const { data: plant, error } = await supabase
     .from("plants")
     .upsert({
@@ -18,7 +62,7 @@ export async function savePlant(data: any) {
       flowering_season: data.flowering_season,
       soil: data.soil,
       fruits: data.fruits,
-      edible_fruits: data.edible_fruit,
+      edible_fruit: data.edible_fruit,
       fruiting_season: data.fruiting_season,
       harvest_season: data.harvest_season,
       harvest_method: data.harvest_method,
@@ -29,6 +73,8 @@ export async function savePlant(data: any) {
       poisonous_to_pets: data.poisonous_to_pets,
       indoor: data.indoor,
       description: data.description,
+      pt_name: ptName,
+      pt_description: ptDescription,
     })
     .select();
 
@@ -36,6 +82,7 @@ export async function savePlant(data: any) {
     console.log("Error saving plant", error.message);
     return null;
   }
+
 
   return plant;
 }
@@ -58,17 +105,13 @@ export async function getPlant(plantId: string) {
   }
 }
 
-
 export async function saveSuggestedPlant(userId, plantId) {
-
-  const { data, error } = await supabase
-    .from("suggested_plants")
-    .insert([
-      {
-        user_id: userId,
-        plant_id: plantId,
-      },
-    ]);
+  const { data, error } = await supabase.from("suggested_plants").insert([
+    {
+      user_id: userId,
+      plant_id: plantId,
+    },
+  ]);
 
   if (error) {
     console.error("Erro ao salvar planta:", error);
@@ -83,13 +126,13 @@ export async function getSuggestedPlants(userId) {
     const { data, error } = await supabase
       .from("suggested_plants")
       .select()
-      .eq("user_id", userId); 
+      .eq("user_id", userId);
 
     if (error) {
       return { success: false, msg: error.message };
     }
 
-    return data; 
+    return data;
   } catch (error) {
     console.log("erro", error);
     return { success: false, msg: error.message };
