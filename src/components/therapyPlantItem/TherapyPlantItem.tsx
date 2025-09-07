@@ -49,8 +49,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: "Lexend-Bold",
-    fontSize: 16,
-    marginBottom: 5,
+    fontSize: 14,
   },
   subtitle: {
     fontFamily: "Lexend-Regular",

@@ -9,6 +9,7 @@ import { useTheme } from "../../../contexts/ThemeContext";
 
 export default function LocationStep({ onSelect, onBack }) {
   const { theme } = useTheme();
+  
 
   return (
     <View style={{}}>

@@ -1,11 +1,12 @@
 import { deepL, deepLKey } from "./api";
 
-export async function translateText(texts, sourceLang, targetLang) {
+export async function translateText(texts, sourceLang, targetLang, context = "") {
   try {
     const params = new URLSearchParams();
     params.append("auth_key", deepLKey);
     params.append("target_lang", targetLang);
     params.append("source_lang", sourceLang);
+    context != "" && params.append("context", sourceLang);
 
     // Se for string única
     if (!Array.isArray(texts)) {

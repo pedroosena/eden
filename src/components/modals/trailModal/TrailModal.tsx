@@ -142,7 +142,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
         ) : (
           <>
             <ThemedText type="title" color={theme.primary}>
-              {plantInfo?.common_name}
+              {plantInfo?.pt_name ? plantInfo?.pt_name : plantInfo?.common_name}
             </ThemedText>
             <Image
               source={{ uri: plantInfo?.image_url }}
