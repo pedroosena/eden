@@ -3,6 +3,12 @@ import { StyleSheet } from "react-native";
 const styles = StyleSheet.create({
     container: {
         alignItems: 'center',
+        flex: 1,
+        justifyContent: "center"
+    },
+    logoContainer: {
+        marginTop: -40,
+        marginBottom: 45,
     },
     inputContainer: {
         borderRadius: 6,

@@ -5,6 +5,7 @@ import {
   View,
   TextInput,
   ActivityIndicator,
+  Keyboard,
 } from "react-native";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -119,17 +120,17 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
     async function fetchPlantData() {
       const response = await perenual
-          .get(`v2/species/details/${selectedPlantId}`, {
-            params: {
-              key: perenualKey,
-            },
-          })
-          .catch((err) => {
-            console.log("Erro ao buscar detalhes da planta", err);
-            setPlantData(testData);
-          });
-        setPlantData(response.data);
-        console.log(response.data.common_name);
+        .get(`v2/species/details/${selectedPlantId}`, {
+          params: {
+            key: perenualKey,
+          },
+        })
+        .catch((err) => {
+          console.log("Erro ao buscar detalhes da planta", err);
+          setPlantData(testData);
+        });
+      setPlantData(response.data);
+      console.log(response.data.common_name);
       /*
       console.log(selectedPlantId)
       const plant = await getPlant(selectedPlantId);
@@ -247,7 +248,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
               <View style={styles.searchContainer}>
                 <ThemedView type="foreground" style={styles.searchBarContainer}>
-                  <EvilIcons name="search" size={30} color="#9C9C9C" />
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -257,6 +257,16 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                     onSubmitEditing={() => fetchData(search)}
                   />
                 </ThemedView>
+
+                <TouchableOpacity
+                  style={styles.filterContainer}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    fetchData(search);
+                  }}
+                >
+                  <Icon name="search" width={19} />
+                </TouchableOpacity>
 
                 {/*POPOVER DE FILTROS */}
                 <Popover

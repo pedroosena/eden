@@ -1,4 +1,12 @@
-import { View, Text, TextInput, TouchableOpacity, Alert, KeyboardAvoidingView } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  KeyboardAvoidingView,
+  ActivityIndicator,
+} from "react-native";
 import React, { useState } from "react";
 
 import ThemedView from "../../components/themedComponents/ThemedView";
@@ -32,19 +40,27 @@ export default function SignIn() {
       password,
     });
 
-    setLoading(false)
+    setLoading(false);
 
-    if (error){
+    if (error) {
       Alert.alert("Login", error.message);
-
     }
   }
 
+  if (loading) {
+    return(
+      <ThemedView style={styles.container}>
+        <CompleteLogo/>
+      </ThemedView>
+    )
+  }
+
   return (
-    
     <ThemedView style={styles.container}>
-      
-      <CompleteLogo />
+
+      <View style={styles.logoContainer}>
+        <CompleteLogo />
+      </View>
 
       <View style={{ width: "85%" }}>
         <ThemedText style={[{ color: theme.primary }]}>E-mail</ThemedText>
@@ -57,7 +73,7 @@ export default function SignIn() {
         </ThemedView>
       </View>
 
-      <View style={{ width: "85%" }}>
+      <View style={{ width: "85%", marginBottom: 15 }}>
         <ThemedText style={[{ color: theme.primary }]}>Senha</ThemedText>
         <ThemedView type="foreground" style={styles.inputContainer}>
           <TextInput

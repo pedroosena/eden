@@ -14,7 +14,7 @@ export async function savePlant(data: any) {
   let ptName = existingPlant?.pt_name;
   let ptDescription = existingPlant?.pt_description;
 
-  console.log(existingPlant)
+  console.log(existingPlant);
 
   // Traduzir nome se não existir
   if (!existingPlant || !existingPlant.pt_name) {
@@ -29,7 +29,6 @@ export async function savePlant(data: any) {
     console.log("Traduzi nome:", ptName);
   }
 
-
   // Traduzir descrição se não existir
   if (!existingPlant || !existingPlant.pt_description) {
     const translated = await translateText(
@@ -43,8 +42,7 @@ export async function savePlant(data: any) {
     console.log("Traduzi descrição:", ptDescription);
   }
 
-
-  console.log(data)
+  console.log(data);
 
   const { data: plant, error } = await supabase
     .from("plants")
@@ -83,7 +81,6 @@ export async function savePlant(data: any) {
     return null;
   }
 
-
   return plant;
 }
 
@@ -105,16 +102,22 @@ export async function getPlant(plantId: string) {
   }
 }
 
-export async function saveSuggestedPlant(userId, plantId) {
-  const { data, error } = await supabase.from("suggested_plants").insert([
-    {
-      user_id: userId,
-      plant_id: plantId,
-    },
-  ]);
+export async function saveSuggestedPlant(userId, plantsId) {
+  const { data, error } = await supabase
+    .from("suggested_plants")
+    .upsert(
+      [
+        {
+          user_id: userId,
+          plants_id: plantsId,
+        },
+      ],
+      { onConflict: "user_id" } 
+    )
+    .select();
 
   if (error) {
-    console.error("Erro ao salvar planta:", error);
+    console.error("Erro ao salvar sugestão:", error);
     return null;
   }
 
@@ -126,7 +129,8 @@ export async function getSuggestedPlants(userId) {
     const { data, error } = await supabase
       .from("suggested_plants")
       .select()
-      .eq("user_id", userId);
+      .eq("user_id", userId)
+      .single();
 
     if (error) {
       return { success: false, msg: error.message };
