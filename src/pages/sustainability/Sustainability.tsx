@@ -40,15 +40,25 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
-import { getArticles, getPlants } from "../../../services/databaseService";
+import { getArticles, getArticlesByGenre, getPlants } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
-import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
+import susteinabilityPlantItem from "../../components/susteinabilityPlantItem/susteinabilityPlantItem";
+import { QuizItem } from "../../components/quizItem/QuizItem";
+import colors from "../../../constants/colors";
 
 export default function Sustainability() {
   const { theme } = useTheme();
   const { user } = useAuth();
 
+  const [selectedGenre, setSelectedGenre] = useState<string>("susteinability");
+
+  const genres: Record<string, string> = {
+    Sustentabilidade: "susteinability",
+    Agroflorestamento: "agroforestment",
+    Agroecologia: "agroecology",
+  };
+  
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
   const [selectedTrail, setSelectedTrail] = useState("");
@@ -132,29 +142,46 @@ export default function Sustainability() {
     setPlants(result);
   }
 
-  async function fetchArticles() {
-    if (!user?.id) return;
-    setArticlesLoading(true);
-    const result = await getArticles();
-    setArticles(result);
-    console.log(articles);
-    setArticlesLoading(false);
-  }
+  // async function fetchArticles() {
+  //   if (!user?.id) return;
+  //   setArticlesLoading(true);
+  //   const result = await getArticlesByGenre('susteinability');
+  //   setArticles(result);
+  //   console.log(articles);
+  //   setArticlesLoading(false);
+  // }
 
-  useEffect(() => {
-    fetchPlants();
+    useEffect(() => {
+      fetchArticles(selectedGenre);
+    }, [selectedGenre]);
+
+    const fetchArticles = async (genre: string) => {
+      try {
+        const data = await getArticlesByGenre(genre);
+        setArticles(data || []);
+      } catch (error) {
+        console.error("Erro ao buscar artigos por gênero:", error);
+      }
+    };
+
+
+
+  useEffect(() => {    fetchPlants();
     fetchTrails();
-    fetchArticles();
+    fetchArticles('susteinability');
+    
   }, [user?.id]);
 
   //atualizar quando puxar pra cima
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchTrails();
-    await fetchArticles();
+    setSelectedGenre('susteinability');
+    await fetchArticles(selectedGenre);    
     setRefreshing(false);
   }, []);
  
+
 
   return (
     <ThemedView>
@@ -235,17 +262,41 @@ export default function Sustainability() {
           />
         )}
 
-        {/* Seção de Artigos e Tutoriais */}
-           <View style={styles.titleContainer}>
+
+          <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
-          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
+          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>          
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
+
+          <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
+          {Object.entries(genres).map(([label, value]) => (
+            <TouchableOpacity
+              key={value}
+              style={[
+                styles.genreSelect,
+                selectedGenre === value && styles.genreSelected,
+              ]}
+              onPress={() => setSelectedGenre(value)}
+            >
+              <ThemedText
+                style={[
+                  {fontSize: 12},
+                  selectedGenre === value && styles.genreSelectedText,
+                ]}
+              >
+                {label}
+              </ThemedText>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+
         {expandArticles ? (
-          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
+          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} horizontal={undefined} />)
         ) : (
-          articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
+          articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} horizontal={undefined} />)
         )}
 
       </ScrollView>

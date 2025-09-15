@@ -40,7 +40,7 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
-import { getArticles, getPlants } from "../../../services/databaseService";
+import { getArticles, getArticlesByGenre, getPlants } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
 import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
@@ -135,7 +135,7 @@ export default function Sustainability() {
   async function fetchArticles() {
     if (!user?.id) return;
     setArticlesLoading(true);
-    const result = await getArticles();
+    const result = await getArticlesByGenre('therapy');
     setArticles(result);
     console.log(articles);
     setArticlesLoading(false);
