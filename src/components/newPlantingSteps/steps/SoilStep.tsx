@@ -32,7 +32,7 @@ export default function SoilStep({ data, onNext }) {
 
   function generateSoilText(soil: string[] | string | null) {
     if (!soil || (Array.isArray(soil) && soil.length === 0)) {
-      return `${data.common_name} não tem nenhuma preferência para solo.`;
+      return `${data.pt_name} não tem nenhuma preferência para solo.`;
     }
 
     const soilList = Array.isArray(soil) ? soil : [soil];
@@ -42,7 +42,7 @@ export default function SoilStep({ data, onNext }) {
         : soilList[0];
 
     return `${
-      data.common_name
+      data.pt_name
     } se desenvolve melhor com um solo ${formattedSoil.toLowerCase()}. Lembre-se disso na hora de plantar!`;
   }
 
@@ -62,7 +62,7 @@ export default function SoilStep({ data, onNext }) {
 
       {data.soil.length <= 0 && (
         <ThemedText>
-          O solo ideal para a maioria das plantas é o chamado solo franco. Ele combina areia, silte e argila em equilíbrio, sendo macio, fácil de manusear e rico em matéria orgânica. Mantém boa umidade sem encharcar e oferece ótima drenagem, garantindo nutrientes e respiração saudável para as raízes e pode ser o ideal para {data.common_name!}.
+          O solo ideal para a maioria das plantas é o chamado solo franco. Ele combina areia, silte e argila em equilíbrio, sendo macio, fácil de manusear e rico em matéria orgânica. Mantém boa umidade sem encharcar e oferece ótima drenagem, garantindo nutrientes e respiração saudável para as raízes e pode ser o ideal para {data.pt_name!}.
         </ThemedText>
       )}
 

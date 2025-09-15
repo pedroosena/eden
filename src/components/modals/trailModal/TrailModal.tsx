@@ -144,43 +144,94 @@ export default function TrailModal({ ref, snapPoints, data }) {
             <ThemedText type="title" color={theme.primary}>
               {plantInfo?.pt_name ? plantInfo?.pt_name : plantInfo?.common_name}
             </ThemedText>
-            <Image
-              source={{ uri: plantInfo?.image_url }}
-              style={styles.image}
-              placeholder={require("../../../../assets/images/image_placeholder.png")}
-              placeholderContentFit="cover"
-              contentFit="cover"
-              transition={1000}
-            />
+
+            <ThemedText type="subtitle"  style={{marginBottom: 20}}>
+              {plantInfo?.scientific_name}
+            </ThemedText>
 
             {trail.created_at != null && (
               <>
-                <ThemedText type="text">
+
+                <ThemedText type="text" color={theme.primary}>
                   Trilha iniciada em: {startedDate} às {startedTime}
                 </ThemedText>
-                <ThemedText type="text">
-                  Trilha iniciada em: {startedDate} às {startedTime}
+                <ThemedText type="text" color={theme.primary}>
+                  Regar a cada {trail?.watering_frequency} dias
                 </ThemedText>
-                <ThemedText type="text">
-                  regar a cada {trail?.watering_frequency} dias
+                <ThemedText type="text" color={theme.primary}>
+                  Comestivel: {plantInfo?.edible_fruit == true ? "SIM" : "NÃO"}
                 </ThemedText>
-                <ThemedText type="text">
-                  Comestivel: {plantInfo?.edible_fruit == true ? "SIM" : "NÂO"}
+                <ThemedText type="text" color={theme.primary}>
+                  Venenosa para pets: {plantInfo?.poisonous_to_pets == true ? "SIM" : "NÃO"}
                 </ThemedText>
-                <ThemedText type="text">{plantInfo?.sunlight}</ThemedText>
+
+              <View style={styles.line}></View>
+
+              <ThemedText type="text">
+                 Taxa de Crescimento: {
+                                plantInfo?.growth_rate === "High"
+                                  ? "Alta"
+                                  : plantInfo?.growth_rate === "Low"
+                                    ? "Baixa"
+                                    : plantInfo?.growth_rate === "Moderate"
+                                      ? "Moderada"
+                                      : plantInfo?.growth_rate || "Não foi possível obter essa informação"
+                              }
+              </ThemedText>
+                <ThemedText type="text">Tipo de sombra: {plantInfo?.sunlight}</ThemedText>
                 <ThemedText type="text">
                   Ultima rega:{" "}
                   {formatDaysDifference(daysDifference(trail?.last_watering))}
                 </ThemedText>
+
+              <View style={{marginBottom: 15}}></View>
+
+              <ThemedText type="text">
+                  Medicinal: {plantInfo?.medicinal == true ? "SIM" : "NÃO"}
+              </ThemedText>
+
+           
+
                 <ThemedText type="text">
                   Próxima rega:{" "}
                   {formatDaysDifference(daysDifference(trail?.next_watering))}
                 </ThemedText>
+                
+              
+
+                  <Image
+                  source={{ uri: plantInfo?.image_url }}
+                  style={styles.image}
+                  placeholder={require("../../../../assets/images/image_placeholder.png")}
+                  placeholderContentFit="cover"
+                  contentFit="cover"
+                  transition={1000}
+                />
+
+                <View style={styles.line}></View>
+
+                <ThemedText type="text">
+                 Benefícios:                 
+                </ThemedText>
+               <ThemedText type="text">
+                  {plantInfo?.pt_description}                  
+                </ThemedText>
+            
+
               </>
             )}
 
             {!trail?.finished && (
               <>
+                <Image
+                  source={{ uri: plantInfo?.image_url }}
+                  style={styles.image}
+                  placeholder={require("../../../../assets/images/image_placeholder.png")}
+                  placeholderContentFit="cover"
+                  contentFit="cover"
+                  transition={1000}
+                />
+                      <View style={styles.line}></View>
                 <ThemedText> Você ainda não finalizou essa trilha </ThemedText>
                 <TouchableOpacity onPress={startSteps}>
                   <ThemedText>Clique aqui para finalizar</ThemedText>

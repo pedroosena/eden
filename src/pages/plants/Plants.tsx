@@ -158,7 +158,7 @@ export default function Plants() {
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Aqui está sua horta!"
         />
         <SearchBar />
 

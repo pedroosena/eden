@@ -222,7 +222,7 @@ export default function Home() {
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Vamos cuidar da sua horta hoje?"
         />
         <SearchBar />
 
@@ -292,7 +292,7 @@ export default function Home() {
         ))}
 
         <View style={styles.titleContainer}>
-          <ThemedText type="title">Recomendações de plantio</ThemedText>
+          <ThemedText type="title" >Recomendações de plantio</ThemedText>
         </View>
 
         <FlatList
