@@ -57,20 +57,22 @@ export default function Sustainability() {
   const [expandArticles, setExpandArticles] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState("");
 
+  const articleModalRef = useRef<BottomSheetModal>(null);
+  const articleSnapPoints = useMemo(() => ["40%"], []);
+
+  const handlePresentArticleModal = useCallback((item) => {
+    articleModalRef.current?.present();
+    setSelectedArticle(item)
+  }, []);
+  
+
+
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [plants, setPlants] = useState(null);
 
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [articlesLoading, setArticlesLoading] = useState(false);
-    const articleModalRef = useRef<BottomSheetModal>(null);
-    const articleSnapPoints = useMemo(() => ["40%"], []);
-  
-    const handlePresentArticleModal = useCallback((item) => {
-      articleModalRef.current?.present();
-      setSelectedArticle(item)
-    }, []);
-  
 
   //modal de configurações
   const settingsModalRef = useRef<BottomSheetModal>(null);
@@ -183,7 +185,7 @@ export default function Sustainability() {
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Conheça a Hortoterapia! O cuidado com a horta também cuida de você!"
         />
         <SearchBar />
 

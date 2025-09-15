@@ -126,8 +126,8 @@ export const getArticlesByGenre = async (genre: string, userId?: string) => {
 
   
     const allData = [
-      ...(articles?.map(a => ({ ...a, type: "article" })) || []),
-      ...(tutorials?.map(t => ({ ...t, type: "tutorial" })) || []),
+      ...(articles?.map(a => ({ ...a})) || []),
+      ...(tutorials?.map(t => ({ ...t})) || []),
     ];
 
     let progress: { article_id: string; progress_percentage: number }[] = [];

@@ -210,7 +210,7 @@ export default function Sustainability() {
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Ajude o meio ambiente enquanto cuida da sua horta!"
         />
         <SearchBar />
 
