@@ -211,7 +211,7 @@ export default function Plants() {
             <SuggestedPlantItem
               data={item}
               horizontal={true}
-              onPress={() => selectPlant(item)} // chama função da tela
+              onPress={() => selectPlant(item)} 
             />
           )}
           horizontal={true}

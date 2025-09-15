@@ -106,11 +106,11 @@ export default function Sustainability() {
 
   async function selectPlant(item) {
     try {
-      const plantData = await getPlant(item.plant_id); // busca os dados
+
+      const plantData = await getPlant(item.id); // busca os dados
       if (!plantData || plantData.length === 0) return;
 
       setSelectedPlant(plantData); // atualiza state
-
       handlePresentPlantDetails(); // abre o modal
     } catch (err) {
       console.log("Erro ao buscar planta:", err);
@@ -242,7 +242,7 @@ export default function Sustainability() {
         </View>
               <FlatList
           data={plants}
-          renderItem={({ item, index }) => <TherapyPlantItem data={item} index={index} />}
+          renderItem={({ item, index }) => <TherapyPlantItem data={item} index={index}  onPress={() => selectPlant(item)}npm  />}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}
