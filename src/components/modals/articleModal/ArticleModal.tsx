@@ -26,6 +26,7 @@ import { getPlant } from "../../../../services/plantService";
 import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { Image } from "expo-image";
+import { ScrollView } from "react-native-gesture-handler";
 
 export default function ArticleModal({ ref, snapPoints, data }) {
 
@@ -55,8 +56,11 @@ export default function ArticleModal({ ref, snapPoints, data }) {
       backgroundStyle={{ backgroundColor: theme.background }}
     >
       <BottomSheetView style={styles.container}>
-        <ThemedText>{data?.title}</ThemedText>
-        <ThemedText>Exemplo de artigo</ThemedText>
+              <ThemedText>{data?.title}</ThemedText>
+        <ScrollView>
+          <ThemedText>{data?.content}</ThemedText>
+        </ScrollView>
+
       </BottomSheetView>
     </BottomSheetModal>
   );

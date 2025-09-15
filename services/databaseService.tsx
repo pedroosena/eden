@@ -53,24 +53,42 @@ export const getPlants = async () => {
 
 export const getArticles = async (userId?: string) => {
   try {
+    // Busca artigos
     const { data: articles, error: articlesError } = await supabase
-      .from('articles')
-      .select('id, title, subtitle');
+      .from("articles")
+      .select('*');
 
-    if (articlesError) throw articlesError;
+    if (articlesError) {
+      console.error("Erro ao buscar articles:", articlesError.message);
+    }
+
+    // Busca tutoriais
+    const { data: tutorials, error: tutorialsError } = await supabase
+      .from("recipes_tutorials")
+      .select("*");
+    
+    if (tutorialsError) {
+      console.error("Erro ao buscar recipes_tutorials:", tutorialsError.message);
+    }
+
+    // Junta os dois arrays (garantindo que não sejam null)
+    const allData = [...(articles || []), ...(tutorials || [])];
 
     let progress: { article_id: string; progress_percentage: number }[] = [];
     if (userId) {
       const { data: progressData, error: progressError } = await supabase
-        .from('user_article_progress')
-        .select('article_id, progress_percentage')
-        .eq('user_id', userId);
+        .from("user_article_progress")
+        .select("article_id, progress_percentage")
+        .eq("user_id", userId);
 
-      if (progressError) console.error("Erro ao buscar progresso do usuário:", progressError.message);
+      if (progressError) {
+        console.error("Erro ao buscar progresso do usuário:", progressError.message);
+      }
+
       progress = progressData || [];
     }
 
-    return articles.map(article => {
+    return allData.map(article => {
       const userProgress = progress.find(p => p.article_id === article.id);
       return {
         ...article,
@@ -79,7 +97,8 @@ export const getArticles = async (userId?: string) => {
     });
 
   } catch (error: any) {
-    console.error("Erro ao buscar artigos:", error.message);
+    console.error("Erro inesperado ao buscar artigos:", error.message);
     return [];
   }
 };
+

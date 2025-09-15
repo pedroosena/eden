@@ -4,22 +4,24 @@ import ThemedText from "../themedComponents/ThemedText";
 import * as Progress from "react-native-progress";
 import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./styles";
+import ThemedView from "../themedComponents/ThemedView";
 
 const ArticleItem = ({ data, horizontal, onPress}) => {
    const { theme } = useTheme();
-  const typeBadgeBackgroundColor = "#EDEDED"; 
+
   const titleColor = "#254D33"; 
   const subtitleColor = "#607D6A"; 
 
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
+    <ThemedView type="foreground" style={styles.container}>
+    <TouchableOpacity  onPress={onPress}>     
       <View style={styles.header}>
         
-        <ThemedText type="subtitle" style={[styles.title, { color: titleColor }]}>
+        <ThemedText type="subtitle" style={[styles.title, { color: theme.primary }]}>
           {data.title}
         </ThemedText> 
        
-        <View style={[styles.typeBadge, { backgroundColor: typeBadgeBackgroundColor }]}>
+        <View style={[styles.typeBadge]}>
           
           <Text style={styles.typeText}>{data.type}</Text>
            <View style={styles.badgeIndicator} />
@@ -43,7 +45,9 @@ const ArticleItem = ({ data, horizontal, onPress}) => {
           style={[styles.description, { fontSize: horizontal ? 10 : 13} ]}
         ></ThemedText>
         </View>
-    </TouchableOpacity>
+     
+      
+    </TouchableOpacity> </ThemedView>
   );
 };
 
