@@ -33,7 +33,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import { getUserTrails } from "../../../services/trailService";
+import { getUserTrails, getUserTrailsByGenre } from "../../../services/trailService";
 import TrailModal from "../../components/modals/trailModal/TrailModal";
 
 import { getPlant, getSuggestedPlants } from "../../../services/plantService";
@@ -129,7 +129,7 @@ export default function Sustainability() {
   async function fetchTrails() {
     if (!user?.id) return;
     setTrailsLoading(true);
-    const result = await getUserTrails(user.id);
+    const result = await getUserTrailsByGenre(user.id, 'sustainable');
     setTrails(result);
     setTrailsLoading(false);
   }
