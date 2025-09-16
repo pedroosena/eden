@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     description: {
-        color: '#50704D',
+ 
         fontSize: 10,
         marginTop: -2,
         marginLeft: 1,

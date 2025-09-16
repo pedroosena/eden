@@ -9,10 +9,20 @@ import styles from "./styles";
 
 import { useTheme } from "../../contexts/ThemeContext";
 import { getPlant } from "../../../services/plantService";
+import colors from "../../../constants/colors";
 
 export default function TrailItem({ data, horizontal, onPress }) {
   const { theme } = useTheme();
   const [plant, setPlant] = useState([]);
+
+  
+  const getColor = () => {
+    if (data?.sustainable == true){
+      return colors.brown;
+    } else if (data?.medicinal == true) {
+      return colors.yellow;
+    } else {return theme.primary}
+  };
 
   useEffect(() => {
     async function fetchTrailDetals() {
@@ -31,11 +41,11 @@ export default function TrailItem({ data, horizontal, onPress }) {
       <TouchableOpacity onPress={onPress}>
         <ThemedText
           type={horizontal ? "text" : "subtitle"}
-          style={{ color: theme.primary }}
+          style={{ color: getColor() }}
         >
           {plant?.pt_name ? plant?.pt_name : plant?.common_name}
         </ThemedText>
-        <ThemedText type="text" style={styles.description}>
+        <ThemedText type="text" style={[styles.description, { color: getColor() }]}>
           {plant?.scientific_name}
         </ThemedText>
 
@@ -43,15 +53,15 @@ export default function TrailItem({ data, horizontal, onPress }) {
           <Progress.Bar
             style={styles.progress}
             progress={data?.step / 6}
-            color={theme.primary}
-            unfilledColor="rgba(80, 112, 77, 0.8)"
+            color={getColor()}
+            unfilledColor={theme.subitle}
             borderWidth={0}
             height={horizontal ? 8 : 10}
             width={null}
           />
           <ThemedText
             type="text"
-            style={[styles.description, { fontSize: horizontal ? 10 : 13 }]}
+            style={[styles.description, { fontSize: horizontal ? 10 : 13, color: getColor(),}]}
           >
             {(data?.step / 6).toFixed(0) * 100}%
           </ThemedText>

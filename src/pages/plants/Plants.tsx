@@ -39,6 +39,8 @@ import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
+import { getArticlesByGenre } from "../../../services/databaseService";
+import ArticleItem from "../../components/articleItem/ArticleItem";
 
 export default function Plants() {
   const { theme } = useTheme();
@@ -61,6 +63,22 @@ export default function Plants() {
   const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [suggestedPlants, setSuggestedPlants] = useState(null);
+
+  
+  const [articles, setArticles] = useState([]);
+  const [expandArticles, setExpandArticles] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState("");
+
+  const articleModalRef = useRef<BottomSheetModal>(null);
+  const articleSnapPoints = useMemo(() => ["40%"], []);
+  const [articlesLoading, setArticlesLoading] = useState(false);
+
+  const handlePresentArticleModal = useCallback((item) => {
+    articleModalRef.current?.present();
+    setSelectedArticle(item)
+  }, []);
+  
+
 
   const handlePresentPlantDetails = useCallback(() => {
     plantDetailsModalRef.current?.present();
@@ -96,17 +114,29 @@ export default function Plants() {
     setSuggestedPlants(result);
   }
 
-  useEffect(() => {
-    fetchTrails();
-    fetchSuggestedPlants();
-  }, [user?.id]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await fetchTrails();
-    await fetchSuggestedPlants();
-    setRefreshing(false);
-  }, []);
+   async function fetchArticles() {
+     if (!user?.id) return;
+     setArticlesLoading(true);
+     const result = await getArticlesByGenre('planting');
+     setArticles(result);
+     console.log(articles);
+     setArticlesLoading(false);
+   }
+ 
+   useEffect(() => {
+     fetchSuggestedPlants();
+     fetchTrails();
+     fetchArticles();
+   }, [user?.id]);
+ 
+   //atualizar quando puxar pra cima
+   const onRefresh = useCallback(async () => {
+     setRefreshing(true);
+     await fetchTrails();
+     await fetchArticles();
+     setRefreshing(false);
+   }, []);
+  
 
   return (
     <ThemedView>
@@ -128,7 +158,7 @@ export default function Plants() {
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Aqui está sua horta!"
         />
         <SearchBar />
 
@@ -181,13 +211,26 @@ export default function Plants() {
             <SuggestedPlantItem
               data={item}
               horizontal={true}
-              onPress={() => selectPlant(item)} // chama função da tela
+              onPress={() => selectPlant(item)} 
             />
           )}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}
         />
+
+
+        <View style={styles.titleContainer}>
+          <ThemedText type="title">Artigos e Tutoriais</ThemedText>
+          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
+            <FontAwesome6 name="expand" size={20} color={theme.title} />
+          </TouchableOpacity>
+        </View>
+        {expandArticles ? (
+          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
+        ) : (
+          articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
+        )}
 
       </ScrollView>
     </ThemedView>

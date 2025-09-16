@@ -68,6 +68,10 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [remindersLoading, setRemindersLoading] = useState(false);
+  
+
+
+
 
   function calculateReminderPriority(timestamp: string) {
     const difference = daysDifference(timestamp);
@@ -106,6 +110,7 @@ export default function Home() {
   function selectReminder(item) {
     handlePresentReminderModal();
     setSelectedReminder(item);
+   
   }
 
   async function concludeReminder() {
@@ -190,6 +195,11 @@ export default function Home() {
     setRefreshing(false);
   }, []);
 
+
+
+
+  
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
@@ -226,7 +236,7 @@ export default function Home() {
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Vamos cuidar da sua horta hoje?"
         />
         <SearchBar />
 
@@ -413,7 +423,7 @@ export default function Home() {
         )}
 
         <View style={styles.titleContainer}>
-          <ThemedText type="title">Recomendações de plantio</ThemedText>
+          <ThemedText type="title" >Recomendações de plantio</ThemedText>
         </View>
 
         <FlatList

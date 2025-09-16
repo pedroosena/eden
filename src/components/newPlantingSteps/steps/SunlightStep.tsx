@@ -49,6 +49,7 @@ export default function SunlightStep({ data, onNext, onBack }) {
     },
   };
 
+
   const sunlight = data.sunlight[0]?.toLowerCase();
 
   if (loading) {
@@ -61,15 +62,15 @@ export default function SunlightStep({ data, onNext, onBack }) {
 
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.header, { borderColor: theme.foreground }]}>
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Luz solar</ThemedText>
+      <View style={styles.container}>
+    <View style={[styles.header, { borderColor: theme.foreground }]}>
+      <View style={styles.titleContainer}>
+        <ThemedText type="title">Luz solar</ThemedText>
 
-          <View style={styles.nextButton}>
-            <FontAwesome5 name="step-forward" size={10} color="#fff" />
-          </View>
+        <View style={styles.nextButton}>
+          <FontAwesome5 name="step-forward" size={10} color="#fff" />
         </View>
+      </View>
 
         <ThemedText>
           O tipo de sombra ideal para a sua planta é{" "}
@@ -83,12 +84,12 @@ export default function SunlightStep({ data, onNext, onBack }) {
 
       <Image source={sunlightData[sunlight]?.image} style={styles.image} />
 
-      <View style={styles.buttonsContainer}>
-        <TouchableOpacity style={[styles.button]} onPress={onBack}>
-          <ThemedText style={{ color: "#fff" }} type="text">
-            Voltar
-          </ThemedText>
-        </TouchableOpacity>
+    <View style={styles.buttonsContainer}>
+      <TouchableOpacity style={[styles.button]} onPress={onBack}>
+        <ThemedText style={{ color: "#fff" }} type="text">
+          Voltar
+        </ThemedText>
+      </TouchableOpacity>
 
         <TouchableOpacity style={[styles.button]} onPress={onNext}>
           <ThemedText style={{ color: "#fff" }} type="text">
