@@ -14,7 +14,7 @@ export default function NewPlantItem({ data, onPress }) {
     <TouchableOpacity onPress={() => {data.id <= 3000 ? onPress() : null}}>
       <ThemedView type="foreground" style={styles.container}>
         <Image
-          source={{ uri: data?.default_image?.original_url }}
+          source={{ uri: data?.default_image?.original_url ?? data?.image_url }}
           style={styles.image}
           placeholder={require("../../../assets/images/image_placeholder.png")}
           placeholderContentFit="cover"

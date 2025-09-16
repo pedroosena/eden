@@ -9,8 +9,8 @@ import { createReminder } from "./reminderService";
 export async function createTrail(userId, plantData, step) {
   // Espera pela inserção da planta antes de prosseguir
   const plant = await savePlant(plantData);
-  
 
+  
   if (!plant) {
     return;
   }
@@ -62,6 +62,7 @@ export async function finishTrail(trailId, choices) {
       finished: true,
       next_watering: new Date().toISOString(), //arrumar
       next_prun: null, // arrumar
+      sustainable: choices.sustainable ?? false
     })
     .eq("id", trailId);
 

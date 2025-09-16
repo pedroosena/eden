@@ -5,6 +5,7 @@ const styles = StyleSheet.create({
   container: {
     padding: 30,
     paddingTop: 20,
+    width: "100%"
   },
   title: {
     fontSize: 25,
@@ -18,8 +19,8 @@ const styles = StyleSheet.create({
   },
   searchBarContainer: {
     flexDirection: "row",
-    width: "82%",
-    height: 50,
+    width: "70%",
+    height: 45,
     paddingHorizontal: 10,
     alignItems: "center",
     borderRadius: 6,
@@ -32,8 +33,8 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     backgroundColor: colors.green,
-    padding: 10,
     borderRadius: 6,
+    width: 45,
     alignItems: "center",
     justifyContent: "center",
   },
