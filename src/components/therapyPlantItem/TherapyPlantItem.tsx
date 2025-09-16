@@ -1,8 +1,8 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { useTheme } from "../../contexts/ThemeContext";
 
-const TherapyPlantItem = ({ data, index = 0 }) => { 
+const TherapyPlantItem = ({ data, index = 0, onPress }) => { 
   const { theme } = useTheme();
 
   const colorSequence = [
@@ -19,10 +19,10 @@ const TherapyPlantItem = ({ data, index = 0 }) => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View>
+      <TouchableOpacity onPress={onPress}>
         <Text style={[styles.title, { color: colors.text }]}>{data.name}</Text>
         <Text style={[styles.subtitle, { color: colors.text }]}>{data.subtitle}</Text>
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };
@@ -38,11 +38,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 15,
     marginRight: 10,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    
     marginBottom: 30,
     position: "relative",
     overflow: "visible",

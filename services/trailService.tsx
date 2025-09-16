@@ -93,6 +93,29 @@ export async function getUserTrails(userId) {
   }
 }
 
+
+export async function getUserTrailsByGenre(userId: string, genre: "sustainable" | "medicinal") {
+  try {
+    const { data, error } = await supabase
+      .from("trails")
+      .select()
+      .eq("user_id", userId)
+      .eq(genre, true) // aqui ele filtra pela coluna dinâmica
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      return { success: false, msg: error.message };
+    }
+
+    return data;
+  } catch (error: any) {
+    console.log("erro", error);
+    return { success: false, msg: error.message };
+  }
+}
+
+
+
 export async function getTrail(trailId) {
   try {
     const { data, error } = await supabase

@@ -6,7 +6,15 @@ const styles = StyleSheet.create({
         padding: 20,
         paddingTop: 20,
         paddingBottom: 50,
+
     },
+    line:{
+        backgroundColor: "#BFBFBF" ,
+        height: 1,
+        marginTop: 25,
+        marginBottom: 25,
+        borderRadius: 5,
+    }
 
 })
 

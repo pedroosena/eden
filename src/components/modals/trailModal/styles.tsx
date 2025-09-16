@@ -11,8 +11,16 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 125,
     borderRadius: 20,
-    marginBottom: 20,
+    marginBottom: 10,
+    marginTop: 20
   },
+      line:{
+        backgroundColor: "#BFBFBF" ,
+        height: 1,
+        marginTop: 25,
+        marginBottom: 25,
+        borderRadius: 5,
+    }
 })
 
 export default styles;

@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import colors from "../../../constants/colors";
 
 const styles = StyleSheet.create({
   container: {
@@ -18,6 +19,31 @@ const styles = StyleSheet.create({
     fontFamily: "Lexend-Bold",
     color: "#fff",
   },
+  genreSelect: {
+    padding: 10,
+    borderBottomRightRadius: 20,
+    borderTopLeftRadius: 20,
+  },
+
+
+  genreSelected: {
+    padding: 10,
+    backgroundColor: colors.green,
+    borderBottomRightRadius: 20,
+    borderTopLeftRadius: 20,
+  },
+  genreSelectedText:{
+    fontFamily: "Lexend-Bold",
+    color: "#fff",
+    fontSize: 11.5,
+  },
+  trailPlaceholderContainer: {
+        height: 80,
+        justifyContent: "center",
+        alignItems: "center",
+        marginTop: -10,
+        marginBottom: 10,
+    }
 });
 
 export default styles;

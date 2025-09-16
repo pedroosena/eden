@@ -1,143 +1,250 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
+
 import {
   View,
+  Text,
   ScrollView,
   TouchableOpacity,
   FlatList,
-  Text,
+  Button,
+  Alert,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
+import { BottomSheetModal } from "@gorhom/bottom-sheet";
+
 import HeaderIcons from "../../components/headerIcons/HeaderIcons";
 import ThemedView from "../../components/themedComponents/ThemedView";
 import HeaderTitle from "../../components/headerTitle/HeaderTitle";
 import SearchBar from "../../components/searchBar/SearchBar";
-import ThemedText from "../../components/themedComponents/ThemedText";
-import { FontAwesome6 } from "@expo/vector-icons";
-import { useTheme } from "../../contexts/ThemeContext";
-import styles from "./styles";
 import TrailItem from "../../components/trailItem/TrailItem";
-import PlantItem from "../../components/plantItem/PlantItem";
-import ArticleItem from "../../components/articleItem/ArticleItem";
-import {
-  getPlants,
-  getTrails,
-  getArticles,
-} from "../../../services/databaseService";
-import { getUserTrails } from "../../../services/trailService";
+
+import { FontAwesome6, Entypo } from "@expo/vector-icons";
+import ThemedText from "../../components/themedComponents/ThemedText";
+import styles from "./styles";
+import { useTheme } from "../../contexts/ThemeContext";
+
+
+import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
-import { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { getUserTrails, getUserTrailsByGenre } from "../../../services/trailService";
+import TrailModal from "../../components/modals/trailModal/TrailModal";
+
+import { getPlant, getSuggestedPlants } from "../../../services/plantService";
+
+import PlantDetails from "../../components/plantDetails/PlantDetails";
+import PlantModal from "../../components/modals/plantModal/PlantModal";
+import { getArticles, getArticlesByGenre, getPlants } from "../../../services/databaseService";
+import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
+import susteinabilityPlantItem from "../../components/susteinabilityPlantItem/susteinabilityPlantItem";
+import { QuizItem } from "../../components/quizItem/QuizItem";
+import colors from "../../../constants/colors";
 
-export default function Sustainabillity() {
-  const articles = [
-    {
-      id: "article-1",
-      title: "Como plantar Alecrim",
-      subtitle: "Dicas de cultivo",
-      progress: 50,
-    },
-    {
-      id: "article-2",
-      title: "Benefícios da Lavanda",
-      subtitle: "Cuidados e usos",
-      progress: 0,
-    },
-    {
-      id: "article-3",
-      title: "Camomila medicinal",
-      subtitle: "Propriedades e aplicações",
-      progress: 100,
-    },
-  ];
-
+export default function Sustainability() {
   const { theme } = useTheme();
-  const { user } = useAuth(); // Obtém o usuário logado
+  const { user } = useAuth();
 
-  const [expandTrails, setExpandTrails] = useState(false);
+  const [selectedGenre, setSelectedGenre] = useState<string>("susteinability");
+
+  const genres: Record<string, string> = {
+    Sustentabilidade: "susteinability",
+    Agroflorestamento: "agroforestment",
+    Agroecologia: "agroecology",
+  };
+  
+  const [trails, setTrails] = useState([]);
+  const [expandTrials, setExpandTrials] = useState(false);
+  const [selectedTrail, setSelectedTrail] = useState("");
+
+  const [articles, setArticles] = useState([]);
   const [expandArticles, setExpandArticles] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState("");
 
-  const [selectedArticle, setSelectedArticle] = useState()
+  const [selectedPlant, setSelectedPlant] = useState(null);
+  const [plants, setPlants] = useState(null);
 
-  const [trails, setTrails] = useState<any[]>([]);
-  const [plants, setPlants] = useState<any[]>([]);
-  // const [articles, setArticles] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [trailsLoading, setTrailsLoading] = useState(false);
+  const [articlesLoading, setArticlesLoading] = useState(false);
+    const articleModalRef = useRef<BottomSheetModal>(null);
+    const articleSnapPoints = useMemo(() => ["40%"], []);
+  
+    const handlePresentArticleModal = useCallback((item) => {
+      articleModalRef.current?.present();
+      setSelectedArticle(item)
+    }, []);
+  
 
-  const articleModalRef = useRef<BottomSheetModal>(null);
-  const articleSnapPoints = useMemo(() => ["40%"], []);
+  //modal de configurações
+  const settingsModalRef = useRef<BottomSheetModal>(null);
+  const settingsSnapPoints = useMemo(() => ["40%"], []);
 
-  const handlePresentArticleModal = useCallback((item) => {
-    articleModalRef.current?.present();
-    setSelectedArticle(item)
+  const handlePresentSettingsModal = useCallback(() => {
+    settingsModalRef.current?.present();
   }, []);
 
 
-  useEffect(() => {
-    const fetchData = async () => {
+  //modal de trilhas
+  const trailModalRef = useRef<BottomSheetModal>(null);
+  const trailSnapPoints = useMemo(() => ["40%", "80%"], []);
+
+  const handlePresentTrailModal = useCallback(() => {
+    trailModalRef.current?.present();
+  }, []);
+
+  function selectTrail(item) {
+    handlePresentTrailModal();
+    setSelectedTrail(item);
+  }
+
+  // modal de plantas sugeridas
+  const plantDetailsModalRef = useRef<BottomSheetModal>(null);
+  const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
+
+  const handlePresentPlantDetails = useCallback(() => {
+    plantDetailsModalRef.current?.present();
+  }, []);
+
+  async function selectPlant(item) {
+    try {
+      const plantData = await getPlant(item.plant_id); // busca os dados
+      if (!plantData || plantData.length === 0) return;
+
+      setSelectedPlant(plantData); // atualiza state
+
+      handlePresentPlantDetails(); // abre o modal
+    } catch (err) {
+      console.log("Erro ao buscar planta:", err);
+    }
+  }
+
+  //buscar trilhas
+  async function fetchTrails() {
+    if (!user?.id) return;
+    setTrailsLoading(true);
+    const result = await getUserTrailsByGenre(user.id, 'sustainable');
+    setTrails(result);
+    setTrailsLoading(false);
+  }
+
+  //buscar plantas sugeridas
+  async function fetchPlants() {
+    if (!user?.id) return;
+    const result = await getPlants(user.id);
+
+    setPlants(result);
+  }
+
+  // async function fetchArticles() {
+  //   if (!user?.id) return;
+  //   setArticlesLoading(true);
+  //   const result = await getArticlesByGenre('susteinability');
+  //   setArticles(result);
+  //   console.log(articles);
+  //   setArticlesLoading(false);
+  // }
+
+    useEffect(() => {
+      fetchArticles(selectedGenre);
+    }, [selectedGenre]);
+
+    const fetchArticles = async (genre: string) => {
       try {
-        const fetchedTrails = await getUserTrails(user?.id);
-        const fetchedPlants = await getPlants();
-        let fetchedArticles: any[] = [];
-
-        if (user && user.id) {
-          fetchedArticles = await getArticles(user.id);
-        }
-
-        setTrails(fetchedTrails);
-        console.log("KKKKKKKKKKKKKKKKKKKKKKKKKKK", fetchedTrails);
-        setPlants(fetchedPlants);
-        // setArticles(fetchedArticles);
+        const data = await getArticlesByGenre(genre);
+        setArticles(data || []);
       } catch (error) {
-        console.error("Falha ao carregar dados", error);
-      } finally {
-        setLoading(false);
+        console.error("Erro ao buscar artigos por gênero:", error);
       }
     };
 
-    fetchData();
-  }, [user.id]);
 
-  if (loading) {
-    return (
-      <ThemedView
-        style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
-      >
-        <Text>Carregando dados...</Text>
-      </ThemedView>
-    );
-  }
+
+  useEffect(() => {    fetchPlants();
+    fetchTrails();
+    fetchArticles('susteinability');
+    
+  }, [user?.id]);
+
+  //atualizar quando puxar pra cima
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchTrails();
+    setSelectedGenre('susteinability');
+    await fetchArticles(selectedGenre);    
+    setRefreshing(false);
+  }, []);
+ 
+
 
   return (
     <ThemedView>
+      <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
       <ArticleModal ref={articleModalRef} snapPoints={articleSnapPoints} data={selectedArticle} />
-      <HeaderIcons onPress={() => console.log("A")} />
+      <TrailModal
+        ref={trailModalRef}
+        snapPoints={trailSnapPoints}
+        data={selectedTrail}
+      />
+      <PlantModal ref={plantDetailsModalRef} snapPoints={plantDetailsSnapPoints} data={selectedPlant} />
+
+      <HeaderIcons onPress={handlePresentSettingsModal} />
+
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[theme.primary]}
+            progressBackgroundColor={theme.foreground}
+          />
+        }
       >
         <HeaderTitle
           title={"Olá, " + user?.name}
-          subtitle="Lorem Ipsum is simply dummy text"
+          subtitle="Ajude o meio ambiente enquanto cuida da sua horta!"
         />
         <SearchBar />
 
-        {/* Seção de Trilhas de Hortoterapia */}
         <View style={styles.titleContainer}>
-          <ThemedText type="title">Trilhas sustentaveis</ThemedText>
-          <TouchableOpacity onPress={() => setExpandTrails(!expandTrails)}>
+          <ThemedText type="title">Trilhas sustentáveis iniciadas</ThemedText>
+          <TouchableOpacity
+            onPress={() => trails?.length > 0 && setExpandTrials(!expandTrials)}
+          >
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
-        {expandTrails ? (
+
+        {trailsLoading ? (
+          <View style={styles.trailPlaceholderContainer}>
+            <ActivityIndicator size={20} color={theme.primary} />
+          </View>
+        ) : trails?.length === 0 ? (
+          <ThemedView
+            type="foreground"
+            style={styles.trailPlaceholderContainer}
+          >
+            <ThemedText>Sem trilhas sustentáveis iniciadas</ThemedText>
+          </ThemedView>
+        ) : expandTrials ? (
           <>
             {trails.map((item, index) => (
               <TrailItem
                 key={index}
                 data={item}
                 horizontal={false}
-                onPress={() => console.log("B")}
+                onPress={() => selectTrail(item)}
               />
             ))}
+            <ThemedText>Sua trilha chegou ao fim...</ThemedText>
           </>
         ) : (
           <FlatList
@@ -146,48 +253,52 @@ export default function Sustainabillity() {
               <TrailItem
                 data={item}
                 horizontal={true}
-                onPress={() => console.log("B")}
+                onPress={() => selectTrail(item)}
               />
             )}
-            horizontal={true}
+            horizontal
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => String(item.id)}
           />
         )}
 
-        {/* Seção de Artigos e Tutoriais */}
-        <View style={styles.titleContainer}>
+
+          <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
-          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
+          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>          
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
-        {expandArticles
-          ? articles.map((item, index) => (
-              <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />
-            ))
-          : articles
-              .slice(0, 2)
-              .map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)}
-        {/* <View style={styles.titleContainer}>
-          <ThemedText type="title">Artigos e Tutoriais</ThemedText>
-          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
-          </TouchableOpacity>
+
+          <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
+          {Object.entries(genres).map(([label, value]) => (
+            <TouchableOpacity
+              key={value}
+              style={[
+                styles.genreSelect,
+                selectedGenre === value && styles.genreSelected,
+              ]}
+              onPress={() => setSelectedGenre(value)}
+            >
+              <ThemedText
+                style={[
+                  {fontSize: 12},
+                  selectedGenre === value && styles.genreSelectedText,
+                ]}
+              >
+                {label}
+              </ThemedText>
+            </TouchableOpacity>
+          ))}
         </View>
+
+
         {expandArticles ? (
-          <>
-            {articles.map((item, index) => (
-              <ArticleItem key={index} data={item} />
-            ))}
-          </>
+          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} horizontal={undefined} />)
         ) : (
-          <>
-            {articles.slice(0, 2).map((item, index) => (
-              <ArticleItem key={index} data={item} />
-            ))}
-          </>
-        )} */}
+          articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} horizontal={undefined} />)
+        )}
+
       </ScrollView>
     </ThemedView>
   );
