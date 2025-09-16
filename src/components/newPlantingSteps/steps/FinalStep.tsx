@@ -79,18 +79,13 @@ function FinalText({ sustainable, plantingType }) {
   } else if (plantingType === "seed") {
     return (
       <ThemedText>
-        Use um vaso pequeno ou bandeja de germinação, com cerca de 5 a 10 cm de
-        diâmetro e furos de drenagem.
+        Ao começar com sementes, o ideal é usar recipientes pequenos, como bandejas de germinação, copinhos descartáveis com furos no fundo ou vasos de 5 a 10 cm de diâmetro. Essa escolha ajuda a concentrar umidade e nutrientes ao redor da semente, o que acelera a germinação e fortalece o primeiro crescimento. Independentemente do material, é essencial garantir a drenagem: faça de três a cinco furos no fundo do recipiente para evitar acúmulo de água, que poderia apodrecer as raízes ainda frágeis. Os vasos de plástico são comuns e baratos, fáceis de reutilizar; já os de barro ou cerâmica mantêm a terra fresca, mas costumam secar mais rápido. Depois de duas a quatro semanas, quando a muda apresentar pelo menos dois pares de folhas verdadeiras, será hora de transferi-la para um vaso maior.
       </ThemedText>
     );
   } else {
     return (
       <ThemedText>
-        O diâmetro do vaso deve ser cerca de 2 a 5 cm maior do que o torrão (
-        raiz + terra) da muda, dessa forma a planta tem drenagem de água e
-        aeração adequadas para sua nutrição, além de espaço para crescer. O vaso
-        também deve ser profundo o suficiente para acomodar as raízes e seu
-        crescimento.
+        Ao começar com uma muda, deve observar o tamanho do torrão — o bloco formado por raízes e terra — e escolher um vaso de 2 a 5 cm maior em diâmetro. Esse espaço extra permite que a planta se desenvolva sem ficar “apertada”. A profundidade do vaso também é importante: hortaliças de raízes curtas, como alface e cebolinha, se adaptam bem a vasos de 15 a 20 cm de altura, enquanto plantas de raízes profundas, como tomate ou cenoura, precisam de 30 a 40 cm. Vasos mais largos favorecem plantas de folhas, e vasos mais fundos beneficiam plantas de raiz ou de caule mais robusto. É fundamental que o vaso tenha furos de drenagem, pois sem eles o excesso de água compromete a saúde das raízes. Evite também escolher vasos muito grandes logo no início, pois eles acumulam água em excesso e podem sufocar as raízes jovens.
       </ThemedText>
     );
   }

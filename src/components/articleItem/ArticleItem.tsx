@@ -29,7 +29,7 @@ const ArticleItem = ({ data, horizontal, onPress}) => {
     <TouchableOpacity  onPress={onPress}>     
       <View style={styles.header}>
         
-        <ThemedText type="subtitle" style={[styles.title, { color: getColor() }]}>
+        <ThemedText type="subtitle" style={[styles.title, { color: getColor() }]} numberOfLines={2}>
           {data.title}
         </ThemedText> 
        
@@ -39,7 +39,7 @@ const ArticleItem = ({ data, horizontal, onPress}) => {
            <View style={[styles.badgeIndicator, { backgroundColor: getColor() }]} />
         </View>
       </View>
-      <ThemedText style={[styles.subtitle, { color: getColor() }]}>
+      <ThemedText style={[styles.subtitle, { color: getColor() }]} numberOfLines={2}>
         {data.subtitle}
       </ThemedText>
        <View style={styles.progressContainer}>

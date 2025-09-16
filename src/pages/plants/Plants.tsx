@@ -64,7 +64,6 @@ export default function Plants() {
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [suggestedPlants, setSuggestedPlants] = useState(null);
 
-  
   const [articles, setArticles] = useState([]);
   const [expandArticles, setExpandArticles] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState("");
@@ -75,10 +74,8 @@ export default function Plants() {
 
   const handlePresentArticleModal = useCallback((item) => {
     articleModalRef.current?.present();
-    setSelectedArticle(item)
+    setSelectedArticle(item);
   }, []);
-  
-
 
   const handlePresentPlantDetails = useCallback(() => {
     plantDetailsModalRef.current?.present();
@@ -110,33 +107,39 @@ export default function Plants() {
     if (!user?.id) return;
 
     const result = await getSuggestedPlants(user.id);
-    console.log("sugestions", result);
-    setSuggestedPlants(result);
+
+    let plantsTemp = [];
+
+    for (const id of result?.plants_id) {
+      const plantDetail = await getPlant(id);
+      plantsTemp.push(plantDetail);
+    }
+
+    setSuggestedPlants(plantsTemp);
   }
 
-   async function fetchArticles() {
-     if (!user?.id) return;
-     setArticlesLoading(true);
-     const result = await getArticlesByGenre('planting');
-     setArticles(result);
-     console.log(articles);
-     setArticlesLoading(false);
-   }
- 
-   useEffect(() => {
-     fetchSuggestedPlants();
-     fetchTrails();
-     fetchArticles();
-   }, [user?.id]);
- 
-   //atualizar quando puxar pra cima
-   const onRefresh = useCallback(async () => {
-     setRefreshing(true);
-     await fetchTrails();
-     await fetchArticles();
-     setRefreshing(false);
-   }, []);
-  
+  async function fetchArticles() {
+    if (!user?.id) return;
+    setArticlesLoading(true);
+    const result = await getArticlesByGenre("planting");
+    setArticles(result);
+    console.log(articles);
+    setArticlesLoading(false);
+  }
+
+  useEffect(() => {
+    fetchSuggestedPlants();
+    fetchTrails();
+    fetchArticles();
+  }, [user?.id]);
+
+  //atualizar quando puxar pra cima
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchTrails();
+    await fetchArticles();
+    setRefreshing(false);
+  }, []);
 
   return (
     <ThemedView>
@@ -201,24 +204,19 @@ export default function Plants() {
           </>
         )}
 
-        <View style={styles.titleContainer}>
+        <View style={[styles.titleContainer, {marginTop: 15}]}>
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
         <FlatList
           data={suggestedPlants}
           renderItem={({ item }) => (
-            <SuggestedPlantItem
-              data={item}
-              horizontal={true}
-              onPress={() => selectPlant(item)} 
-            />
+            <SuggestedPlantItem data={item} onPress={() => selectPlant(item)} />
           )}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}
         />
-
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
@@ -226,12 +224,23 @@ export default function Plants() {
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
-        {expandArticles ? (
-          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
-        ) : (
-          articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
-        )}
-
+        {expandArticles
+          ? articles.map((item, index) => (
+              <ArticleItem
+                key={index}
+                data={item}
+                onPress={() => handlePresentArticleModal(item)}
+              />
+            ))
+          : articles
+              .slice(0, 4)
+              .map((item, index) => (
+                <ArticleItem
+                  key={index}
+                  data={item}
+                  onPress={() => handlePresentArticleModal(item)}
+                />
+              ))}
       </ScrollView>
     </ThemedView>
   );

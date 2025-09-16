@@ -7,15 +7,7 @@ import { createReminder } from "./reminderService";
 //----------------TRILHAS------------------------------
 
 export async function createTrail(userId, plantData, step) {
-  // Espera pela inserção da planta antes de prosseguir
-  const plant = await savePlant(plantData);
-
   
-  if (!plant) {
-    return;
-  }
-  console.log("ASKDJSDKA", plantData?.watering_benchmark);
-
   const { data, error } = await supabase
     .from("trails")
     .insert({
@@ -44,6 +36,17 @@ export async function updateTrail(trailId, params) {
 
   if (error) {
     console.log("Erro ao atualizar trilha", error.message);
+  }
+}
+
+export async function deleteTrail(id) {
+  const {response, error} = await supabase
+  .from('trails')
+  .delete()
+  .eq('id', id)
+
+  if (error) {
+    console.log("erro ao deletar trilha", error)
   }
 }
 

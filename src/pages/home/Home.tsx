@@ -68,10 +68,6 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [remindersLoading, setRemindersLoading] = useState(false);
-  
-
-
-
 
   function calculateReminderPriority(timestamp: string) {
     const difference = daysDifference(timestamp);
@@ -110,7 +106,6 @@ export default function Home() {
   function selectReminder(item) {
     handlePresentReminderModal();
     setSelectedReminder(item);
-   
   }
 
   async function concludeReminder() {
@@ -141,16 +136,8 @@ export default function Home() {
   }, []);
 
   async function selectPlant(item) {
-    try {
-      const plantData = await getPlant(item.plant_id); // busca os dados
-      if (!plantData || plantData.length === 0) return;
-
-      setSelectedPlant(plantData); // atualiza state
-
-      handlePresentPlantDetails(); // abre o modal
-    } catch (err) {
-      console.log("Erro ao buscar planta:", err);
-    }
+    setSelectedPlant(item); // atualiza state
+    handlePresentPlantDetails(); // abre o modal
   }
 
   //buscar trilhas
@@ -177,8 +164,15 @@ export default function Home() {
     if (!user?.id) return;
 
     const result = await getSuggestedPlants(user.id);
-    console.log("sugestions", result);
-    setSuggestedPlants(result);
+
+    let plantsTemp = [];
+
+    for (const id of result?.plants_id) {
+      const plantDetail = await getPlant(id);
+      plantsTemp.push(plantDetail);
+    }
+
+    setSuggestedPlants(plantsTemp);
   }
 
   useEffect(() => {
@@ -194,11 +188,6 @@ export default function Home() {
     fetchReminders();
     setRefreshing(false);
   }, []);
-
-
-
-
-  
 
   return (
     <ThemedView>
@@ -423,7 +412,7 @@ export default function Home() {
         )}
 
         <View style={styles.titleContainer}>
-          <ThemedText type="title" >Recomendações de plantio</ThemedText>
+          <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
         <FlatList
@@ -431,7 +420,6 @@ export default function Home() {
           renderItem={({ item }) => (
             <SuggestedPlantItem
               data={item}
-              horizontal={true}
               onPress={() => selectPlant(item)} // chama função da tela
             />
           )}

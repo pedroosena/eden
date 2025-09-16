@@ -12,12 +12,14 @@ import {
   BottomSheetModal,
   BottomSheetView,
   BottomSheetBackdrop,
+  BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
 import {
+  deleteTrail,
   getTrail,
   updateTrail,
   updateTrailStep,
@@ -129,7 +131,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
       handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
       backgroundStyle={{ backgroundColor: theme.background }}
     >
-      <BottomSheetView style={styles.container}>
+      <BottomSheetScrollView contentContainerStyle={styles.container}>
         {step > 0 ? (
           <NewPlantingSteps
             step={step}
@@ -240,7 +242,12 @@ export default function TrailModal({ ref, snapPoints, data }) {
             )}
           </>
         )}
-      </BottomSheetView>
+        <TouchableOpacity onPress={() => deleteTrail(trail.id)} style={{marginTop: 20, width: "100%", justifyContent: "center", alignItems: "center"}}>
+          <ThemedText type="title">
+            Deletar
+          </ThemedText>
+        </TouchableOpacity>
+      </BottomSheetScrollView>
     </BottomSheetModal>
   );
 }

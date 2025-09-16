@@ -99,12 +99,12 @@ export default function SignIn() {
         <ThemedText style={{ color: "#fff" }}>Cadastrar</ThemedText>
       </TouchableOpacity>
 
-      <TouchableOpacity
+      {/*<TouchableOpacity
         style={[styles.button, { backgroundColor: theme.foreground }]}
         onPress={onSubmit}
       >
         <ThemedText>Entrar com google</ThemedText>
-      </TouchableOpacity>
+      </TouchableOpacity>*/}
     </ThemedView>
   );
 }

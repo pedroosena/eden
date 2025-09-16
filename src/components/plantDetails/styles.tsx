@@ -4,13 +4,13 @@ import colors from "../../../constants/colors";
 const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
+    gap: 10
   },
   titleContainer: {
     marginBottom: 20,
   },
   title: {
-    marginBottom: -10,
-    fontSize: 25,
+    fontSize: 23,
   },
   image: {
     width: "100%",
