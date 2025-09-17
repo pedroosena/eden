@@ -107,17 +107,16 @@ export default function Sustainability() {
   async function selectPlant(item) {
     try {
 
-      const plantData = await getPlant(item.id); // busca os dados
+      const plantData = await getPlant(item.id); 
       if (!plantData || plantData.length === 0) return;
 
-      setSelectedPlant(plantData); // atualiza state
-      handlePresentPlantDetails(); // abre o modal
+      setSelectedPlant(plantData); 
+      handlePresentPlantDetails(); 
     } catch (err) {
       console.log("Erro ao buscar planta:", err);
     }
   }
 
-  //buscar trilhas
   async function fetchTrails() {
     if (!user?.id) return;
     setTrailsLoading(true);
@@ -149,7 +148,6 @@ export default function Sustainability() {
     fetchArticles();
   }, [user?.id]);
 
-  //atualizar quando puxar pra cima
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchTrails();

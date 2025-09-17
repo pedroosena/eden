@@ -11,6 +11,7 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { getPlant } from "../../../services/plantService";
 import CardBackground from "../../../assets/svg/CardBackground";
 import { formatDateTime } from "../../utils/date";
+import PointedBorder from "../pointedBorder/PointedBorder";
 
 
 export default function PlantItem({index, item, data, onChange }) {
