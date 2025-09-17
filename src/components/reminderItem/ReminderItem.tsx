@@ -20,6 +20,12 @@ export default function ReminderItem({ item, index, onPress, priority }) {
     Low: colors.green,
   };
 
+  const translatedPriority = {
+    High: "Alta",
+    Medium: "Média",
+    Low: "Baixa",
+  };
+
   const date = daysDifference(item.date);
 
   function formatDate(date: number): string {
@@ -29,8 +35,7 @@ export default function ReminderItem({ item, index, onPress, priority }) {
       return "Amanhã";
     } else if (date > 0) {
       return `Daqui a ${date} dia${date > 1 ? "s" : ""}`;
-    } 
-    else {
+    } else {
       const pastDate = Math.abs(date);
       return `${pastDate} dia${pastDate > 1 ? "s" : ""} atrás`;
     }
@@ -49,7 +54,10 @@ export default function ReminderItem({ item, index, onPress, priority }) {
     <View
       style={
         index === 0
-          ? [styles.firstItemContainer, { backgroundColor: backgroundColors[priority] }]
+          ? [
+              styles.firstItemContainer,
+              { backgroundColor: backgroundColors[priority] },
+            ]
           : styles.container
       }
     >
@@ -68,13 +76,15 @@ export default function ReminderItem({ item, index, onPress, priority }) {
 
           <View style={styles.descriptionContainer}>
             <ThemedText type="text" style={styles.title}>
-              {item.type == "watering" && "Regar " + plantData?.pt_name ? plantData?.pt_name : plantData.common_name}
+              {item.type == "watering" && "Regar " + plantData?.pt_name
+                ? plantData?.pt_name
+                : plantData.common_name}
             </ThemedText>
             <ThemedText type="text" style={styles.priority}>
-              Prioridade: {priority}
+              Prioridade: {translatedPriority[priority]}
             </ThemedText>
             <ThemedText type="text" style={styles.priority}>
-              Data: {formatDate(date)}
+              Para: {formatDate(date)}
             </ThemedText>
           </View>
         </View>

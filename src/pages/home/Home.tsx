@@ -45,6 +45,7 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
+import Popover, { PopoverPlacement } from "react-native-popover-view";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -56,6 +57,10 @@ export default function Home() {
 
   const [reminders, setReminders] = useState([]);
   const [selectedReminder, setSelectedReminder] = useState("");
+  const [reminderFilter, setReminderFilter] = useState<
+    null | "High" | "Medium" | "Low"
+  >(null);
+  const reminderPopoverRef = useRef(null);
 
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [suggestedPlants, setSuggestedPlants] = useState(null);
@@ -63,10 +68,6 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [remindersLoading, setRemindersLoading] = useState(false);
-  
-
-
-
 
   function calculateReminderPriority(timestamp: string) {
     const difference = daysDifference(timestamp);
@@ -80,7 +81,13 @@ export default function Home() {
     }
   }
 
-  //modal de configurações
+  const filteredReminders = useMemo(() => {
+    if (!reminderFilter) return reminders;
+    return reminders.filter(
+      (item) => calculateReminderPriority(item.date) === reminderFilter
+    );
+  }, [reminders, reminderFilter]);
+
   const settingsModalRef = useRef<BottomSheetModal>(null);
   const settingsSnapPoints = useMemo(() => ["40%"], []);
 
@@ -99,14 +106,12 @@ export default function Home() {
   function selectReminder(item) {
     handlePresentReminderModal();
     setSelectedReminder(item);
-   
   }
 
   async function concludeReminder() {
     await fetchTrails();
     await fetchReminders();
     reminderModalRef.current?.dismiss();
-
   }
 
   //modal de trilhas
@@ -131,16 +136,8 @@ export default function Home() {
   }, []);
 
   async function selectPlant(item) {
-    try {
-      const plantData = await getPlant(item.plant_id); // busca os dados
-      if (!plantData || plantData.length === 0) return;
-
-      setSelectedPlant(plantData); // atualiza state
-
-      handlePresentPlantDetails(); // abre o modal
-    } catch (err) {
-      console.log("Erro ao buscar planta:", err);
-    }
+    setSelectedPlant(item); // atualiza state
+    handlePresentPlantDetails(); // abre o modal
   }
 
   //buscar trilhas
@@ -157,7 +154,7 @@ export default function Home() {
     if (!user?.id) return;
     setRemindersLoading(true);
     const result = await getReminders();
-    setReminders(result); 
+    setReminders(result);
     console.log(result);
     setRemindersLoading(false);
   }
@@ -167,8 +164,15 @@ export default function Home() {
     if (!user?.id) return;
 
     const result = await getSuggestedPlants(user.id);
-    console.log("sugestions", result);
-    setSuggestedPlants(result);
+
+    let plantsTemp = [];
+
+    for (const id of result?.plants_id) {
+      const plantDetail = await getPlant(id);
+      plantsTemp.push(plantDetail);
+    }
+
+    setSuggestedPlants(plantsTemp);
   }
 
   useEffect(() => {
@@ -180,15 +184,10 @@ export default function Home() {
   //atualizar quando puxar pra cima
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await fetchTrails();
-    await fetchReminders();
+    fetchTrails();
+    fetchReminders();
     setRefreshing(false);
   }, []);
-
-
-
-
-  
 
   return (
     <ThemedView>
@@ -204,7 +203,11 @@ export default function Home() {
         data={selectedReminder}
         onFinish={concludeReminder}
       />
-      <PlantModal ref={plantDetailsModalRef} snapPoints={plantDetailsSnapPoints} data={selectedPlant} />
+      <PlantModal
+        ref={plantDetailsModalRef}
+        snapPoints={plantDetailsSnapPoints}
+        data={selectedPlant}
+      />
 
       <HeaderIcons onPress={handlePresentSettingsModal} />
 
@@ -276,23 +279,140 @@ export default function Home() {
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Seus lembretes</ThemedText>
-          <TouchableOpacity onPress={() => {}}>
-            <Entypo name="dots-three-vertical" size={20} color={theme.title} />
-          </TouchableOpacity>
+          <Popover
+            placement={PopoverPlacement.BOTTOM}
+            ref={reminderPopoverRef}
+            popoverStyle={[
+              styles.remindersPopoverContaier,
+              { backgroundColor: theme.background },
+            ]}
+            backgroundStyle={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
+            from={
+              <TouchableOpacity onPress={() => {}}>
+                <Entypo
+                  name="dots-three-vertical"
+                  size={20}
+                  color={theme.title}
+                />
+              </TouchableOpacity>
+            }
+          >
+            <ThemedView
+              type="foreground"
+              style={[
+                styles.reminderFilterContainer,
+                {
+                  backgroundColor:
+                    reminderFilter === "High" ? colors.brown : theme.foreground,
+                },
+              ]}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  reminderFilter == "High"
+                    ? setReminderFilter(null)
+                    : setReminderFilter("High");
+                  //reminderPopoverRef?.current?.requestClose()
+                }}
+              >
+                <ThemedText
+                  type="text"
+                  style={{
+                    color: reminderFilter == "High" ? "#fff" : theme.title,
+                  }}
+                >
+                  Alta
+                </ThemedText>
+              </TouchableOpacity>
+            </ThemedView>
+
+            <ThemedView
+              type="foreground"
+              style={[
+                styles.reminderFilterContainer,
+                {
+                  backgroundColor:
+                    reminderFilter === "Medium"
+                      ? colors.yellow
+                      : theme.foreground,
+                },
+              ]}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  reminderFilter == "Medium"
+                    ? setReminderFilter(null)
+                    : setReminderFilter("Medium");
+                  //reminderPopoverRef?.current?.requestClose()
+                }}
+              >
+                <ThemedText
+                  type="text"
+                  style={{
+                    color: reminderFilter == "Medium" ? "#fff" : theme.title,
+                  }}
+                >
+                  Média
+                </ThemedText>
+              </TouchableOpacity>
+            </ThemedView>
+
+            <ThemedView
+              type="foreground"
+              style={[
+                styles.reminderFilterContainer,
+                {
+                  backgroundColor:
+                    reminderFilter === "Low" ? colors.green : theme.foreground,
+                },
+              ]}
+            >
+              <TouchableOpacity
+                onPress={() => {
+                  reminderFilter == "Low"
+                    ? setReminderFilter(null)
+                    : setReminderFilter("Low");
+                  //reminderPopoverRef?.current?.requestClose()
+                }}
+              >
+                <ThemedText
+                  type="text"
+                  style={{
+                    color: reminderFilter == "Low" ? "#fff" : theme.title,
+                  }}
+                >
+                  Baixa
+                </ThemedText>
+              </TouchableOpacity>
+            </ThemedView>
+          </Popover>
         </View>
 
-        {reminders?.map((item, index) => (
-          <ReminderItem
-            key={index}
-            item={item}
-            index={index}
-            priority={calculateReminderPriority(item.date)}
-            onPress={() => selectReminder(item)}
-          />
-        ))}
+        {remindersLoading ? (
+          <View style={styles.trailPlaceholderContainer}>
+            <ActivityIndicator size={20} color={theme.primary} />
+          </View>
+        ) : filteredReminders?.length === 0 ? (
+          <ThemedView
+            type="foreground"
+            style={[styles.trailPlaceholderContainer, { height: 150 }]}
+          >
+            <ThemedText>Sem lembretes por enquanto!</ThemedText>
+          </ThemedView>
+        ) : (
+          filteredReminders?.map((item, index) => (
+            <ReminderItem
+              key={index}
+              item={item}
+              index={index}
+              priority={calculateReminderPriority(item.date)}
+              onPress={() => selectReminder(item)}
+            />
+          ))
+        )}
 
         <View style={styles.titleContainer}>
-          <ThemedText type="title" >Recomendações de plantio</ThemedText>
+          <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
         <FlatList
@@ -300,7 +420,6 @@ export default function Home() {
           renderItem={({ item }) => (
             <SuggestedPlantItem
               data={item}
-              horizontal={true}
               onPress={() => selectPlant(item)} // chama função da tela
             />
           )}
@@ -308,7 +427,6 @@ export default function Home() {
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}
         />
-
       </ScrollView>
     </ThemedView>
   );

@@ -1,20 +1,51 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Image } from "expo-image"
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./styles";
 import ThemedText from "../themedComponents/ThemedText";
 import ThemedView from "../themedComponents/ThemedView";
 import { useTheme } from "../../contexts/ThemeContext";
 
+import { translateText } from "../../../services/translateService";
+
 export default function NewPlantItem({ data, onPress }) {
-  const blurhash =
-  '|rF?hV%2WCj[ayj[a|j[az_NaeWBj@ayfRayfQfQM{M|azj[azf6fQfQfQIpWXofj[ayj[j[fQayWCoeoeaya}j[ayfQa{oLj?j[WVj[ayayj[fQoff7azayj[ayj[j[ayofayayayj[fQj[ayayj[ayfjj[j[ayjuayj[';
   const { theme } = useTheme();
+  
+  if (data.id > 3000) return;/*
+  const [translatedName, setTranslatedName] = useState([])
+  const [loading, setLoading] = useState(false);
+
+  
+
+  useEffect(() => {
+    async function translateName() {
+      setLoading(true);
+      const result = await translateText(data.common_name, "EN", "PT");
+      setTranslatedName(result);
+            setLoading(false);
+
+      console.log(result)
+    }
+
+    if (!data.pt_name) {
+      translateName();
+    }
+
+  }, [])
+
+  if (loading) {
+    return (
+       <ThemedView type="foreground" style={{justifyContent: "center", alignItems: "center", height: 80, marginBottom: 15}}>
+        <ActivityIndicator size="large" color={theme.primary} />
+       </ThemedView>
+    )
+  }*/
+
   return (
     <TouchableOpacity onPress={() => {data.id <= 3000 ? onPress() : null}}>
       <ThemedView type="foreground" style={styles.container}>
         <Image
-          source={{ uri: data?.default_image?.original_url }}
+          source={{ uri: data?.default_image?.original_url ?? data?.image_url }}
           style={styles.image}
           placeholder={require("../../../assets/images/image_placeholder.png")}
           placeholderContentFit="cover"
@@ -24,7 +55,7 @@ export default function NewPlantItem({ data, onPress }) {
 
         <View style={styles.infoContainer}>
           <ThemedText type="title" style={{ color: theme.primary, fontSize: 19, marginBottom: -5, }} >
-            {data?.common_name}
+            {data.pt_name ?? /*translatedName*/ data.common_name}
           </ThemedText>
           <ThemedText type="text">{data?.scientific_name}</ThemedText>
           <ThemedText type="text">{data.id > 3000 && "Indisponivel"}</ThemedText>

@@ -5,6 +5,7 @@ import {
   View,
   TextInput,
   ActivityIndicator,
+  Keyboard,
 } from "react-native";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -45,7 +46,7 @@ import Icon from "../../../../assets/icons";
 import FilterCheckBox from "../../filterCheckbox/FilterCheckBox";
 import FilterPicker from "../../filterPicker/FilterPicker";
 import { supabase } from "../../../lib/supabase";
-import { getPlant } from "../../../../services/plantService";
+import { getPlant, savePlant } from "../../../../services/plantService";
 
 export default function NewPlantingModal({ ref, snapPoints }) {
   const { theme } = useTheme();
@@ -58,6 +59,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [step, setStep] = useState(0);
   const [currentTrail, setCurrentTrail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   const [edibleFilter, setEdibleFilter] = useState(false);
   const [indoorFilter, setIndoorFilter] = useState(false);
@@ -118,25 +120,12 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     if (!selectedPlantId) return;
 
     async function fetchPlantData() {
-      const response = await perenual
-          .get(`v2/species/details/${selectedPlantId}`, {
-            params: {
-              key: perenualKey,
-            },
-          })
-          .catch((err) => {
-            console.log("Erro ao buscar detalhes da planta", err);
-            setPlantData(testData);
-          });
-        setPlantData(response.data);
-        console.log(response.data.common_name);
-      /*
-      console.log(selectedPlantId)
+      console.log(selectedPlantId);
+      setDetailLoading(true);
       const plant = await getPlant(selectedPlantId);
       console.log(plant);
-      
+
       if (plant == null) {
-        console.log("testeteste")
         const response = await perenual
           .get(`v2/species/details/${selectedPlantId}`, {
             params: {
@@ -147,13 +136,15 @@ export default function NewPlantingModal({ ref, snapPoints }) {
             console.log("Erro ao buscar detalhes da planta", err);
             setPlantData(testData);
           });
-        setPlantData(response.data);
-        console.log(response.data.common_name);
+
+        await savePlant(response.data);
+        const plant = await getPlant(response.data.id);
+        setPlantData(plant);
+      } else {
+        setPlantData(plant);
       }
-      else {
-        setPlantData(plant)
-        console.log("peguei do db")
-      }*/
+
+      setDetailLoading(false);
     }
 
     fetchPlantData();
@@ -247,7 +238,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
               <View style={styles.searchContainer}>
                 <ThemedView type="foreground" style={styles.searchBarContainer}>
-                  <EvilIcons name="search" size={30} color="#9C9C9C" />
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -257,6 +247,16 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                     onSubmitEditing={() => fetchData(search)}
                   />
                 </ThemedView>
+
+                <TouchableOpacity
+                  style={styles.filterContainer}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    fetchData(search);
+                  }}
+                >
+                  <Icon name="search" width={19} />
+                </TouchableOpacity>
 
                 {/*POPOVER DE FILTROS */}
                 <Popover
@@ -340,6 +340,8 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 />
               )}
             </>
+          ) : detailLoading ? (
+            <ActivityIndicator size="large" color={theme.primary} />
           ) : (
             /* DETALHES DA PLANTA */ <PlantDetails
               data={plantData}

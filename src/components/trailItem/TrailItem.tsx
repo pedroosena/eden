@@ -52,7 +52,7 @@ export default function TrailItem({ data, horizontal, onPress }) {
         <View style={styles.progressContainer}>
           <Progress.Bar
             style={styles.progress}
-            progress={data?.step / 5}
+            progress={data?.step / 6}
             color={getColor()}
             unfilledColor={theme.subitle}
             borderWidth={0}
@@ -63,7 +63,7 @@ export default function TrailItem({ data, horizontal, onPress }) {
             type="text"
             style={[styles.description, { fontSize: horizontal ? 10 : 13, color: getColor(),}]}
           >
-            {(data?.step / 5) * 100}%
+            {(data?.step / 6).toFixed(0) * 100}%
           </ThemedText>
         </View>
       </TouchableOpacity>

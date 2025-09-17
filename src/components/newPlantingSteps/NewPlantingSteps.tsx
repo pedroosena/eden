@@ -8,6 +8,7 @@ import PlantingTypeStep from "./steps/PlantingTypeStep";
 import FinalStep from "./steps/FinalStep";
 import { finishTrail } from "../../../services/trailService";
 import { useAuth } from "../../contexts/AuthContext";
+import SustainableStep from "./steps/SustainableStep";
 
 
 export default function NewPlantingSteps({ step, onBack, onNext, data, onSubmit, trailId }) {
@@ -15,6 +16,7 @@ export default function NewPlantingSteps({ step, onBack, onNext, data, onSubmit,
   const [choices, setChoices] = useState({
     location: null, 
     plantingType: null, 
+    sustainable: false,
   });
 
   function handleChoice(field, value)  {
@@ -43,7 +45,13 @@ export default function NewPlantingSteps({ step, onBack, onNext, data, onSubmit,
         onBack={onBack}
       />
     ),
-    5: <FinalStep choices={choices} onNext={onFinish} onBack={onBack} />,
+    5: (
+      <SustainableStep
+        onSelect={(value) => handleChoice("sustainable", value)}
+        onBack={onBack}
+      />
+    ),
+    6: <FinalStep choices={choices} onNext={onFinish} onBack={onBack} />,
   };
 
   return <View style={{flex: 1}}>{steps[step]}</View>;

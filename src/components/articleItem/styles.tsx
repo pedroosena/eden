@@ -5,10 +5,9 @@ const styles = StyleSheet.create({
   container: {
     borderTopLeftRadius: 35, 
     borderBottomRightRadius: 35, 
-    padding: 30, 
+    padding: 20, 
     marginVertical: 8,
     width: '100%', 
-    height: 125,
     alignSelf: 'center', 
     
   },

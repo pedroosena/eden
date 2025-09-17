@@ -105,35 +105,42 @@ export default function Quiz() {
         throw new Error("Nenhum resultado encontrado");
       }
 
-      const lista = response.data.data;
+      //criando o array com recomendações
+      let plantList = response.data.data.map((planta) => planta.id);
+      console.log("Lista: ", plantList);
 
-      for (const planta of lista) {
+      //embaralhando o array
+      for (let i = plantList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [plantList[i], plantList[j]] = [plantList[j], plantList[i]];
+      }
+
+      const limitedPlantsId = plantList.slice(0, 10).filter((id) => id <= 3000);
+      console.log("Lista cortada: ", limitedPlantsId);
+
+      //buscar detalhes e salvar planta
+      for (const id of limitedPlantsId) {
         try {
-          const detailResponse = await perenual
-            .get(`v2/species/details/${planta.id}`, {
-              params: {
-                key: perenualKey,
-              },
-            })
-            .catch((err) => {
-              console.log("Erro ao buscar detalhes da planta", err);
-            });
+          const detailResponse = await perenual.get(
+            `v2/species/details/${id}`,
+            { params: { key: perenualKey } }
+          );
 
           const plantData = detailResponse.data;
-
           await savePlant(plantData);
-          await saveSuggestedPlant(user?.id, planta.id);
         } catch (err) {
-          console.error(`Erro ao buscar detalhes da planta ${planta.id}:`, err);
+          console.error("Erro ao buscar detalhes da planta", err);
         }
       }
+
+      await saveSuggestedPlant(user?.id, limitedPlantsId);
+      navigation.dispatch(StackActions.replace("QuizResults"));
     } catch (err) {
       console.error("Erro ao buscar lista de plantas:", err);
       Alert.alert("Erro ao buscar plantas, tente novamente mais tarde.");
-      
+      navigation.dispatch(StackActions.replace("HomeTabs"));
     } finally {
       setLoading(false);
-      navigation.dispatch(StackActions.replace("HomeTabs"));
     }
   }
 

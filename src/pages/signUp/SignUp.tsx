@@ -5,19 +5,20 @@ import {
   TouchableOpacity,
   Alert,
   ActivityIndicator,
+  Image,
 } from "react-native";
 import React, { useState } from "react";
 
+import { supabase } from "../../lib/supabase";
 import { useNavigation } from "@react-navigation/native";
 
+import { useTheme } from "../../contexts/ThemeContext";
+import styles from "./styles";
+import { Ionicons } from "@expo/vector-icons";
+
+import Icon from "../../../assets/icons";
 import ThemedView from "../../components/themedComponents/ThemedView";
 import ThemedText from "../../components/themedComponents/ThemedText";
-
-import styles from "./styles";
-import { useTheme } from "../../contexts/ThemeContext";
-import colors from "../../../constants/colors";
-import { supabase } from "../../lib/supabase";
-import Icon from "../../../assets/icons";
 
 export default function SignUp() {
   const { theme } = useTheme();
@@ -41,7 +42,10 @@ export default function SignUp() {
     }
 
     setLoading(true);
-    const { data: { session }, error, } = await supabase.auth.signUp({
+    const {
+      data: { session },
+      error,
+    } = await supabase.auth.signUp({
       email: email,
       password: password,
       options: {
@@ -56,13 +60,27 @@ export default function SignUp() {
     //console.log(session)
 
     if (error) Alert.alert(error.message);
-    navigation.navigate("Home", { screen: "Quiz" });
-
-    
+    navigation.navigate("MainRoutes", { screen: "Quiz" });
   }
 
   return (
     <ThemedView style={styles.container}>
+      <View style={styles.iconsContainer}>
+        <View style={styles.icons}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Ionicons
+              name="arrow-back"
+              size={35}
+              color={theme.primary}
+            />
+          </TouchableOpacity>
+          <Image
+            style={styles.logo}
+            source={require("../../../assets/icons/green-logo.png")}
+          />
+        </View>
+      </View>
+
       <ThemedText type="title" style={[{ color: theme.primary }]}>
         Cadastro
       </ThemedText>

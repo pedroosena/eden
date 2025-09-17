@@ -3,7 +3,19 @@ import colors from "../../../constants/colors";
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 80,
+    paddingTop: 70,
+  },
+  iconsContainer: {
+    marginBottom: 20,
+  },
+  icons: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  logo: {
+    width: 40,
+    height: 40,
   },
   form: {
     gap: 20,
