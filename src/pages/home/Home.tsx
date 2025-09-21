@@ -46,10 +46,12 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import Popover, { PopoverPlacement } from "react-native-popover-view";
+import { useNavigation } from "@react-navigation/native";
 
 export default function Home() {
   const { theme } = useTheme();
   const { user } = useAuth();
+  const navigation = useNavigation();
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
@@ -68,6 +70,8 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [remindersLoading, setRemindersLoading] = useState(false);
+
+  const [search, setSearch] = useState("");
 
   function calculateReminderPriority(timestamp: string) {
     const difference = daysDifference(timestamp);
@@ -122,11 +126,12 @@ export default function Home() {
     trailModalRef.current?.present();
   }, []);
 
-  function selectTrail(item) {
+function selectTrail(item) {
+  setSelectedTrail(item);
+  requestAnimationFrame(() => {
     handlePresentTrailModal();
-    setSelectedTrail(item);
-  }
-
+  });
+}
   // modal de plantas sugeridas
   const plantDetailsModalRef = useRef<BottomSheetModal>(null);
   const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
@@ -144,7 +149,7 @@ export default function Home() {
   async function fetchTrails() {
     if (!user?.id) return;
     setTrailsLoading(true);
-    const result = await getUserTrails(user.id);
+    const result = await getUserTrails(user?.id);
     setTrails(result);
     setTrailsLoading(false);
   }
@@ -163,7 +168,7 @@ export default function Home() {
   async function fetchSuggestedPlants() {
     if (!user?.id) return;
 
-    const result = await getSuggestedPlants(user.id);
+    const result = await getSuggestedPlants(user?.id);
 
     let plantsTemp = [];
 
@@ -196,6 +201,7 @@ export default function Home() {
         ref={trailModalRef}
         snapPoints={trailSnapPoints}
         data={selectedTrail}
+        onDismiss={onRefresh}
       />
       <ReminderModal
         ref={reminderModalRef}
@@ -227,7 +233,16 @@ export default function Home() {
           title={"Olá, " + user?.name}
           subtitle="Vamos cuidar da sua horta hoje?"
         />
-        <SearchBar />
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          onPress={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+          onSubmit={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+        />
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Trilhas iniciadas</ThemedText>
@@ -273,7 +288,7 @@ export default function Home() {
             )}
             horizontal
             showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item.id)}
+            keyExtractor={(item) => String(item?.id)}
           />
         )}
 
@@ -425,7 +440,7 @@ export default function Home() {
           )}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={(item) => String(item?.id)}
         />
       </ScrollView>
     </ThemedView>

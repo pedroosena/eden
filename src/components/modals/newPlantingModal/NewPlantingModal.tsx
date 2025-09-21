@@ -56,7 +56,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [plantData, setPlantData] = useState([null]);
   const [selectedPlantId, setSelectedPlantId] = useState(1);
   const [search, setSearch] = useState("");
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(null);
   const [currentTrail, setCurrentTrail] = useState("");
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -330,7 +330,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 <BottomSheetFlatList
                   data={data}
                   showsVerticalScrollIndicator={false}
-                  style={{ paddingBottom: 500 }}
+                  contentContainerStyle={{ paddingBottom: 180 }}
                   renderItem={({ item }) => (
                     <NewPlantItem
                       data={item}

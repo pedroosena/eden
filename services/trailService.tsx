@@ -1,7 +1,7 @@
 import { supabase } from "../src/lib/supabase";
 import { convertWateringBenchmark } from "../src/utils/trailHelpers";
 import { savePlant } from "./plantService";
-import { createReminder } from "./reminderService";
+import { createReminder, deleteRemindersByTrailId } from "./reminderService";
 
 
 //----------------TRILHAS------------------------------
@@ -40,6 +40,14 @@ export async function updateTrail(trailId, params) {
 }
 
 export async function deleteTrail(id) {
+
+  const remindersDeleted = await deleteRemindersByTrailId(id);
+
+  if (!remindersDeleted) {
+    console.log("Erro ao deletar lembretes, cancelando exclusão da trilha ");
+    return;
+  }
+
   const {response, error} = await supabase
   .from('trails')
   .delete()

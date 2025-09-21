@@ -30,26 +30,35 @@ import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
 
-
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import { getUserTrails, getUserTrailsByGenre } from "../../../services/trailService";
+import {
+  getUserTrails,
+  getUserTrailsByGenre,
+} from "../../../services/trailService";
 import TrailModal from "../../components/modals/trailModal/TrailModal";
 
 import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
-import { getArticles, getArticlesByGenre, getPlants } from "../../../services/databaseService";
+import {
+  getArticles,
+  getArticlesByGenre,
+  getPlants,
+} from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
 import susteinabilityPlantItem from "../../components/susteinabilityPlantItem/susteinabilityPlantItem";
 import { QuizItem } from "../../components/quizItem/QuizItem";
 import colors from "../../../constants/colors";
+import { useNavigation } from "@react-navigation/native";
 
 export default function Sustainability() {
   const { theme } = useTheme();
   const { user } = useAuth();
+
+  const navigation = useNavigation();
 
   const [selectedGenre, setSelectedGenre] = useState<string>("susteinability");
 
@@ -58,7 +67,7 @@ export default function Sustainability() {
     Agroflorestamento: "agroforestment",
     Agroecologia: "agroecology",
   };
-  
+
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
   const [selectedTrail, setSelectedTrail] = useState("");
@@ -73,14 +82,15 @@ export default function Sustainability() {
   const [refreshing, setRefreshing] = useState(false);
   const [trailsLoading, setTrailsLoading] = useState(false);
   const [articlesLoading, setArticlesLoading] = useState(false);
-    const articleModalRef = useRef<BottomSheetModal>(null);
-    const articleSnapPoints = useMemo(() => ["40%"], []);
-  
-    const handlePresentArticleModal = useCallback((item) => {
-      articleModalRef.current?.present();
-      setSelectedArticle(item)
-    }, []);
-  
+  const articleModalRef = useRef<BottomSheetModal>(null);
+  const articleSnapPoints = useMemo(() => ["40%"], []);
+
+  const [search, setSearch] = useState("");
+
+  const handlePresentArticleModal = useCallback((item) => {
+    articleModalRef.current?.present();
+    setSelectedArticle(item);
+  }, []);
 
   //modal de configurações
   const settingsModalRef = useRef<BottomSheetModal>(null);
@@ -89,7 +99,6 @@ export default function Sustainability() {
   const handlePresentSettingsModal = useCallback(() => {
     settingsModalRef.current?.present();
   }, []);
-
 
   //modal de trilhas
   const trailModalRef = useRef<BottomSheetModal>(null);
@@ -100,8 +109,10 @@ export default function Sustainability() {
   }, []);
 
   function selectTrail(item) {
-    handlePresentTrailModal();
     setSelectedTrail(item);
+    requestAnimationFrame(() => {
+      handlePresentTrailModal();
+    });
   }
 
   // modal de plantas sugeridas
@@ -129,7 +140,7 @@ export default function Sustainability() {
   async function fetchTrails() {
     if (!user?.id) return;
     setTrailsLoading(true);
-    const result = await getUserTrailsByGenre(user.id, 'sustainable');
+    const result = await getUserTrailsByGenre(user.id, "sustainable");
     setTrails(result);
     setTrailsLoading(false);
   }
@@ -151,48 +162,52 @@ export default function Sustainability() {
   //   setArticlesLoading(false);
   // }
 
-    useEffect(() => {
-      fetchArticles(selectedGenre);
-    }, [selectedGenre]);
+  useEffect(() => {
+    fetchArticles(selectedGenre);
+  }, [selectedGenre]);
 
-    const fetchArticles = async (genre: string) => {
-      try {
-        const data = await getArticlesByGenre(genre);
-        setArticles(data || []);
-      } catch (error) {
-        console.error("Erro ao buscar artigos por gênero:", error);
-      }
-    };
+  const fetchArticles = async (genre: string) => {
+    try {
+      const data = await getArticlesByGenre(genre);
+      setArticles(data || []);
+    } catch (error) {
+      console.error("Erro ao buscar artigos por gênero:", error);
+    }
+  };
 
-
-
-  useEffect(() => {    fetchPlants();
+  useEffect(() => {
+    fetchPlants();
     fetchTrails();
-    fetchArticles('susteinability');
-    
+    fetchArticles("susteinability");
   }, [user?.id]);
 
   //atualizar quando puxar pra cima
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await fetchTrails();
-    setSelectedGenre('susteinability');
-    await fetchArticles(selectedGenre);    
+    setSelectedGenre("susteinability");
+    await fetchArticles(selectedGenre);
     setRefreshing(false);
   }, []);
- 
-
 
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
-      <ArticleModal ref={articleModalRef} snapPoints={articleSnapPoints} data={selectedArticle} />
+      <ArticleModal
+        ref={articleModalRef}
+        snapPoints={articleSnapPoints}
+        data={selectedArticle}
+      />
       <TrailModal
         ref={trailModalRef}
         snapPoints={trailSnapPoints}
         data={selectedTrail}
       />
-      <PlantModal ref={plantDetailsModalRef} snapPoints={plantDetailsSnapPoints} data={selectedPlant} />
+      <PlantModal
+        ref={plantDetailsModalRef}
+        snapPoints={plantDetailsSnapPoints}
+        data={selectedPlant}
+      />
 
       <HeaderIcons onPress={handlePresentSettingsModal} />
 
@@ -212,7 +227,16 @@ export default function Sustainability() {
           title={"Olá, " + user?.name}
           subtitle="Ajude o meio ambiente enquanto cuida da sua horta!"
         />
-        <SearchBar />
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          onPress={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+          onSubmit={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+        />
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Trilhas sustentáveis iniciadas</ThemedText>
@@ -262,15 +286,20 @@ export default function Sustainability() {
           />
         )}
 
-
-          <View style={styles.titleContainer}>
+        <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
-          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>          
+          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
 
-          <View style={{ flexDirection: "row", justifyContent: "space-between", marginBottom: 20 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            marginBottom: 20,
+          }}
+        >
           {Object.entries(genres).map(([label, value]) => (
             <TouchableOpacity
               key={value}
@@ -282,7 +311,7 @@ export default function Sustainability() {
             >
               <ThemedText
                 style={[
-                  {fontSize: 12},
+                  { fontSize: 12 },
                   selectedGenre === value && styles.genreSelectedText,
                 ]}
               >
@@ -292,13 +321,25 @@ export default function Sustainability() {
           ))}
         </View>
 
-
-        {expandArticles ? (
-          articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} horizontal={undefined} />)
-        ) : (
-          articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} horizontal={undefined} />)
-        )}
-
+        {expandArticles
+          ? articles.map((item, index) => (
+              <ArticleItem
+                key={index}
+                data={item}
+                onPress={() => handlePresentArticleModal(item)}
+                horizontal={undefined}
+              />
+            ))
+          : articles
+              .slice(0, 4)
+              .map((item, index) => (
+                <ArticleItem
+                  key={index}
+                  data={item}
+                  onPress={() => handlePresentArticleModal(item)}
+                  horizontal={undefined}
+                />
+              ))}
       </ScrollView>
     </ThemedView>
   );

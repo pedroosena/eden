@@ -11,17 +11,18 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { getPlant } from "../../../services/plantService";
 import colors from "../../../constants/colors";
 
-export default function TrailItem({ data, horizontal, onPress }) {
+function TrailItem({ data, horizontal, onPress }) {
   const { theme } = useTheme();
   const [plant, setPlant] = useState([]);
 
-  
   const getColor = () => {
-    if (data?.sustainable == true){
+    if (data?.sustainable == true) {
       return colors.brown;
     } else if (data?.medicinal == true) {
       return colors.yellow;
-    } else {return theme.primary}
+    } else {
+      return theme.primary;
+    }
   };
 
   useEffect(() => {
@@ -34,18 +35,25 @@ export default function TrailItem({ data, horizontal, onPress }) {
   }, []);
 
   return (
-    <ThemedView
-      type="foreground"
-      style={horizontal ? styles.horizontalContainer : styles.verticalContainer}
-    >
-      <TouchableOpacity onPress={onPress}>
+    <TouchableOpacity onPress={onPress}>
+      <ThemedView
+        type="foreground"
+        style={
+          horizontal ? styles.horizontalContainer : styles.verticalContainer
+        }
+      >
         <ThemedText
           type={horizontal ? "text" : "subtitle"}
           style={{ color: getColor() }}
+          numberOfLines={1}
         >
           {plant?.pt_name ? plant?.pt_name : plant?.common_name}
         </ThemedText>
-        <ThemedText type="text" style={[styles.description, { color: getColor() }]}>
+        <ThemedText
+          type="text"
+          style={[styles.description, { color: getColor() }]}
+          numberOfLines={1}
+        >
           {plant?.scientific_name}
         </ThemedText>
 
@@ -61,12 +69,17 @@ export default function TrailItem({ data, horizontal, onPress }) {
           />
           <ThemedText
             type="text"
-            style={[styles.description, { fontSize: horizontal ? 10 : 13, color: getColor(),}]}
+            style={[
+              styles.description,
+              { fontSize: horizontal ? 10 : 13, color: getColor() },
+            ]}
           >
             {(data?.step / 6).toFixed(0) * 100}%
           </ThemedText>
         </View>
-      </TouchableOpacity>
-    </ThemedView>
+      </ThemedView>
+    </TouchableOpacity>
   );
 }
+
+export default React.memo(TrailItem);

@@ -50,7 +50,7 @@ export async function savePlant(data: any) {
       id: data.id,
       common_name: data.common_name,
       scientific_name: data.scientific_name[0],
-      image_url: data.default_image.original_url,
+      image_url: data.default_image?.original_url,
       watering_frequency: data.watering,
       watering_benchmark: data.watering_general_benchmark,
       sunlight: data.sunlight,

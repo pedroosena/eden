@@ -1,7 +1,7 @@
 import { View, Text } from "react-native";
 import React, { useEffect, useState } from "react";
 
-import {Feather } from "@expo/vector-icons";
+import { Feather } from "@expo/vector-icons";
 
 import ThemedText from "../themedComponents/ThemedText";
 
@@ -11,57 +11,102 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { getPlant } from "../../../services/plantService";
 import CardBackground from "../../../assets/svg/CardBackground";
 import { formatDateTime } from "../../utils/date";
+import colors from "../../../constants/colors";
 
+export default function PlantItem({ index, item, data, onChange }) {
+  const { theme } = useTheme();
+  const [plant, setPlant] = useState([]);
 
-export default function PlantItem({index, item, data, onChange }) {
-    const { theme } = useTheme();
-    const [plant, setPlant] = useState([]);
+  const { date: wateringTime } = formatDateTime(item.next_watering);
 
-    const { date: wateringTime } = formatDateTime(
-        item.next_watering
-      );
-
+  const getColor = () => {
+    if (data?.sustainable == true) {
+      return colors.brown;
+    } else if (data?.medicinal == true) {
+      return colors.yellow;
+    } else {
+      return colors.green;
+    }
+  };
 
   useEffect(() => {
     async function fetchTrailDetals() {
       const result = await getPlant(data.plant_id);
       setPlant(result);
-      console.log(typeof(startedDate))
+      console.log(typeof startedDate);
     }
 
     fetchTrailDetals();
   }, []);
 
-      
-    
   return (
-    <View style={{flexDirection: 'row', justifyContent: 'space-between', width: '95%', alignSelf:'center'}  }>
-        <ThemedText style={{width: '30%', textAlign: 'center'}}>{wateringTime.substring(0,5)}</ThemedText>
-        <View style={index === 0 ? styles.firstItemContainer : styles.container}>
-          {index != 0 && (
-            <CardBackground
-              width="100%"
-              height={87}
-              style={{ position: "absolute", left: 0, top: -14 }}/>
-          )}
+    <View style={styles.container}>
+      <View style={[styles.dateContainer, {borderColor: theme.foreground}]}>
+        <ThemedText>
+          {wateringTime ? wateringTime.substring(0, 5) : ""}
+        </ThemedText>
+      </View>
 
-          <View style={[styles.content, ]}>
-            <View style={{ flexDirection: "row" }}>
-              
+      <View
+        style={index === 0 ? [styles.firstItemContainer, {backgroundColor: getColor()}] : styles.curvedContainer}
+      >
+        {index != 0 && (
+          <CardBackground
+            width="100%"
+            height={99}
+            style={{ position: "absolute", left: 0, top: -14 }}
+            fillColor={getColor()}
+          />
+        )}
 
-              <View style={styles.descriptionContainer}>
-                <ThemedText type="text" style={styles.title}>
-                  {plant?.pt_name ? plant?.pt_name : plant?.common_name}
-                </ThemedText>
-                <ThemedText style={styles.priority}>{plant?.scientific_name}</ThemedText>
-              </View>
-            </View>
-                                    
-            
-          </View>
-          </View>
+        <View style={{ paddingLeft: 10 }}>
+          <ThemedText type="text" style={{ color: "#fff" }}>
+            {plant?.pt_name}
+          </ThemedText>
+          <ThemedText type="text" style={{ fontSize: 10 }} color="#FFF">
+            {plant?.scientific_name}
+          </ThemedText>
+        </View>
+      </View>
     </View>
-
-    
   );
 }
+/*
+  return (
+    <View
+      style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        width: "95%",
+        alignSelf: "center",
+      }}
+    >
+      <ThemedText style={{ width: "30%", textAlign: "center" }}>
+        {wateringTime ? wateringTime.substring(0, 5) : ""}
+      </ThemedText>
+      <View style={index === 0 ? styles.firstItemContainer : styles.container}>
+        {index != 0 && (
+          <CardBackground
+            width="100%"
+            height={87}
+            style={{ position: "absolute", left: 0, top: -14 }}
+          />
+        )}
+
+        <View style={[styles.content]}>
+          <View style={{ flexDirection: "row" }}>
+            <View style={styles.descriptionContainer}>
+              <ThemedText type="text" style={styles.title}>
+                {plant?.pt_name ? plant?.pt_name : plant?.common_name}
+              </ThemedText>
+              <ThemedText style={styles.priority}>
+                {plant?.scientific_name}
+              </ThemedText>
+            </View>
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+*/

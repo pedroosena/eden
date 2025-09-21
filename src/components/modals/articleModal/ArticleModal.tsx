@@ -30,7 +30,7 @@ import { Image } from "expo-image";
 import { ScrollView } from "react-native-gesture-handler";
 import colors from "../../../../constants/colors";
 
-export default function ArticleModal({ ref, snapPoints, data }) {
+export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
 
 
   const { theme } = useTheme();
@@ -69,6 +69,7 @@ export default function ArticleModal({ ref, snapPoints, data }) {
       enablePanDownToClose={true}
       handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
       backgroundStyle={{ backgroundColor: theme.background }}
+      onDismiss={onDismiss}
     >
       <BottomSheetScrollView style={styles.container}>
         {/* Título e subtítulo */}

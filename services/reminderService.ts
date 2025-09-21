@@ -35,3 +35,18 @@ export async function getReminders() {
 export async function deleteReminder(reminderId) {
   await supabase.from("reminders").delete().eq("id", reminderId);
 }
+
+
+export async function deleteRemindersByTrailId(trailId) {
+  const { error } = await supabase
+    .from('reminders')
+    .delete()
+    .eq('trail_id', trailId);
+
+  if (error) {
+    console.log("Erro ao deletar lembretes:", error);
+
+    return false;
+  }
+  return true;
+}

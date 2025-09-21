@@ -44,10 +44,14 @@ import { getArticles, getArticlesByGenre, getPlants } from "../../../services/da
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
 import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
+import { useNavigation } from "@react-navigation/native";
 
 export default function Sustainability() {
   const { theme } = useTheme();
   const { user } = useAuth();
+
+  const navigation = useNavigation();
+  
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
@@ -56,6 +60,8 @@ export default function Sustainability() {
   const [articles, setArticles] = useState([]);
   const [expandArticles, setExpandArticles] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState("");
+
+  const [search, setSearch] = useState("");
 
   const articleModalRef = useRef<BottomSheetModal>(null);
   const articleSnapPoints = useMemo(() => ["40%"], []);
@@ -187,7 +193,17 @@ export default function Sustainability() {
           title={"Olá, " + user?.name}
           subtitle="Conheça a Hortoterapia! O cuidado com a horta também cuida de você!"
         />
-        <SearchBar />
+
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          onPress={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+          onSubmit={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+        />
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Trilhas medicinais iniciadas</ThemedText>
@@ -242,7 +258,7 @@ export default function Sustainability() {
         </View>
               <FlatList
           data={plants}
-          renderItem={({ item, index }) => <TherapyPlantItem data={item} index={index}  onPress={() => selectPlant(item)}npm  />}
+          renderItem={({ item, index }) => <TherapyPlantItem data={item} index={index}  onPress={() => selectPlant(item)}  />}
           horizontal
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item.id)}
