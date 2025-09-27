@@ -19,11 +19,13 @@ import { useAuth } from "../../../contexts/AuthContext";
 import { getPlant } from "../../../../services/plantService";
 import { daysDifference } from "../../../utils/date";
 import { updateWatering } from "../../../utils/trailHelpers";
+import { getTrail } from "../../../../services/trailService";
 
-export default function SettingsModal({ ref, snapPoints, data, onFinish }) {
+export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
   const { toggleTheme, theme } = useTheme();
 
   const [plantData, setPlantData] = useState({});
+  const [trailData, setTrailData] = useState({});
 
   const dateDifference = daysDifference(data.date);
 
@@ -54,13 +56,14 @@ export default function SettingsModal({ ref, snapPoints, data, onFinish }) {
   function onConclude() {
     updateWatering(data.trail_id, data.id);
     onFinish();
-    
   }
 
   useEffect(() => {
     async function fetchData() {
-      const result = await getPlant(data.plant_id);
-      setPlantData(result);
+      const plantResult = await getPlant(data.plant_id);
+      const trailResult = await getTrail(data.trail_id);
+      setPlantData(plantResult);
+      setTrailData(trailResult);
     }
 
     fetchData();
@@ -78,26 +81,61 @@ export default function SettingsModal({ ref, snapPoints, data, onFinish }) {
         backgroundStyle={{ backgroundColor: theme.background }}
       >
         <BottomSheetView style={styles.container}>
-          <ThemedText type="title" style={styles.title}>
+          <ThemedText
+            type="title"
+            style={{ alignSelf: "center", marginBottom: 30, fontSize: 22 }}
+          >
             Lembrete
           </ThemedText>
 
-          <ThemedText type="text">
-            {data.type == "watering" && "Regar " + plantData?.common_name}
-          </ThemedText>
-          <ThemedText type="text" style={styles.priority}>
-            Data: {formatDate(dateDifference)}
-          </ThemedText>
-
-          {dateDifference <= 0 && (
-            <TouchableOpacity
-              style={styles.startButtonContainer}
-              onPress={onConclude}
-            >
-              <ThemedText type="title" color="#FFF">
-                Concluir
+          {data.type == "watering" ? (
+            <>
+              <ThemedText type="subtitle" color="title">
+                {"Regar " + plantData?.common_name}
               </ThemedText>
-            </TouchableOpacity>
+              <ThemedText type="subtitle" color="title">
+                Data: {formatDate(dateDifference)}
+              </ThemedText>
+
+              {dateDifference <= 0 && (
+                <>
+                  <ThemedText
+                    style={{ marginTop: 20 }}
+                    type="text"
+                    color="title"
+                  >
+                    Confira os detalhes antes de regar:
+                  </ThemedText>
+                  <ThemedText type="text" style={styles.description}>
+                    {trailData.care_guides?.watering}
+                  </ThemedText>
+                  <View style={{ alignItems: "center", width: "100%" }}>
+                    <TouchableOpacity
+                      style={styles.startButtonContainer}
+                      onPress={onConclude}
+                    >
+                      <ThemedText type="title" color="#FFF">
+                        Concluir
+                      </ThemedText>
+                    </TouchableOpacity>
+                  </View>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+            <ThemedText type="subtitle" color="title">
+                Está na época de podar {plantData?.pt_name}!
+              </ThemedText>
+              <ThemedText type="text" color="title" style={{marginTop: 20}}>
+                Leia as informações para ter certeza que é
+                necessário
+              </ThemedText>
+
+              <ThemedText type="text" style={styles.description}>
+                {trailData?.care_guides?.pruning}
+              </ThemedText>
+            </>
           )}
         </BottomSheetView>
       </BottomSheetModal>

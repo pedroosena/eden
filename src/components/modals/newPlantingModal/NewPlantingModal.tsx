@@ -29,6 +29,7 @@ import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
+import { LinearGradient } from "expo-linear-gradient";
 
 import perenual from "../../../../services/api";
 import { perenualKey } from "../../../../services/api";
@@ -60,6 +61,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [currentTrail, setCurrentTrail] = useState("");
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [startTrailLoading, setStartTrailLoading] = useState(false);
 
   const [edibleFilter, setEdibleFilter] = useState(false);
   const [indoorFilter, setIndoorFilter] = useState(false);
@@ -152,10 +154,12 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   //steps
   async function startTrail() {
+    setStartTrailLoading(true)
     const trail = await createTrail(user?.id, plantData, 1);
     setCurrentTrail(trail.id);
 
     setStep(1);
+    setStartTrailLoading(false);
   }
 
   function onSubmitSteps() {
@@ -222,6 +226,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
+        {!selectedPlantId && (
+          <LinearGradient
+            colors={["transparent", theme.background]}
+            style={styles.bottomGradient}
+            pointerEvents="none"
+          />
+        )}
         <View style={styles.container}>
           {selectedPlantId == null ? (
             <>
@@ -232,8 +243,8 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 Novo plantio
               </ThemedText>
 
-              <ThemedText type="subtitle">
-                Lorem Ipsum is simply dummy text
+              <ThemedText type="text">
+                Use o nome científico para mais precisão!
               </ThemedText>
 
               <View style={styles.searchContainer}>
@@ -327,26 +338,37 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
               ) : (
-                <BottomSheetFlatList
-                  data={data}
-                  showsVerticalScrollIndicator={false}
-                  contentContainerStyle={{ paddingBottom: 180 }}
-                  renderItem={({ item }) => (
-                    <NewPlantItem
-                      data={item}
-                      onPress={() => selectPlant(item)}
-                    />
-                  )}
-                />
+                <View>
+                  <LinearGradient
+                    colors={[theme.background, "transparent"]}
+                    style={styles.topGradient}
+                    pointerEvents="none"
+                  />
+
+                  <BottomSheetFlatList
+                    data={data}
+                    showsVerticalScrollIndicator={false}
+                    contentContainerStyle={{ paddingBottom: 180 }}
+                    renderItem={({ item }) => (
+                      <NewPlantItem
+                        data={item}
+                        onPress={() => selectPlant(item)}
+                      />
+                    )}
+                  />
+                </View>
               )}
             </>
           ) : detailLoading ? (
+            <View style={{marginTop: 250}}>
             <ActivityIndicator size="large" color={theme.primary} />
+            </View>
           ) : (
             /* DETALHES DA PLANTA */ <PlantDetails
               data={plantData}
               onPress={startTrail}
               onClose={closePlantDetails}
+              loading={startTrailLoading}
             />
           )}
         </View>

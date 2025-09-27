@@ -47,6 +47,7 @@ import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import Popover, { PopoverPlacement } from "react-native-popover-view";
 import { useNavigation } from "@react-navigation/native";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -126,12 +127,12 @@ export default function Home() {
     trailModalRef.current?.present();
   }, []);
 
-function selectTrail(item) {
-  setSelectedTrail(item);
-  requestAnimationFrame(() => {
-    handlePresentTrailModal();
-  });
-}
+  function selectTrail(item) {
+    setSelectedTrail(item);
+    requestAnimationFrame(() => {
+      handlePresentTrailModal();
+    });
+  }
   // modal de plantas sugeridas
   const plantDetailsModalRef = useRef<BottomSheetModal>(null);
   const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
@@ -197,6 +198,7 @@ function selectTrail(item) {
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
+
       <TrailModal
         ref={trailModalRef}
         snapPoints={trailSnapPoints}
@@ -277,19 +279,37 @@ function selectTrail(item) {
             <ThemedText>Sua trilha chegou ao fim...</ThemedText>
           </>
         ) : (
-          <FlatList
-            data={trails}
-            renderItem={({ item }) => (
-              <TrailItem
-                data={item}
-                horizontal={true}
-                onPress={() => selectTrail(item)}
-              />
-            )}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item?.id)}
-          />
+          <View>
+            <LinearGradient
+              // Background Linear Gradient
+              colors={[
+                "transparent",
+                "transparent",
+                "transparent",
+                "transparent",
+                "transparent",
+                theme.background,
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.trailsGradient}
+              pointerEvents="none"
+            />
+
+            <FlatList
+              data={trails}
+              renderItem={({ item }) => (
+                <TrailItem
+                  data={item}
+                  horizontal={true}
+                  onPress={() => selectTrail(item)}
+                />
+              )}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => String(item?.id)}
+            />
+          </View>
         )}
 
         <View style={styles.titleContainer}>
@@ -429,19 +449,35 @@ function selectTrail(item) {
         <View style={styles.titleContainer}>
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
-
-        <FlatList
-          data={suggestedPlants}
-          renderItem={({ item }) => (
-            <SuggestedPlantItem
-              data={item}
-              onPress={() => selectPlant(item)} // chama função da tela
-            />
-          )}
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item?.id)}
-        />
+        <View>
+          <LinearGradient
+            // Background Linear Gradient
+            colors={[
+              "transparent",
+              "transparent",
+              "transparent",
+              "transparent",
+              "transparent",
+              theme.background,
+            ]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.trailsGradient}
+            pointerEvents="none"
+          />
+          <FlatList
+            data={suggestedPlants}
+            renderItem={({ item }) => (
+              <SuggestedPlantItem
+                data={item}
+                onPress={() => selectPlant(item)} // chama função da tela
+              />
+            )}
+            horizontal={true}
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => String(item?.id)}
+          />
+        </View>
       </ScrollView>
     </ThemedView>
   );

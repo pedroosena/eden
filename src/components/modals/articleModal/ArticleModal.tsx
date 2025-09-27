@@ -71,7 +71,7 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
       backgroundStyle={{ backgroundColor: theme.background }}
       onDismiss={onDismiss}
     >
-      <BottomSheetScrollView style={styles.container}>
+      <BottomSheetScrollView contentContainerStyle={styles.container}>
         {/* Título e subtítulo */}
         <ThemedText type="title" style={{ color: getColor() }}>{data?.title}</ThemedText>
         <ThemedText type="subtitle" style={{ color: getColor() }}>{data?.subtitle}</ThemedText>

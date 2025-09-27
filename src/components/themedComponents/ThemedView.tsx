@@ -31,7 +31,7 @@ export default function ThemedView({
             backgroundColor: theme.background,
             padding: 25,
             paddingTop: 45,
-            paddingBottom: 0,
+            paddingBottom: 50,
             flex: 1,
           },
           style,

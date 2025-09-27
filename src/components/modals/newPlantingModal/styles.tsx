@@ -41,6 +41,22 @@ const styles = StyleSheet.create({
   filterPopoverContaier: {
     padding: 15,
   },
+  bottomGradient: {
+    position: 'absolute',
+    left: 0,
+    bottom: 0,
+    right: 0,
+    height: "30%",
+    zIndex: 1000
+  },
+  topGradient: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    right: 0,
+    height: "2%",
+    zIndex: 1000
+  },
 });
 
 export default styles;

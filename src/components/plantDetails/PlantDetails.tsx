@@ -1,4 +1,10 @@
-import { View, Text, TouchableOpacity, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
 import React, { useEffect, useState } from "react";
 
 import ThemedText from "../themedComponents/ThemedText";
@@ -15,7 +21,7 @@ import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
 import { getPlant } from "../../../services/plantService";
 
-export default function PlantDetails({ data, onPress, onClose }) {
+export default function PlantDetails({ data, onPress, onClose, loading }) {
   const { theme } = useTheme();
 
   const [translated, setTranslated] = useState(null);
@@ -34,7 +40,7 @@ export default function PlantDetails({ data, onPress, onClose }) {
         harvest_season: response?.harvest_season,
         harvest_method: response?.harvest_method,
         growth_rate: response?.growth_rate,
-        soil: response?.soil
+        soil: response?.soil,
       };
 
       const translatedFields: any = {};
@@ -58,6 +64,14 @@ export default function PlantDetails({ data, onPress, onClose }) {
 
   if (data == null /*|| !translated*/) {
     return <Text>carregando</Text>;
+  }
+
+  if (loading) {
+    return (
+      <View style={{ marginTop: 250 }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
   }
 
   return (
@@ -103,8 +117,14 @@ export default function PlantDetails({ data, onPress, onClose }) {
 
         <ThemedText type="title">Detalhes</ThemedText>
 
-        <PlantInfo title={"Rega"} info={translated?.watering_frequency || data?.watering_frequency} />
-        <PlantInfo title={"Luz solar"} info={translated?.sunlight || data?.sunlight?.join(", ")} />
+        <PlantInfo
+          title={"Rega"}
+          info={translated?.watering_frequency || data?.watering_frequency}
+        />
+        <PlantInfo
+          title={"Luz solar"}
+          info={translated?.sunlight || data?.sunlight?.join(", ")}
+        />
         <PlantInfo
           title={"Mês de poda"}
           info={translated?.pruning_month || data?.pruning_month?.join(", ")}

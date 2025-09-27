@@ -55,7 +55,7 @@ export default function NewPlantItem({ data, onPress }) {
         />
 
         <View style={styles.infoContainer}>
-          <ThemedText type="title" style={{ color: theme.primary, fontSize: 19, marginBottom: -5, }} >
+          <ThemedText type="title" style={{ color: theme.primary, fontSize: 17, marginBottom: -5, }} >
             {data.pt_name ?? /*translatedName*/ data.common_name}
           </ThemedText>
           <ThemedText type="text">{data?.scientific_name}</ThemedText>

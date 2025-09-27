@@ -4,7 +4,7 @@ import { getTrail, updateTrail } from "../../services/trailService";
 export function convertWateringBenchmark(value): number | null{
     
   console.log(value)
-  if (!value) return null;
+  if (!value) return 7;
 
 
   if (Array.isArray(value)) {

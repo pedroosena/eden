@@ -18,6 +18,7 @@ const styles = StyleSheet.create({
   infoContainer: {
     marginLeft: 10,
     marginTop: 5,
+    width: "100%"
   },
 });
 export default styles;

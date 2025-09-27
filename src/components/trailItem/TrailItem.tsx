@@ -74,7 +74,7 @@ function TrailItem({ data, horizontal, onPress }) {
               { fontSize: horizontal ? 10 : 13, color: getColor() },
             ]}
           >
-            {(data?.step / 6).toFixed(0) * 100}%
+            {(data?.step / 6).toFixed(2) * 100}%
           </ThemedText>
         </View>
       </ThemedView>
