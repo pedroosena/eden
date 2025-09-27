@@ -18,10 +18,13 @@ import { FlatList } from "react-native-gesture-handler";
 import Icon from "../../../assets/icons";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
+import { StackActions, useNavigation } from "@react-navigation/native";
 
 export default function QuizResults() {
   const { theme } = useTheme();
   const { user } = useAuth();
+
+  const navigation = useNavigation();
 
   const [plants, setPlants] = useState();
   const [selectedPlant, setSelectedPlant] = useState(null);
@@ -86,7 +89,12 @@ export default function QuizResults() {
         style={styles.plantList}
       />
 
-      <TouchableOpacity style={[styles.button]}>
+      <TouchableOpacity
+        style={[styles.button]}
+        onPress={() => {
+          navigation.dispatch(StackActions.replace("HomeTabs"));
+        }}
+      >
         <ThemedText style={{ color: "#fff" }} type="text">
           Ver mais tarde
         </ThemedText>

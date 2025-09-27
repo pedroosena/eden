@@ -6,6 +6,7 @@ import { getSuggestedPlants } from "../../services/plantService";
 import { useAuth } from "../contexts/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 import QuizResults from "../pages/quizResults/QuizResults";
+import SearchScreen from "../pages/search/SearchScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -37,6 +38,7 @@ export default function MainRoutes() {
       <Stack.Screen name="Quiz" component={Quiz} />
       <Stack.Screen name="QuizResults" component={QuizResults} />
       <Stack.Screen name="HomeTabs" component={HomeTabs} />
+      <Stack.Screen name="Search" component={SearchScreen} />
     </Stack.Navigator>
   );
 }

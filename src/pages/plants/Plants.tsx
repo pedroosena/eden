@@ -22,15 +22,12 @@ import HeaderIcons from "../../components/headerIcons/HeaderIcons";
 import ThemedView from "../../components/themedComponents/ThemedView";
 import HeaderTitle from "../../components/headerTitle/HeaderTitle";
 import SearchBar from "../../components/searchBar/SearchBar";
-import TrailItem from "../../components/trailItem/TrailItem";
 
-import { FontAwesome6, Entypo } from "@expo/vector-icons";
+import { FontAwesome6, MaterialIcons } from "@expo/vector-icons";
 import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
 
-import { getTrilhas, getLembretes } from "../../../dbTemp";
-import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
 import { getTrails, getUserTrails } from "../../../services/trailService";
@@ -41,10 +38,15 @@ import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import { getArticlesByGenre } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
+import TrailModal from "../../components/modals/trailModal/TrailModal";
+import ArticleModal from "../../components/modals/articleModal/ArticleModal";
+import { useNavigation } from "@react-navigation/native";
 
 export default function Plants() {
   const { theme } = useTheme();
   const { user } = useAuth();
+
+  const navigation = useNavigation();
 
   const [expandTrials, setExpandTrials] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -59,14 +61,28 @@ export default function Plants() {
 
   const [trails, setTrails] = useState(null);
 
-  const plantDetailsModalRef = useRef<BottomSheetModal>(null);
-  const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [suggestedPlants, setSuggestedPlants] = useState(null);
 
   const [articles, setArticles] = useState([]);
   const [expandArticles, setExpandArticles] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState("");
+  const [selectedTrail, setSelectedTrail] = useState("");
+
+  const [search, setSearch] = useState("");
+
+  //modal de trilhas
+  const trailModalRef = useRef<BottomSheetModal>(null);
+  const trailSnapPoints = useMemo(() => ["40%", "80%"], []);
+
+  const handlePresentTrailModal = useCallback(() => {
+    trailModalRef.current?.present();
+  }, []);
+
+  function selectTrail(item) {
+    handlePresentTrailModal();
+    setSelectedTrail(item);
+  }
 
   const articleModalRef = useRef<BottomSheetModal>(null);
   const articleSnapPoints = useMemo(() => ["40%"], []);
@@ -77,36 +93,41 @@ export default function Plants() {
     setSelectedArticle(item);
   }, []);
 
+  const plantDetailsModalRef = useRef<BottomSheetModal>(null);
+  const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
+
   const handlePresentPlantDetails = useCallback(() => {
     plantDetailsModalRef.current?.present();
   }, []);
-
   async function selectPlant(item) {
-    try {
-      const plantData = await getPlant(item.plant_id); // busca os dados
-      if (!plantData || plantData.length === 0) return;
-
-      setSelectedPlant(plantData); // atualiza state
-
-      handlePresentPlantDetails(); // abre o modal
-    } catch (err) {
-      console.log("Erro ao buscar planta:", err);
-    }
+    setSelectedPlant(item); // atualiza state
+    handlePresentPlantDetails(); // abre o modal
   }
 
   async function fetchTrails() {
     if (!user?.id) return;
 
-    const result = await getUserTrails(user.id);
-    setTrails(result);
-  }
+    const result = await getUserTrails(user?.id);
 
-  fetchTrails();
+    //colocando em ordem de data de rega
+    if (result && result.length > 0) {
+      const sortedTrails = result.sort((a, b) => {
+        const dateA = new Date(a.next_watering);
+        const dateB = new Date(b.next_watering);
+
+        return dateA.getTime() - dateB.getTime();
+      });
+
+      setTrails(sortedTrails);
+    } else {
+      setTrails(result);
+    }
+  }
 
   async function fetchSuggestedPlants() {
     if (!user?.id) return;
 
-    const result = await getSuggestedPlants(user.id);
+    const result = await getSuggestedPlants(user?.id);
 
     let plantsTemp = [];
 
@@ -147,6 +168,22 @@ export default function Plants() {
 
       <HeaderIcons onPress={handlePresentModalPress} />
 
+      <ArticleModal
+        ref={articleModalRef}
+        snapPoints={articleSnapPoints}
+        data={selectedArticle}
+      />
+      <TrailModal
+        ref={trailModalRef}
+        snapPoints={trailSnapPoints}
+        data={selectedTrail}
+      />
+      <PlantModal
+        ref={plantDetailsModalRef}
+        snapPoints={plantDetailsSnapPoints}
+        data={selectedPlant}
+      />
+
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
         showsVerticalScrollIndicator={false}
@@ -163,13 +200,26 @@ export default function Plants() {
           title={"Olá, " + user?.name}
           subtitle="Aqui está sua horta!"
         />
-        <SearchBar />
+        <SearchBar
+          value={search}
+          onChangeText={setSearch}
+          onPress={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+          onSubmit={() => {
+            navigation.navigate("Search", { search: search });
+          }}
+        />
 
         <View style={styles.titleContainer}>
           <ThemedText type="title">Suas plantas</ThemedText>
 
           <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
+            {expandTrials ? (
+              <MaterialIcons name="expand-less" size={30} color={theme.title} />
+            ) : (
+              <MaterialIcons name="expand-more" size={30} color={theme.title} />
+            )}
           </TouchableOpacity>
         </View>
         <View style={styles.titleContainer}>
@@ -179,11 +229,12 @@ export default function Plants() {
 
         {expandTrials ? (
           <>
-            {trails?.map((data, index, item) => (
+            {trails?.map((data, index) => (
               <PlantItem
                 index={index}
-                item={item}
+                item={data}
                 data={data}
+                key={index}
                 onChange={() => {}}
               />
             ))}
@@ -204,18 +255,21 @@ export default function Plants() {
           </>
         )}
 
-        <View style={[styles.titleContainer, {marginTop: 15}]}>
+        <View style={[styles.titleContainer, { marginTop: 15 }]}>
           <ThemedText type="title">Recomendações de plantio</ThemedText>
         </View>
 
         <FlatList
           data={suggestedPlants}
           renderItem={({ item }) => (
-            <SuggestedPlantItem data={item} onPress={() => selectPlant(item)} />
+            <SuggestedPlantItem
+              data={item}
+              onPress={() => selectPlant(item)} // chama função da tela
+            />
           )}
           horizontal={true}
           showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={(item) => String(item?.id)}
         />
 
         <View style={styles.titleContainer}>

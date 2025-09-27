@@ -29,8 +29,8 @@ import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { Image } from "expo-image";
 
-export default function TrailModal({ ref, snapPoints, data }) {
-  if (!data.id) return null;
+export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
+  //if (!data?.id) return null;
 
   const { theme } = useTheme();
   const [loading, setLoading] = useState(false);
@@ -70,30 +70,60 @@ export default function TrailModal({ ref, snapPoints, data }) {
   function onClose(index: number) {
     if (index == -1) {
       setStep(0);
-      data = [];
     }
+  }
+
+  async function handleDeleteTrail() {
+    Alert.alert(
+      "Excluir trilha",
+      "Você tem certeza que deseja excluir esta trilha? Esta ação não pode ser desfeita e removerá todos os lembretes relacionados.",
+      [
+        {
+          text: "Não",
+          style: "cancel",
+        },
+        {
+          text: "Sim",
+          style: "destructive", // Deixa o botão vermelho (em iOS)
+          onPress: async () => {
+            await deleteTrail(trail.id);
+            ref.current.dismiss();
+          },
+        },
+      ],
+      { cancelable: true }
+    );
   }
 
   // buscar detalhes da planta
   useEffect(() => {
+    // Use data?.id como trigger e para a busca
+    if (!data?.id) return;
+
+    // Limpa estados ao mudar de item
+    setPlantInfo(null);
+    setStep(0);
+    setTrail(data); // Inicia com os dados passados para garantir que trail.id exista
+
     async function fetchData() {
       setLoading(true);
       const result = await getPlant(data.plant_id);
       setPlantInfo(result);
-      console.log("Planta: ", result.common_name);
       setLoading(false);
     }
     fetchData();
-  }, [trail]);
+  }, [data?.id]); // Apenas data.id como dependência
 
-  //buscar atualizações da trilha
+  // buscar atualizações da trilha
   useEffect(() => {
+    if (!data?.id) return;
+
     async function fetchTrailData() {
       const result = await getTrail(data.id);
-      setTrail(result);
+      setTrail(result); // Atualiza o state local 'trail'
     }
     fetchTrailData();
-  }, [step, data]);
+  }, [step, data?.id]); // Adicione data.id
 
   //steps
   async function startSteps() {
@@ -130,6 +160,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
       enablePanDownToClose={true}
       handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
       backgroundStyle={{ backgroundColor: theme.background }}
+      onDismiss={onDismiss}
     >
       <BottomSheetScrollView contentContainerStyle={styles.container}>
         {step > 0 ? (
@@ -147,13 +178,12 @@ export default function TrailModal({ ref, snapPoints, data }) {
               {plantInfo?.pt_name ? plantInfo?.pt_name : plantInfo?.common_name}
             </ThemedText>
 
-            <ThemedText type="subtitle"  style={{marginBottom: 20}}>
+            <ThemedText type="subtitle" style={{ marginBottom: 20 }}>
               {plantInfo?.scientific_name}
             </ThemedText>
 
-            {trail.created_at != null && (
+            {trail?.created_at != null && (
               <>
-
                 <ThemedText type="text" color={theme.primary}>
                   Trilha iniciada em: {startedDate} às {startedTime}
                 </ThemedText>
@@ -164,44 +194,43 @@ export default function TrailModal({ ref, snapPoints, data }) {
                   Comestivel: {plantInfo?.edible_fruit == true ? "SIM" : "NÃO"}
                 </ThemedText>
                 <ThemedText type="text" color={theme.primary}>
-                  Venenosa para pets: {plantInfo?.poisonous_to_pets == true ? "SIM" : "NÃO"}
+                  Venenosa para pets:{" "}
+                  {plantInfo?.poisonous_to_pets == true ? "SIM" : "NÃO"}
                 </ThemedText>
 
-              <View style={styles.line}></View>
+                <View style={styles.line}></View>
 
-              <ThemedText type="text">
-                 Taxa de Crescimento: {
-                                plantInfo?.growth_rate === "High"
-                                  ? "Alta"
-                                  : plantInfo?.growth_rate === "Low"
-                                    ? "Baixa"
-                                    : plantInfo?.growth_rate === "Moderate"
-                                      ? "Moderada"
-                                      : plantInfo?.growth_rate || "Não foi possível obter essa informação"
-                              }
-              </ThemedText>
-                <ThemedText type="text">Tipo de sombra: {plantInfo?.sunlight}</ThemedText>
+                <ThemedText type="text">
+                  Taxa de Crescimento:{" "}
+                  {plantInfo?.growth_rate === "High"
+                    ? "Alta"
+                    : plantInfo?.growth_rate === "Low"
+                    ? "Baixa"
+                    : plantInfo?.growth_rate === "Moderate"
+                    ? "Moderada"
+                    : plantInfo?.growth_rate ||
+                      "Não foi possível obter essa informação"}
+                </ThemedText>
+                <ThemedText type="text">
+                  Tipo de sombra: {plantInfo?.sunlight}
+                </ThemedText>
                 <ThemedText type="text">
                   Ultima rega:{" "}
                   {formatDaysDifference(daysDifference(trail?.last_watering))}
                 </ThemedText>
 
-              <View style={{marginBottom: 15}}></View>
+                <View style={{ marginBottom: 15 }}></View>
 
-              <ThemedText type="text">
+                <ThemedText type="text">
                   Medicinal: {plantInfo?.medicinal == true ? "SIM" : "NÃO"}
-              </ThemedText>
-
-           
+                </ThemedText>
 
                 <ThemedText type="text">
                   Próxima rega:{" "}
                   {formatDaysDifference(daysDifference(trail?.next_watering))}
                 </ThemedText>
-                
-              
 
-                  <Image
+                <Image
                   source={{ uri: plantInfo?.image_url }}
                   style={styles.image}
                   placeholder={require("../../../../assets/images/image_placeholder.png")}
@@ -212,14 +241,8 @@ export default function TrailModal({ ref, snapPoints, data }) {
 
                 <View style={styles.line}></View>
 
-                <ThemedText type="text">
-                 Benefícios:                 
-                </ThemedText>
-               <ThemedText type="text">
-                  {plantInfo?.pt_description}                  
-                </ThemedText>
-            
-
+                <ThemedText type="text">Benefícios:</ThemedText>
+                <ThemedText type="text">{plantInfo?.pt_description}</ThemedText>
               </>
             )}
 
@@ -233,7 +256,7 @@ export default function TrailModal({ ref, snapPoints, data }) {
                   contentFit="cover"
                   transition={1000}
                 />
-                      <View style={styles.line}></View>
+                <View style={styles.line}></View>
                 <ThemedText> Você ainda não finalizou essa trilha </ThemedText>
                 <TouchableOpacity onPress={startSteps}>
                   <ThemedText>Clique aqui para finalizar</ThemedText>
@@ -242,10 +265,16 @@ export default function TrailModal({ ref, snapPoints, data }) {
             )}
           </>
         )}
-        <TouchableOpacity onPress={() => deleteTrail(trail.id)} style={{marginTop: 20, width: "100%", justifyContent: "center", alignItems: "center"}}>
-          <ThemedText type="title">
-            Deletar
-          </ThemedText>
+        <TouchableOpacity
+          onPress={handleDeleteTrail}
+          style={{
+            marginTop: 20,
+            width: "100%",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          <ThemedText type="title">Excluir trilha</ThemedText>
         </TouchableOpacity>
       </BottomSheetScrollView>
     </BottomSheetModal>

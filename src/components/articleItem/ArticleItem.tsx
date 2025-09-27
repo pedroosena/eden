@@ -7,8 +7,8 @@ import styles from "./styles";
 import ThemedView from "../themedComponents/ThemedView";
 import colors from "../../../constants/colors";
 
-const ArticleItem = ({ data, horizontal, onPress}) => {
-   const { theme } = useTheme();
+const ArticleItem = ({ data, horizontal, onPress }) => {
+  const { theme } = useTheme();
 
   const getColor = () => {
     switch (data?.type) {
@@ -23,44 +23,47 @@ const ArticleItem = ({ data, horizontal, onPress}) => {
     }
   };
 
-
   return (
-    <ThemedView type="foreground" style={styles.container}>
-    <TouchableOpacity  onPress={onPress}>     
-      <View style={styles.header}>
-        
-        <ThemedText type="subtitle" style={[styles.title, { color: getColor() }]} numberOfLines={2}>
-          {data.title}
-        </ThemedText> 
-       
-        <View style={[styles.typeBadge]}>
-          
-          <Text style={[styles.typeText, { color: getColor() }]}>{data.type}</Text>
-           <View style={[styles.badgeIndicator, { backgroundColor: getColor() }]} />
-        </View>
-      </View>
-      <ThemedText style={[styles.subtitle, { color: getColor() }]} numberOfLines={2}>
-        {data.subtitle}
-      </ThemedText>
-       <View style={styles.progressContainer}>
-         <Progress.Bar
-          style={styles.progress}
-          progress={data.progresso / 100}
-          color={getColor() }
-          unfilledColor={ getColor() }
-          borderWidth={0}
-          height={horizontal ? 8 : 10}
-          width={null}
-        />
+    <TouchableOpacity onPress={onPress}>
+      <ThemedView type="foreground" style={styles.container}>
+        <View style={styles.header}>
           <ThemedText
-          type='text'
-          style={[styles.description, { fontSize: horizontal ? 10 : 13} ]}
-        ></ThemedText>
+            type="subtitle"
+            style={[styles.title, { color: getColor() }]}
+            numberOfLines={2}
+          >
+            {data?.title}
+          </ThemedText>
+
+          <View style={styles.typeBadge}>
+            <Text style={[styles.typeText, { color: getColor() }]}>
+              {data?.type}
+            </Text>
+            <View
+              style={[styles.badgeIndicator, { backgroundColor: getColor() }]}
+            />
+          </View>
         </View>
-     
-      
-    </TouchableOpacity> </ThemedView>
+        <ThemedText
+          style={[styles.subtitle, { color: getColor() }]}
+          numberOfLines={2}
+        >
+          {data?.subtitle}
+        </ThemedText>
+        <View style={styles.progressContainer}>
+          <Progress.Bar
+            style={styles.progress}
+            progress={data.progresso / 100}
+            color={getColor()}
+            unfilledColor={getColor()}
+            borderWidth={0}
+            height={horizontal ? 8 : 10}
+            width={null}
+          />
+        </View>
+      </ThemedView>
+    </TouchableOpacity>
   );
 };
 
-export default ArticleItem;
+export default React.memo(ArticleItem);

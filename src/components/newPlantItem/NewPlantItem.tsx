@@ -11,11 +11,12 @@ import { translateText } from "../../../services/translateService";
 export default function NewPlantItem({ data, onPress }) {
   const { theme } = useTheme();
   
-  if (data.id > 3000) return;/*
+  if (data.id > 3000) return;
+ 
   const [translatedName, setTranslatedName] = useState([])
   const [loading, setLoading] = useState(false);
 
-  
+   /*
 
   useEffect(() => {
     async function translateName() {
@@ -24,14 +25,14 @@ export default function NewPlantItem({ data, onPress }) {
       setTranslatedName(result);
             setLoading(false);
 
-      console.log(result)
+      console.log(result, "aaa")
     }
 
     if (!data.pt_name) {
       translateName();
     }
 
-  }, [])
+  }, [])*/
 
   if (loading) {
     return (
@@ -39,7 +40,7 @@ export default function NewPlantItem({ data, onPress }) {
         <ActivityIndicator size="large" color={theme.primary} />
        </ThemedView>
     )
-  }*/
+  }
 
   return (
     <TouchableOpacity onPress={() => {data.id <= 3000 ? onPress() : null}}>
