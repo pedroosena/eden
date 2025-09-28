@@ -318,7 +318,7 @@ function selectTrail(item) {
                 styles.reminderFilterContainer,
                 {
                   backgroundColor:
-                    reminderFilter === "High" ? colors.brown : theme.foreground,
+                    reminderFilter === "High" ? theme.brown : theme.foreground,
                 },
               ]}
             >

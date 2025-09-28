@@ -96,7 +96,7 @@ export default function PlantDetails({ data, onPress, onClose }) {
 
         <ThemedText
           type="text"
-          style={{ textAlign: "justify", marginBottom: 10 }}
+          style={{ textAlign: "justify", marginBottom: 30 }}
         >
           {plant?.pt_description ? plant?.pt_description : data?.description}
         </ThemedText>
@@ -131,14 +131,14 @@ export default function PlantDetails({ data, onPress, onClose }) {
         <PlantInfo title={"Manutenção"} info={String(data?.maintenance)} />
         <PlantInfo title={"Medicinal"} info={String(data?.medicinal)} />
         <PlantInfo
-          title={"venenoso para humanos"}
+          title={"Venenoso para humanos?"}
           info={data?.poisonous_to_humans}
         />
         <PlantInfo
-          title={"venenoso para pets"}
+          title={"Venenoso para pets?"}
           info={String(data?.poisonous_to_pets)}
         />
-        <PlantInfo title={"Indoor"} info={String(data?.indoor)} />
+        <PlantInfo title={"Interna"} info={String(data?.indoor)} />
       </BottomSheetScrollView>
 
       <View

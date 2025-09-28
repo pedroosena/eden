@@ -55,7 +55,7 @@ export default function Quiz() {
       label: "Grande",
       description: "Espaços como quintais e terrenos amplos.",
       value: "&indoor=0",
-      color: colors.brown,
+      color: theme.brown,
     },
   ];
 
@@ -73,7 +73,7 @@ export default function Quiz() {
     {
       label: "Sei tudo sobre horta!",
       value: "&hardiness=1-13",
-      color: colors.brown,
+      color: theme.brown,
     },
   ];
 

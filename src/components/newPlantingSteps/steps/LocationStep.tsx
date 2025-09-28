@@ -37,7 +37,7 @@ export default function LocationStep({ onSelect, onBack }) {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.optionButtonContainer, {backgroundColor: colors.brown}]}
+          style={[styles.optionButtonContainer, {backgroundColor: theme.brown}]}
           onPress={() => onSelect("vase")}
         >
           <ThemedText color="#fff">Vaso</ThemedText>
