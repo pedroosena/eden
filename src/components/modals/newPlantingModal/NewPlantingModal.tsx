@@ -125,7 +125,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
       console.log(selectedPlantId);
       setDetailLoading(true);
       const plant = await getPlant(selectedPlantId);
-      console.log(plant);
+      //console.log(plant);
 
       if (plant == null) {
         const response = await perenual
@@ -154,6 +154,8 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   //steps
   async function startTrail() {
+    if (startTrailLoading) return;
+
     setStartTrailLoading(true)
     const trail = await createTrail(user?.id, plantData, 1);
     setCurrentTrail(trail.id);
@@ -206,6 +208,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 onSubmit={onSubmitSteps}
                 data={plantData}
                 trailId={currentTrail}
+                theme={theme}
               />
             </View>
           </BottomSheetView>
@@ -304,6 +307,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                       { label: "Sombra total", value: "full_shade" },
                       { label: "-----", value: null },
                     ]}
+                    theme={theme}
                   />
 
                   <FilterPicker
@@ -316,6 +320,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                       { label: "Mínima", value: "minimum" },
                       { label: "-----", value: null },
                     ]}
+                    theme={theme}
                   />
                 </Popover>
               </View>
@@ -332,7 +337,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
               ) : (
-                <View style={{marginBottom: 300, borderBottomWidth: 1, borderColor: theme.foreground}}>
+                <View style={{marginBottom: 300, borderBottomWidth: data.length > 5 ? 1 : 0, borderColor: theme.foreground}}>
                   <LinearGradient
                     colors={[theme.background, "transparent"]}
                     style={styles.topGradient}

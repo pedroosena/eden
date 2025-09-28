@@ -24,8 +24,6 @@ export async function createTrail(userId, plantData, step) {
       return;
     });
 
-  console.log(plantData.pt_name, "  ", plantData.id);
-
   //formatando o resultado dos guias
   const sections = response?.data.data[0].section;
   const mapped = {};

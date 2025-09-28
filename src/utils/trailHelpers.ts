@@ -29,7 +29,7 @@ export async function updateWatering(trailId, reminderId = null) {
   const nextWatering = new Date(now);
   nextWatering.setDate(now.getDate() + trail?.watering_frequency);
 
-  console.log(nextWatering)
+  console.log("Proxima rega: " + nextWatering)
 
   await updateTrail(trailId, {
     last_watering: new Date().toISOString(),

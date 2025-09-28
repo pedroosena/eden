@@ -116,7 +116,6 @@ export default function Home() {
   async function concludeReminder() {
     await fetchTrails();
     await fetchReminders();
-    reminderModalRef.current?.dismiss();
   }
 
   //modal de trilhas

@@ -7,8 +7,7 @@ import colors from "../../../../constants/colors";
 import { FontAwesome5 } from "@expo/vector-icons";
 import { translateText } from "../../../../services/translateService";
 
-export default function SunlightStep({ data, onNext, onBack }) {
-  const { theme } = useTheme();
+export default function SunlightStep({ data, onNext, onBack, theme }) {
   const [translatedSunlight, setTranslatedSunlight] = useState();
   const [loading, setLoading] = useState(false);
 
@@ -65,7 +64,7 @@ export default function SunlightStep({ data, onNext, onBack }) {
       <View style={styles.container}>
     <View style={[styles.header, { borderColor: theme.foreground }]}>
       <View style={styles.titleContainer}>
-        <ThemedText type="title">Luz solar</ThemedText>
+        <ThemedText type="title" color={theme.title}>Luz solar</ThemedText>
 
         <View style={styles.nextButton}>
           <FontAwesome5 name="step-forward" size={10} color="#fff" />

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { GestureHandlerRootView, Pressable } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
 import { useFonts } from "expo-font";
@@ -9,6 +9,18 @@ import Routes from "./src/routes/routes";
 import ThemeProvider from "./src/contexts/ThemeContext";
 
 import { AuthProvider } from "./src/contexts/AuthContext";
+import * as Notifications from "expo-notifications";
+import { useEffect, useRef } from "react";
+//import * as Device from "expo-device";
+
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
+});
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -22,6 +34,36 @@ export default function App() {
     "Lexend-SemiBold": require("./assets/fonts/Lexend-SemiBold.ttf"),
     "Lexend-Thin": require("./assets/fonts/Lexend-Thin.ttf"),
   });
+
+  const notificationListener = useRef();
+  const responseListener = useRef();
+
+
+  useEffect(() => {
+    registerForNotifications();
+
+    notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
+      console.log('Notification received:', notification);
+    });
+
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
+      console.log('Notification tapped:', response);
+    });
+
+    return () => {
+      notificationListener.current?.remove();
+      responseListener.current?.remove();
+    };
+  }, []);
+
+  async function registerForNotifications() {
+    if (Device.isDevice && Platform.OS !== 'web') {
+      const { status } = await Notifications.getPermissionsAsync();
+      if (status !== 'granted') {
+        await Notifications.requestPermissionsAsync();
+      }
+    }
+  }
 
   return (
     <NavigationContainer>

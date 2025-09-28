@@ -88,6 +88,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
           onPress: async () => {
             await deleteTrail(trail.id);
             ref.current.dismiss();
+            onDismiss();
           },
         },
       ],
@@ -160,7 +161,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
       enablePanDownToClose={true}
       handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
       backgroundStyle={{ backgroundColor: theme.background }}
-      onDismiss={onDismiss}
+      //onDismiss={onDismiss}
     >
       <BottomSheetScrollView contentContainerStyle={styles.container}>
         {step > 0 ? (
@@ -171,6 +172,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             onSubmit={onSubmitSteps}
             data={plantInfo}
             trailId={trail.id}
+            theme={theme}
           />
         ) : (
           <>

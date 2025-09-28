@@ -1,4 +1,8 @@
 import { supabase } from "../src/lib/supabase";
+import {
+  cancelScheduledNotification,
+  scheduleReminderNotification,
+} from "./notificationService";
 import { getPlant } from "./plantService";
 
 const monthMap: Record<string, number> = {
@@ -17,21 +21,47 @@ const monthMap: Record<string, number> = {
 };
 
 export async function createReminder(userId, trailId, plantId, date, type) {
+  const { plant } = getPlant(plantId);
+
+  //convertendo de timestamp pra date
+  const originalDate = new Date(date);
+  const notificationDate = new Date(originalDate.getTime()); 
+
+  //mudando o horario da notificação para 12h sempre
+  notificationDate.setHours(12);
+  notificationDate.setMinutes(0);
+  notificationDate.setSeconds(0);
+
+  const notificationId = await scheduleReminderNotification(
+    notificationDate,
+    plant?.pt_name,
+    type
+  );
+
   const { error } = await supabase.from("reminders").insert({
     user_id: userId,
     trail_id: trailId,
     date: date,
     type: type,
     plant_id: plantId,
+    notification_id: notificationId,
   });
 
   if (error) {
+    if (notificationId) {
+      await cancelScheduledNotification(notificationId);
+    }
     return console.log("Erro ao criar lembrete", error);
   }
 }
 
-export async function createPruningReminders(userId, trailId, plantId, pruningMonths: string[]) {
-  const year = new Date().getFullYear(); 
+export async function createPruningReminders(
+  userId,
+  trailId,
+  plantId,
+  pruningMonths: string[]
+) {
+  const year = new Date().getFullYear();
 
   for (const monthName of pruningMonths) {
     const month = monthMap[monthName];
@@ -76,7 +106,7 @@ export async function getReminders() {
           const reminderDate = new Date(reminder.date);
 
           // se o lembrete é neste mês e ano
-          if ( reminderDate.getMonth() === currentMonth ) {
+          if (reminderDate.getMonth() === currentMonth) {
             filteredReminders.push(reminder);
           }
         }
@@ -92,17 +122,61 @@ export async function getReminders() {
   }
 }
 
+async function getNotificationId(reminderId: string) {
+  const { data, error } = await supabase
+    .from("reminders")
+    .select("notification_id")
+    .eq("id", reminderId)
+    .single();
 
-export async function deleteReminder(reminderId) {
-  await supabase.from("reminders").delete().eq("id", reminderId);
+  if (error) {
+    console.error("Erro ao buscar notification_id:", error);
+    return null;
+  }
+  return data.notification_id;
 }
 
+export async function deleteReminder(reminderId) {
+  //cancela a notificação agendada
+  const notificationId = await getNotificationId(reminderId);
+  if (notificationId) {
+    await cancelScheduledNotification(notificationId);
+  }
+
+  //apagando do supabase
+  const { error } = await supabase
+    .from("reminders")
+    .delete()
+    .eq("id", reminderId);
+
+  if (error) {
+    console.error("Erro ao deletar lembrete:", error);
+  }
+}
 
 export async function deleteRemindersByTrailId(trailId) {
+  const { data: reminders, error: fetchError } = await supabase
+    .from("reminders")
+    .select("notification_id")
+    .eq("trail_id", trailId);
+
+  if (fetchError) {
+    console.error("Erro ao buscar lembretes para exclusão:", fetchError);
+    await supabase.from("reminders").delete().eq("trail_id", trailId);
+    return;
+  }
+
+  //cancelando as notificações
+  for (const reminder of reminders) {
+    if (reminder.notification_id) {
+      await cancelScheduledNotification(reminder.notification_id);
+    }
+  }
+
   const { error } = await supabase
-    .from('reminders')
+    .from("reminders")
     .delete()
-    .eq('trail_id', trailId);
+    .eq("trail_id", trailId);
 
   if (error) {
     console.log("Erro ao deletar lembretes:", error);

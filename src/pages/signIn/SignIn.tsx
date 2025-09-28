@@ -6,6 +6,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   ActivityIndicator,
+  Platform,
 } from "react-native";
 import React, { useContext, useState } from "react";
 
@@ -13,16 +14,17 @@ import ThemedView from "../../components/themedComponents/ThemedView";
 import ThemedText from "../../components/themedComponents/ThemedText";
 
 import styles from "./styles";
-import { useTheme } from "../../contexts/ThemeContext";
+import { ThemeContext, useTheme } from "../../contexts/ThemeContext";
 import colors from "../../../constants/colors";
-import { ThemeContext, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import { supabase } from "../../lib/supabase";
 import LightCompleteLogo from "../../../assets/svg/LightCompleteLogo";
 import DarkCompleteLogo from "../../../assets/svg/DarkCompleteLogo";
+import { ScrollView } from "react-native-gesture-handler";
 
 export default function SignIn() {
   const { theme } = useTheme();
-  const { currentTheme } = useContext(ThemeContext)
+  const { currentTheme } = useContext(ThemeContext);
   const navigation = useNavigation();
 
   const [email, setEmail] = useState("");
@@ -50,63 +52,77 @@ export default function SignIn() {
   }
 
   if (loading) {
-    return(
+    return (
       <ThemedView style={styles.container}>
-        {currentTheme === "light" ? <LightCompleteLogo/> : <DarkCompleteLogo/>}
+        {currentTheme === "light" ? (
+          <LightCompleteLogo />
+        ) : (
+          <DarkCompleteLogo />
+        )}
       </ThemedView>
-    )
+    );
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ flex: 1 }}
+    >
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+        <ThemedView style={styles.container}>
+          <View style={styles.logoContainer}>
+            {currentTheme === "light" ? (
+              <LightCompleteLogo />
+            ) : (
+              <DarkCompleteLogo />
+            )}
+          </View>
 
-      <View style={styles.logoContainer}>
-        {currentTheme === "light" ? <LightCompleteLogo/> : <DarkCompleteLogo/>}
-      </View>
+          <View style={{ width: "85%" }}>
+            <ThemedText style={[{ color: theme.primary }]}>E-mail</ThemedText>
+            <ThemedView type="foreground" style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                value={email}
+                onChangeText={setEmail}
+              />
+            </ThemedView>
+          </View>
 
-      <View style={{ width: "85%" }}>
-        <ThemedText style={[{ color: theme.primary }]}>E-mail</ThemedText>
-        <ThemedView type="foreground" style={styles.inputContainer}>
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-          />
-        </ThemedView>
-      </View>
+          <View style={{ width: "85%", marginBottom: 15 }}>
+            <ThemedText style={[{ color: theme.primary }]}>Senha</ThemedText>
+            <ThemedView type="foreground" style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+              />
+            </ThemedView>
+          </View>
 
-      <View style={{ width: "85%", marginBottom: 15 }}>
-        <ThemedText style={[{ color: theme.primary }]}>Senha</ThemedText>
-        <ThemedView type="foreground" style={styles.inputContainer}>
-          <TextInput
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
-        </ThemedView>
-      </View>
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: theme.primary }]}
+            onPress={onSubmit}
+          >
+            <ThemedText style={{ color: "#fff" }}>Entrar</ThemedText>
+          </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.button, { backgroundColor: theme.primary }]}
-        onPress={onSubmit}
-      >
-        <ThemedText style={{ color: "#fff" }}>Entrar</ThemedText>
-      </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: colors.brown }]}
+            onPress={() => navigation.navigate("SignUp")}
+          >
+            <ThemedText style={{ color: "#fff" }}>Cadastrar</ThemedText>
+          </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.button, { backgroundColor: colors.brown }]}
-        onPress={() => navigation.navigate("SignUp")}
-      >
-        <ThemedText style={{ color: "#fff" }}>Cadastrar</ThemedText>
-      </TouchableOpacity>
-
-      {/*<TouchableOpacity
+          {/*<TouchableOpacity
         style={[styles.button, { backgroundColor: theme.foreground }]}
         onPress={onSubmit}
       >
         <ThemedText>Entrar com google</ThemedText>
       </TouchableOpacity>*/}
-    </ThemedView>
+        </ThemedView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

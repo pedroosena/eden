@@ -27,7 +27,6 @@ export default function NewPlantItem({ data, onPress, currentTheme }) {
             setLoading(false);
 
       console.log(result, "aaa")*/
-      console.log("SOIAIDNIOADNISOADNAIODNAIOSNDIOANOIDOI", data.common_name, theme)
     }
 
     if (!data.pt_name) {

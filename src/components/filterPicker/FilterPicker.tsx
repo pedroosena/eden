@@ -5,8 +5,7 @@ import ThemedText from "../themedComponents/ThemedText";
 import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./styles";
 
-export default function FilterPicker({ value, onValueChange, items, label }) {
-  const { theme } = useTheme();
+export default function FilterPicker({ value, onValueChange, items, label, theme }) {
   return (
     <View style={styles.container}>
       <ThemedText type="text" >
@@ -27,6 +26,7 @@ export default function FilterPicker({ value, onValueChange, items, label }) {
                 color: theme.subTitle,
                 fontSize: 14,
                 fontFamily: "Lexend-Bold",
+                backgroundColor: theme.background
               }}
             />
           ))}

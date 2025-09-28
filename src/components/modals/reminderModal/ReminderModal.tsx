@@ -53,8 +53,9 @@ export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
     []
   );
 
-  function onConclude() {
-    updateWatering(data.trail_id, data.id);
+  async function onConclude() {
+    ref.current.dismiss()
+    await updateWatering(data.trail_id, data.id);
     onFinish();
   }
 
@@ -103,7 +104,7 @@ export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
                   <ThemedText
                     style={{ marginTop: 20 }}
                     type="text"
-                    color="title"
+                    color={theme.title}
                   >
                     Confira os detalhes antes de regar:
                   </ThemedText>

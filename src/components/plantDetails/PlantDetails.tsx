@@ -37,7 +37,7 @@ export default function PlantDetails({
     async function fetchData() {
       const response = await getPlant(data.id);
       setPlant(response);
-      console.log(response);
+      //console.log(response);
 
       const fieldsToTranslate = {
         watering_frequency: response?.watering_frequency,
