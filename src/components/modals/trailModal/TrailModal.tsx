@@ -214,10 +214,12 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                 <ThemedText type="text">
                   Tipo de sombra: {plantInfo?.sunlight}
                 </ThemedText>
-                <ThemedText type="text">
-                  Ultima rega:{" "}
-                  {formatDaysDifference(daysDifference(trail?.last_watering))}
-                </ThemedText>
+                {trail?.last_watering && (
+                  <ThemedText type="text">
+                    Ultima rega:
+                    {formatDaysDifference(daysDifference(trail?.last_watering))}
+                  </ThemedText>
+                )}
 
                 <View style={{ marginBottom: 15 }}></View>
 
@@ -265,17 +267,19 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             )}
           </>
         )}
-        <TouchableOpacity
-          onPress={handleDeleteTrail}
-          style={{
-            marginTop: 20,
-            width: "100%",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <ThemedText type="title">Excluir trilha</ThemedText>
-        </TouchableOpacity>
+        {step <= 0 && (
+          <TouchableOpacity
+            onPress={handleDeleteTrail}
+            style={{
+              marginTop: 20,
+              width: "100%",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <ThemedText type="title" color={theme.title}>Excluir trilha</ThemedText>
+          </TouchableOpacity>
+        )}
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

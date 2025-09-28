@@ -36,6 +36,7 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import TrailModal from "../../components/modals/trailModal/TrailModal";
 import { ScrollView } from "react-native-gesture-handler";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
+import Icon from "../../../assets/icons";
 
 export default function SearchScreen({ route }) {
   const { theme } = useTheme();
@@ -137,10 +138,7 @@ export default function SearchScreen({ route }) {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={35} color={theme.primary} />
         </TouchableOpacity>
-        <Image
-          style={styles.logo}
-          source={require("../../../assets/icons/green-logo.png")}
-        />
+        <Icon name="logo" color={theme.primary} />
       </View>
       <HeaderTitle
         title={"Olá, " + user?.name}

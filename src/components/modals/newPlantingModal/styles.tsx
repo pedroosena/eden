@@ -44,15 +44,15 @@ const styles = StyleSheet.create({
   bottomGradient: {
     position: 'absolute',
     left: 0,
-    bottom: 0,
+    bottom: 50,
     right: 0,
-    height: "30%",
+    height: 200,
     zIndex: 1000
   },
   topGradient: {
     position: 'absolute',
     left: 0,
-    top: 0,
+    top: -5,
     right: 0,
     height: "2%",
     zIndex: 1000

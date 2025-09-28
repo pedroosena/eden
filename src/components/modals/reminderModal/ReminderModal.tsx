@@ -83,6 +83,7 @@ export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
         <BottomSheetView style={styles.container}>
           <ThemedText
             type="title"
+            color={theme.title}
             style={{ alignSelf: "center", marginBottom: 30, fontSize: 22 }}
           >
             Lembrete
@@ -90,10 +91,10 @@ export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
 
           {data.type == "watering" ? (
             <>
-              <ThemedText type="subtitle" color="title">
+              <ThemedText type="subtitle" color={theme.title}>
                 {"Regar " + plantData?.common_name}
               </ThemedText>
-              <ThemedText type="subtitle" color="title">
+              <ThemedText type="subtitle" color={theme.title}>
                 Data: {formatDate(dateDifference)}
               </ThemedText>
 
@@ -124,10 +125,10 @@ export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
             </>
           ) : (
             <>
-            <ThemedText type="subtitle" color="title">
+            <ThemedText type="subtitle" color={theme.title}>
                 Está na época de podar {plantData?.pt_name}!
               </ThemedText>
-              <ThemedText type="text" color="title" style={{marginTop: 20}}>
+              <ThemedText type="text" color={theme.title} style={{marginTop: 20}}>
                 Leia as informações para ter certeza que é
                 necessário
               </ThemedText>

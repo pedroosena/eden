@@ -4,7 +4,7 @@ import ThemedView from '../themedComponents/ThemedView'
 import styles from './styles'
 import ThemedText from '../themedComponents/ThemedText'
 
-export default function PlantInfo({title, info}) {
+export default function PlantInfo({title, info, theme}) {
   if (!info || info == undefined || info == "null") {
     return null;
   }
@@ -17,7 +17,7 @@ export default function PlantInfo({title, info}) {
   }
 
   return (
-    <ThemedView type="foreground" style={styles.container}>
+    <ThemedView type="foreground" style={[styles.container, {backgroundColor: theme?.foreground}]}>
       <ThemedText style={{width: "45%"}}>{title}</ThemedText>
       <ThemedText style={styles.info}>{info}</ThemedText>
     </ThemedView>

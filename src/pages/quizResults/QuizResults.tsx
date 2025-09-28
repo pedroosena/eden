@@ -82,7 +82,7 @@ export default function QuizResults() {
       <FlatList
         data={plants}
         renderItem={({ item }) => (
-          <NewPlantItem data={item} onPress={() => selectPlant(item)} />
+          <NewPlantItem data={item} onPress={() => selectPlant(item)} currentTheme={theme} />
         )}
         showsVerticalScrollIndicator={false}
         keyExtractor={(item) => String(item?.id)}

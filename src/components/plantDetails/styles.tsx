@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
   },
   titleContainer: {
     marginBottom: 20,
+    flexShrink: 1,
   },
   title: {
     fontSize: 23,

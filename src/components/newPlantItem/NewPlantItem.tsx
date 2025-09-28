@@ -8,31 +8,33 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import { translateText } from "../../../services/translateService";
 
-export default function NewPlantItem({ data, onPress }) {
-  const { theme } = useTheme();
+export default function NewPlantItem({ data, onPress, currentTheme }) {
+  //const { theme } = useTheme();
+  const theme = currentTheme
   
   if (data.id > 3000) return;
  
   const [translatedName, setTranslatedName] = useState([])
   const [loading, setLoading] = useState(false);
 
-   /*
+   
 
   useEffect(() => {
     async function translateName() {
-      setLoading(true);
+      /*setLoading(true);
       const result = await translateText(data.common_name, "EN", "PT");
       setTranslatedName(result);
             setLoading(false);
 
-      console.log(result, "aaa")
+      console.log(result, "aaa")*/
+      console.log("SOIAIDNIOADNISOADNAIODNAIOSNDIOANOIDOI", data.common_name, theme)
     }
 
     if (!data.pt_name) {
       translateName();
     }
 
-  }, [])*/
+  }, [])
 
   if (loading) {
     return (
@@ -44,7 +46,7 @@ export default function NewPlantItem({ data, onPress }) {
 
   return (
     <TouchableOpacity onPress={() => {data.id <= 3000 ? onPress() : null}}>
-      <ThemedView type="foreground" style={styles.container}>
+      <ThemedView type="foreground" style={[styles.container, {backgroundColor: theme.foreground}]}>
         <Image
           source={{ uri: data?.default_image?.original_url ?? data?.image_url }}
           style={styles.image}
@@ -55,10 +57,10 @@ export default function NewPlantItem({ data, onPress }) {
         />
 
         <View style={styles.infoContainer}>
-          <ThemedText type="title" style={{ color: theme.primary, fontSize: 17, marginBottom: -5, }} >
+          <ThemedText numberOfLines={2} type="title" style={{ color: theme.primary, fontSize: 17, marginBottom: -5, }} >
             {data.pt_name ?? /*translatedName*/ data.common_name}
           </ThemedText>
-          <ThemedText type="text">{data?.scientific_name}</ThemedText>
+          <ThemedText type="text" numberOfLines={1}>{data?.scientific_name}</ThemedText>
           <ThemedText type="text">{data.id > 3000 && "Indisponivel"}</ThemedText>
         </View>
       </ThemedView>

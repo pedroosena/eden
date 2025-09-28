@@ -1,6 +1,6 @@
 import * as React from "react";
 import Svg, { Path, Mask, G } from "react-native-svg";
-const CompleteLogo = (props) => (
+const LightCompleteLogo = (props) => (
   <Svg
     width={309}
     height={106}
@@ -2073,4 +2073,4 @@ const CompleteLogo = (props) => (
     />
   </Svg>
 );
-export default CompleteLogo;
+export default LightCompleteLogo;

@@ -16,9 +16,10 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 0,
   },
   infoContainer: {
-    marginLeft: 10,
+    paddingHorizontal: 8,
     marginTop: 5,
-    width: "100%"
+    width: "100%",
+    flexShrink: 1,
   },
 });
 export default styles;

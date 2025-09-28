@@ -7,20 +7,22 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
 } from "react-native";
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 
 import ThemedView from "../../components/themedComponents/ThemedView";
 import ThemedText from "../../components/themedComponents/ThemedText";
 
 import styles from "./styles";
-import CompleteLogo from "../../../assets/svg/CompleteLogo";
 import { useTheme } from "../../contexts/ThemeContext";
 import colors from "../../../constants/colors";
-import { useNavigation } from "@react-navigation/native";
+import { ThemeContext, useNavigation } from "@react-navigation/native";
 import { supabase } from "../../lib/supabase";
+import LightCompleteLogo from "../../../assets/svg/LightCompleteLogo";
+import DarkCompleteLogo from "../../../assets/svg/DarkCompleteLogo";
 
 export default function SignIn() {
   const { theme } = useTheme();
+  const { currentTheme } = useContext(ThemeContext)
   const navigation = useNavigation();
 
   const [email, setEmail] = useState("");
@@ -50,7 +52,7 @@ export default function SignIn() {
   if (loading) {
     return(
       <ThemedView style={styles.container}>
-        <CompleteLogo/>
+        {currentTheme === "light" ? <LightCompleteLogo/> : <DarkCompleteLogo/>}
       </ThemedView>
     )
   }
@@ -59,7 +61,7 @@ export default function SignIn() {
     <ThemedView style={styles.container}>
 
       <View style={styles.logoContainer}>
-        <CompleteLogo />
+        {currentTheme === "light" ? <LightCompleteLogo/> : <DarkCompleteLogo/>}
       </View>
 
       <View style={{ width: "85%" }}>

@@ -78,10 +78,7 @@ export default function SignUp() {
               <TouchableOpacity onPress={() => navigation.goBack()}>
                 <Ionicons name="arrow-back" size={35} color={theme.primary} />
               </TouchableOpacity>
-              <Image
-                style={styles.logo}
-                source={require("../../../assets/icons/green-logo.png")}
-              />
+              <Icon name="logo" color={theme.primary} />
             </View>
           </View>
 

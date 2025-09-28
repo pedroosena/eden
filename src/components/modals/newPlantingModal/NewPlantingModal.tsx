@@ -226,13 +226,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
-        {!selectedPlantId && (
-          <LinearGradient
-            colors={["transparent", theme.background]}
-            style={styles.bottomGradient}
-            pointerEvents="none"
-          />
-        )}
+        
         <View style={styles.container}>
           {selectedPlantId == null ? (
             <>
@@ -248,7 +242,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               </ThemedText>
 
               <View style={styles.searchContainer}>
-                <ThemedView type="foreground" style={styles.searchBarContainer}>
+                <ThemedView type="foreground" style={[styles.searchBarContainer, {backgroundColor: theme.foreground}]}>
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -338,7 +332,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
               ) : (
-                <View>
+                <View style={{marginBottom: 300, borderBottomWidth: 1, borderColor: theme.foreground}}>
                   <LinearGradient
                     colors={[theme.background, "transparent"]}
                     style={styles.topGradient}
@@ -348,11 +342,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <BottomSheetFlatList
                     data={data}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ paddingBottom: 180 }}
+                    extraData={theme}
+                    contentContainerStyle={{ paddingBottom: 300 }}
                     renderItem={({ item }) => (
                       <NewPlantItem
                         data={item}
                         onPress={() => selectPlant(item)}
+                        currentTheme={theme}
                       />
                     )}
                   />
@@ -369,6 +365,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               onPress={startTrail}
               onClose={closePlantDetails}
               loading={startTrailLoading}
+              theme={theme}
             />
           )}
         </View>

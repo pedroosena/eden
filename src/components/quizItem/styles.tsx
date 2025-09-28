@@ -22,11 +22,9 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#333",
   },
   optionDescription: {
     fontSize: 10,
-    color: "#555",
     marginTop: 4,
   },
   selectedText: {

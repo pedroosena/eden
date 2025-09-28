@@ -66,6 +66,7 @@ export default function PlantModal({ ref, snapPoints, data }) {
           data={data}
           onClose={ref.current?.dismiss()}
           onPress={undefined}
+          theme={theme}
         />
       </View>
     </BottomSheetModal>

@@ -64,7 +64,7 @@ export default function SettingsModal({ ref, snapPoints }) {
       >
         <BottomSheetView>
           <View style={styles.container}>
-            <ThemedText type="title" style={styles.title}>
+            <ThemedText type="title" style={styles.title} color={theme.title}>
               Configurações
             </ThemedText>
 
@@ -95,7 +95,7 @@ export default function SettingsModal({ ref, snapPoints }) {
               }}
               onPress={onLogout}
             >
-              <ThemedText type="title">Sair</ThemedText>
+              <ThemedText type="title" color={theme.title}>Sair</ThemedText>
             </Pressable>
           </View>
         </BottomSheetView>
