@@ -13,6 +13,8 @@ const colors = {
     brown: "#7C6956",
     title: "#525252",
     subTitle: "#9F9F9F",
+    bottomTabsPrimary: '#50704D',
+    bottomTabsHighlight: '#254D33',
   },
   dark: {
     primary: "#6D8F79",
@@ -21,6 +23,8 @@ const colors = {
     brown: "#9b7c5eff",
     title: "#C8C8C8",
     subTitle: "#9F9F9F",
+    bottomTabsPrimary: '#607D6A',
+    bottomTabsHighlight: '#427654',
   },
 };
 

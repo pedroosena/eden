@@ -106,7 +106,6 @@ export default function Quiz() {
       if (!response?.data?.data) {
         throw new Error("Nenhum resultado encontrado");
       } else {
-        //criando o array com recomendações
         plantList = response.data.data.map((planta) => planta.id);
       }
 
