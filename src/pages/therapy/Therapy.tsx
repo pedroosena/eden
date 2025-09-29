@@ -44,12 +44,16 @@ import { getArticles, getArticlesByGenre, getPlants } from "../../../services/da
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
 import TherapyPlantItem from "../../components/therapyPlantItem/TherapyPlantItem";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect  } from "@react-navigation/native";
+import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 
 export default function Sustainability() {
+  const [tooltipKey, setTooltipKey] = useState(0); 
   const { theme } = useTheme();
   const { user } = useAuth();
 
+
+ 
   const navigation = useNavigation();
   
 
@@ -163,6 +167,14 @@ export default function Sustainability() {
     setRefreshing(false);
   }, []);
  
+useFocusEffect(
+      useCallback(() => {
+        setTooltipKey(prevKey => prevKey + 1);
+        
+        return () => {
+        };
+      }, [])
+    );
 
   return (
     <ThemedView>
@@ -176,6 +188,8 @@ export default function Sustainability() {
       <PlantModal ref={plantDetailsModalRef} snapPoints={plantDetailsSnapPoints} data={selectedPlant} />
 
       <HeaderIcons onPress={handlePresentSettingsModal} />
+
+        
 
       <ScrollView
         contentContainerStyle={{ paddingBottom: 150 }}
@@ -194,6 +208,7 @@ export default function Sustainability() {
           subtitle="Conheça a Hortoterapia! O cuidado com a horta também cuida de você!"
         />
 
+         
         <SearchBar
           value={search}
           onChangeText={setSearch}
@@ -210,10 +225,15 @@ export default function Sustainability() {
           <TouchableOpacity
             onPress={() => trails?.length > 0 && setExpandTrials(!expandTrials)}
           >
+            
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
+          
         </View>
-
+          <AutoTooltip
+                            key={`${tooltipKey}-0`}
+                            message="Expandir trilhas"
+                        />
         {trailsLoading ? (
           <View style={styles.trailPlaceholderContainer}>
             <ActivityIndicator size={20} color={theme.primary} />
@@ -264,10 +284,6 @@ export default function Sustainability() {
           keyExtractor={(item) => String(item.id)}
       />
 
-
-
-
-
         {/* Seção de Artigos e Tutoriais */}
            <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
@@ -275,12 +291,19 @@ export default function Sustainability() {
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
+        
+        <AutoTooltip
+                                  key={`${tooltipKey}-1`}
+                                  message="Expandir artigos"
+                                    top={470}
+                              />
+
         {expandArticles ? (
           articles.map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
         ) : (
           articles.slice(0, 4).map((item, index) => <ArticleItem key={index} data={item} onPress={() => handlePresentArticleModal(item)} />)
         )}
-
+        
       </ScrollView>
     </ThemedView>
   );

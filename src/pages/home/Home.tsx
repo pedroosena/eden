@@ -46,12 +46,14 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import Popover, { PopoverPlacement } from "react-native-popover-view";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 
 export default function Home() {
   const { theme } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation();
+  const [tooltipKey, setTooltipKey] = useState(0); 
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
@@ -194,6 +196,15 @@ function selectTrail(item) {
     setRefreshing(false);
   }, []);
 
+    useFocusEffect(
+          useCallback(() => {
+            setTooltipKey(prevKey => prevKey + 1);
+            
+            return () => {
+            };
+          }, [])
+        );
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
@@ -252,7 +263,10 @@ function selectTrail(item) {
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
-
+            <AutoTooltip
+                                                key={`${tooltipKey}-0`}
+                                                message="Expandir trilhas"
+                                            />
         {trailsLoading ? (
           <View style={styles.trailPlaceholderContainer}>
             <ActivityIndicator size={20} color={theme.primary} />
@@ -291,7 +305,11 @@ function selectTrail(item) {
             keyExtractor={(item) => String(item?.id)}
           />
         )}
-
+         <AutoTooltip
+                                                  key={`${tooltipKey}-1`}
+                                                  message="Expandir artigos"
+                                                    top={290}
+                                              />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Seus lembretes</ThemedText>
           <Popover
