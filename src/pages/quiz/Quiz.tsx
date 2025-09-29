@@ -101,12 +101,15 @@ export default function Quiz() {
         `v2/species-list?key=${perenualKey}${query}`
       );
 
+      let plantList = ["626","861","1202","25","27","1147","26","19","20","30"]
+
       if (!response?.data?.data) {
         throw new Error("Nenhum resultado encontrado");
+      } else {
+        //criando o array com recomendações
+        plantList = response.data.data.map((planta) => planta.id);
       }
 
-      //criando o array com recomendações
-      let plantList = response.data.data.map((planta) => planta.id);
       console.log("Lista: ", plantList);
 
       //embaralhando o array
