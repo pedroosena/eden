@@ -17,6 +17,8 @@ import { useCallback, useMemo, useRef } from "react";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import NewPlantingModal from "../components/modals/newPlantingModal/NewPlantingModal";
 
+import { hp } from "../utils/common";
+
 const Tabs = createBottomTabNavigator();
 
 const CustomTabBarButton = ({ children, onPress }: any) => {
@@ -177,7 +179,7 @@ const createStyles = (theme) =>
       shadowOffset: { width: 0, height: 8 },
     },
     customButtonContainer: {
-      top: -20,
+      top: -hp(2.5),
       justifyContent: "center",
       alignItems: "center",
     },
