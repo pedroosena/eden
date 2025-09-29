@@ -19,12 +19,14 @@ const styles = StyleSheet.create({
     width: "70%",
     marginBottom: 10,
     justifyContent: "center",
+    position: "relative",
   },
   curvedContainer: {
     height: 88,
     width: "70%",
     marginBottom: 10,
     justifyContent: "center",
+    position: "relative",
   },
 });
 
