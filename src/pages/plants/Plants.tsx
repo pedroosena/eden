@@ -223,7 +223,7 @@ export default function Plants() {
         />
 
            <AutoTooltip
-                                            key={`${tooltipKey}-1`}
+                                            key={`${tooltipKey}-0`}
                                             message="Expandir plantas"
                                         />
         <View style={styles.titleContainer}>
@@ -286,7 +286,11 @@ export default function Plants() {
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item?.id)}
         />
-
+             <AutoTooltip
+                                                  key={`${tooltipKey}-1`}
+                                                  message="Expandir artigos"
+                                                    top={580}
+                                              />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
           <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
