@@ -46,7 +46,7 @@ export default function SignUp() {
 
     setLoading(true);
     const {
-      data: { session },
+      data: { session, user },
       error,
     } = await supabase.auth.signUp({
       email: email,
@@ -58,12 +58,27 @@ export default function SignUp() {
       },
     });
 
+    if (error) {
+      Alert.alert("Erro", error.message);
+      setLoading(false);
+      return;
+    }
+
     setLoading(false);
 
-    //console.log(session)
+    console.log(user?.confirmed_at)
+    if (user && user.confirmed_at === undefined) {
+      Alert.alert(
+        "Quase lá!",
+        "Sua conta foi criada com sucesso. Por favor, verifique sua caixa de entrada e clique no link de confirmação para poder acessar o aplicativo."
+      );
 
-    if (error) Alert.alert(error.message);
-    navigation.navigate("MainRoutes", { screen: "Quiz" });
+      navigation.goBack();
+    } else if (user) {
+      navigation.navigate("MainRoutes", { screen: "Quiz" });
+    }
+
+    //navigation.navigate("MainRoutes", { screen: "Quiz" });
   }
 
   return (
