@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
+import { useSafeAreaInsets } from "react-native-safe-area-context"; 
 import TabBarBackground from "../../assets/svg/TabBarBackground";
 
 import { MaterialIcons, Ionicons, FontAwesome5 } from "@expo/vector-icons";
@@ -20,9 +21,11 @@ import Sustainability from "../pages/sustainability/Sustainability";
 import { useCallback, useMemo, useRef } from "react";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import NewPlantingModal from "../components/modals/newPlantingModal/NewPlantingModal";
+import { hp } from "../utils/common";
 
 
 const Tabs = createBottomTabNavigator();
+
 
 const CustomTabBarButton = ({ children, onPress }: any) => (
   <TouchableOpacity
@@ -64,6 +67,9 @@ const TabIcon = ({
 };
 
 export default function HomeTabs() {
+
+  const insets = useSafeAreaInsets();
+
   //modal
   const newPlantingModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => ["70%", "100%"], []);
@@ -80,7 +86,7 @@ export default function HomeTabs() {
         screenOptions={{
           headerShown: false,
           tabBarShowLabel: false,
-          tabBarStyle: styles.tabBar,
+          tabBarStyle: [styles.tabBar, {bottom: insets.bottom > 0 ? 0 : 15}],
           tabBarBackground: () => (
             <View style={{ alignItems: "center", width: "100%" }}>
               <TabBarBackground />
@@ -187,7 +193,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
   },
   customButtonContainer: {
-    top: -20,
+    top: -hp(4),
     justifyContent: "center",
     alignItems: "center",
   },
@@ -201,8 +207,6 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     position: "absolute",
-    height: 60,
-    bottom: 40,
     elevation: 0,
     paddingTop: 10,
     borderTopWidth: 0,

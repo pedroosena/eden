@@ -22,6 +22,7 @@ import { Ionicons } from "@expo/vector-icons";
 import Icon from "../../../assets/icons";
 import ThemedView from "../../components/themedComponents/ThemedView";
 import ThemedText from "../../components/themedComponents/ThemedText";
+import { translateText } from "../../../services/translateService";
 
 export default function SignUp() {
   const { theme } = useTheme();
@@ -59,14 +60,14 @@ export default function SignUp() {
     });
 
     if (error) {
-      Alert.alert("Erro", error.message);
+      Alert.alert("Erro", translateText(error.message, "EN", "PT"));
       setLoading(false);
       return;
     }
 
     setLoading(false);
 
-    console.log(user?.confirmed_at)
+    console.log(user?.confirmed_at);
     if (user && user.confirmed_at === undefined) {
       Alert.alert(
         "Quase lá!",
@@ -86,7 +87,14 @@ export default function SignUp() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={{ flex: 1 }}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          backgroundColor: theme.background,
+        }}
+        style={{ backgroundColor: theme.background }}
+        showsVerticalScrollIndicator={false}
+      >
         <ThemedView style={styles.container}>
           <View style={styles.iconsContainer}>
             <View style={styles.icons}>
@@ -123,6 +131,8 @@ export default function SignUp() {
                   style={styles.input}
                   value={email}
                   onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
                 />
               </ThemedView>
             </View>
@@ -135,6 +145,8 @@ export default function SignUp() {
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
                 />
               </ThemedView>
             </View>
@@ -149,6 +161,8 @@ export default function SignUp() {
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
                 />
               </ThemedView>
             </View>

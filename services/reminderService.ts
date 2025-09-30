@@ -21,7 +21,7 @@ const monthMap: Record<string, number> = {
 };
 
 export async function createReminder(userId, trailId, plantId, date, type) {
-  const { plant } = getPlant(plantId);
+  const plant = await getPlant(plantId);
 
   //convertendo de timestamp pra date
   const originalDate = new Date(date);

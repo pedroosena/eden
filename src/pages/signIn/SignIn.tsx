@@ -21,6 +21,7 @@ import { supabase } from "../../lib/supabase";
 import LightCompleteLogo from "../../../assets/svg/LightCompleteLogo";
 import DarkCompleteLogo from "../../../assets/svg/DarkCompleteLogo";
 import { ScrollView } from "react-native-gesture-handler";
+import { translateText } from "../../../services/translateService";
 
 export default function SignIn() {
   const { theme } = useTheme();
@@ -44,11 +45,21 @@ export default function SignIn() {
       password,
     });
 
-    setLoading(false);
-
     if (error) {
-      Alert.alert("Login", error.message);
+      const translatedMessageArray = await translateText(
+        error.message,
+        "EN",
+        "PT"
+      );
+
+      setLoading(false);
+      const translatedMessage =
+        translatedMessageArray[0] || "Erro desconhecido ao fazer login.";
+
+      Alert.alert("Login", translatedMessage);
     }
+
+    setLoading(false);
   }
 
   if (loading) {
@@ -66,9 +77,16 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={{ flex: 1 }}
+      style={{ flex: 1, backgroundColor: theme.background }}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          backgroundColor: theme.background,
+        }}
+        style={{ backgroundColor: theme.background }}
+        showsVerticalScrollIndicator={false}
+      >
         <ThemedView style={styles.container}>
           <View style={styles.logoContainer}>
             {currentTheme === "light" ? (
@@ -85,6 +103,7 @@ export default function SignIn() {
                 style={styles.input}
                 value={email}
                 onChangeText={setEmail}
+                autoCapitalize="none"
               />
             </ThemedView>
           </View>
@@ -97,6 +116,8 @@ export default function SignIn() {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
               />
             </ThemedView>
           </View>

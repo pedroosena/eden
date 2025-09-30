@@ -36,8 +36,8 @@ export async function updateWatering(trailId, reminderId = null) {
     next_watering: nextWatering.toISOString(),
   })  
 
-  deleteReminder(reminderId);
+  await deleteReminder(reminderId);
 
-  createReminder(trail?.user_id, trailId, trail.plant_id, nextWatering.toISOString(), "watering");
+  await createReminder(trail?.user_id, trailId, trail.plant_id, nextWatering.toISOString(), "watering");
 
 }

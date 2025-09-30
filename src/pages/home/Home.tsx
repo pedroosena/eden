@@ -29,6 +29,7 @@ import { FontAwesome6, Entypo } from "@expo/vector-icons";
 import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
+import { MotiText } from "moti";
 
 import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
@@ -48,11 +49,14 @@ import PlantModal from "../../components/modals/plantModal/PlantModal";
 import Popover, { PopoverPlacement } from "react-native-popover-view";
 import { useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Home() {
   const { theme } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation();
+
+  const insets = useSafeAreaInsets();
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
@@ -128,9 +132,7 @@ export default function Home() {
 
   function selectTrail(item) {
     setSelectedTrail(item);
-    requestAnimationFrame(() => {
-      handlePresentTrailModal();
-    });
+    handlePresentTrailModal();
   }
   // modal de plantas sugeridas
   const plantDetailsModalRef = useRef<BottomSheetModal>(null);
@@ -170,14 +172,29 @@ export default function Home() {
 
     const result = await getSuggestedPlants(user?.id);
 
-    let plantsTemp = [];
-
-    for (const id of result?.plants_id) {
-      const plantDetail = await getPlant(id);
-      plantsTemp.push(plantDetail);
+    if (!result?.plants_id || result.plants_id.length === 0) {
+      setSuggestedPlants([]);
+      return;
     }
 
-    setSuggestedPlants(plantsTemp);
+
+    const plantPromises = result.plants_id.map((id) => getPlant(id));
+
+    //Usa Promise.all para executar todas as Promises em paralelo
+    try {
+      const plantsTemp = await Promise.all(plantPromises);
+
+      setSuggestedPlants(
+        plantsTemp.filter((plant) => plant !== null && plant !== undefined)
+      );
+    } catch (error) {
+      console.error(
+        "Erro ao buscar detalhes das plantas com Promise.all:",
+        error
+      );
+      // Em caso de erro, você pode optar por limpar ou manter o estado atual
+      setSuggestedPlants([]);
+    }
   }
 
   useEffect(() => {
@@ -234,6 +251,20 @@ export default function Home() {
           title={"Olá, " + user?.name}
           subtitle="Vamos cuidar da sua horta hoje?"
         />
+        <MotiText
+          from={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 5000,
+          }}
+          style={{
+            fontSize: 24,
+            fontWeight: "bold",
+          }}
+        >
+          {insets.bottom}
+        </MotiText>
         <SearchBar
           value={search}
           onChangeText={setSearch}

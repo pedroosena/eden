@@ -18,6 +18,7 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
+import {MaterialIcons} from "@expo/vector-icons"
 import {
   deleteTrail,
   getTrail,
@@ -28,6 +29,7 @@ import { getPlant } from "../../../../services/plantService";
 import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { Image } from "expo-image";
+import { translateText } from "../../../../services/translateService";
 
 export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   //if (!data?.id) return null;
@@ -38,6 +40,9 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   const [plantInfo, setPlantInfo] = useState<any>(null);
   const [trail, setTrail] = useState(data || null);
   const [step, setStep] = useState(0);
+
+  const [expandPruning, setExpandPruning] = useState(false);
+  const [expandSunlight, setExpandSunlight] = useState(false);
 
   const { date: startedDate, time: startedTime } = formatDateTime(
     trail?.created_at
@@ -70,6 +75,8 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   function onClose(index: number) {
     if (index == -1) {
       setStep(0);
+      setPlantInfo(null); 
+      setTrail(null);
     }
   }
 
@@ -214,7 +221,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                       "Não foi possível obter essa informação"}
                 </ThemedText>
                 <ThemedText type="text">
-                  Tipo de sombra: {plantInfo?.sunlight}
+                  Tipo de sombra: { translateText(plantInfo?.sunlight.join(", "), "EN", "PT") || plantInfo?.sunlight.join(", ")}
                 </ThemedText>
                 {trail?.last_watering && (
                   <ThemedText type="text">
@@ -247,6 +254,28 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
 
                 <ThemedText type="text">Benefícios:</ThemedText>
                 <ThemedText type="text">{plantInfo?.pt_description}</ThemedText>
+
+                <View style={styles.line}></View>
+
+                <ThemedText color={theme.title} style={{marginBottom: 15}}>Guias de cuidado:</ThemedText>
+
+                <View style={styles.guideContainer}>
+                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandPruning(!expandPruning)}>
+                    <ThemedText  color={theme.title}>Poda</ThemedText>
+                    <MaterialIcons name={ expandPruning ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  </TouchableOpacity>
+                  {expandPruning && <ThemedText type="text">{trail?.care_guides.pruning}</ThemedText> }
+                </View>  
+
+                <View style={styles.guideContainer}>
+                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandSunlight(!expandSunlight)}>
+                    <ThemedText  color={theme.title}>Luz Solar</ThemedText>
+                    <MaterialIcons name={ expandSunlight ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  </TouchableOpacity>
+                  {expandSunlight && <ThemedText type="text">{trail?.care_guides.sunlight}</ThemedText> }
+                </View>  
+                
+
               </>
             )}
 
