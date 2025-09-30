@@ -54,8 +54,8 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const { user } = useAuth();
 
   const [data, setData] = useState([]);
-  const [plantData, setPlantData] = useState([null]);
-  const [selectedPlantId, setSelectedPlantId] = useState(1);
+  const [plantData, setPlantData] = useState(null);
+  const [selectedPlantId, setSelectedPlantId] = useState(null);
   const [search, setSearch] = useState("");
   const [step, setStep] = useState(null);
   const [currentTrail, setCurrentTrail] = useState("");
@@ -81,12 +81,14 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   );
 
   function selectPlant(item) {
+    setPlantData(null); 
     setSelectedPlantId(item.id);
-    console.log(item.id);
+    console.log("Planta selecionada ID: ", item.id);
   }
 
   function closePlantDetails() {
     setSelectedPlantId(null);
+    setPlantData(null); // Limpa os dados ao fechar a visualização de detalhes
   }
 
   //buscar dados da pesquisa
@@ -348,7 +350,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                     data={data}
                     showsVerticalScrollIndicator={false}
                     extraData={theme}
-                    contentContainerStyle={{ paddingBottom: 300 }}
+                    contentContainerStyle={{ paddingBottom: 50 }}
                     renderItem={({ item }) => (
                       <NewPlantItem
                         data={item}

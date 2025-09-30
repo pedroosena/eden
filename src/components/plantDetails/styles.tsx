@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     position: "absolute",
     bottom: 0,
-    paddingBottom: 20,
+    paddingBottom: 10,
   },
   startButtonContainer: {
     backgroundColor: colors.green,

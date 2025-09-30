@@ -7,6 +7,11 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 50,
   },
+  loadingContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    height: 300, // Altura fixa para manter o modal visível
+  },
   image: {
     width: "100%",
     height: 125,

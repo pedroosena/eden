@@ -31,7 +31,6 @@ import PlantDetails from "../../plantDetails/PlantDetails";
 import { useAuth } from "../../../contexts/AuthContext";
 
 export default function PlantModal({ ref, snapPoints, data }) {
-  if (!data) return null;
 
   const { theme } = useTheme();
   const { user } = useAuth();

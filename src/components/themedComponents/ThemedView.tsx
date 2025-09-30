@@ -8,6 +8,7 @@ import {
 } from "react-native";
 
 import { useTheme } from "../../contexts/ThemeContext";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type ThemedViewType = "background" | "foreground";
 
@@ -23,6 +24,8 @@ export default function ThemedView({
 }: ThemedViewProps) {
   const { theme } = useTheme();
 
+  const insets = useSafeAreaInsets();
+
   if (type === "background") {
     return (
       <SafeAreaView
@@ -31,7 +34,7 @@ export default function ThemedView({
             backgroundColor: theme.background,
             padding: 25,
             paddingTop: 45,
-            paddingBottom: 50,
+            paddingBottom: insets.bottom > 0 ? insets.bottom : 20,
             flex: 1,
           },
           style,

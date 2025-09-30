@@ -38,20 +38,15 @@ import {
 } from "../../../services/trailService";
 import TrailModal from "../../components/modals/trailModal/TrailModal";
 
-import { getPlant, getSuggestedPlants } from "../../../services/plantService";
+import { getPlant } from "../../../services/plantService";
 
-import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import {
-  getArticles,
   getArticlesByGenre,
   getPlants,
 } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
-import susteinabilityPlantItem from "../../components/susteinabilityPlantItem/susteinabilityPlantItem";
-import { QuizItem } from "../../components/quizItem/QuizItem";
-import colors from "../../../constants/colors";
 import { useNavigation } from "@react-navigation/native";
 
 export default function Sustainability() {
@@ -70,11 +65,11 @@ export default function Sustainability() {
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
-  const [selectedTrail, setSelectedTrail] = useState("");
+  const [selectedTrail, setSelectedTrail] = useState(null);
 
   const [articles, setArticles] = useState([]);
   const [expandArticles, setExpandArticles] = useState(false);
-  const [selectedArticle, setSelectedArticle] = useState("");
+  const [selectedArticle, setSelectedArticle] = useState(null);
 
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [plants, setPlants] = useState(null);
@@ -110,9 +105,7 @@ export default function Sustainability() {
 
   function selectTrail(item) {
     setSelectedTrail(item);
-    requestAnimationFrame(() => {
-      handlePresentTrailModal();
-    });
+    handlePresentTrailModal(); 
   }
 
   // modal de plantas sugeridas

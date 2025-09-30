@@ -5,6 +5,7 @@ import {
   Alert,
   Touchable,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -75,8 +76,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   function onClose(index: number) {
     if (index == -1) {
       setStep(0);
-      setPlantInfo(null); 
-      setTrail(null);
+      if (step > 0) onDismiss();
     }
   }
 
@@ -103,35 +103,44 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
     );
   }
 
-  // buscar detalhes da planta
   useEffect(() => {
-    // Use data?.id como trigger e para a busca
-    if (!data?.id) return;
+    if (!data?.id) {
+        setPlantInfo(null);
+        setTrail(null);
+        return;
+    }
 
-    // Limpa estados ao mudar de item
-    setPlantInfo(null);
-    setStep(0);
-    setTrail(data); // Inicia com os dados passados para garantir que trail.id exista
+    setLoading(true);
 
     async function fetchData() {
-      setLoading(true);
-      const result = await getPlant(data.plant_id);
-      setPlantInfo(result);
-      setLoading(false);
+      try {
+        // Busca o detalhe da planta (componente mais lento)
+        const plantResult = await getPlant(data.plant_id);
+        setPlantInfo(plantResult);
+
+        // Busca o trail mais atualizado (em paralelo/logo em seguida)
+        const updatedTrail = await getTrail(data.id);
+        setTrail(updatedTrail);
+      } catch (error) {
+        console.error("Erro ao buscar dados da trilha:", error);
+      } finally {
+        setLoading(false);
+      }
     }
     fetchData();
   }, [data?.id]); // Apenas data.id como dependência
 
-  // buscar atualizações da trilha
-  useEffect(() => {
-    if (!data?.id) return;
 
-    async function fetchTrailData() {
-      const result = await getTrail(data.id);
-      setTrail(result); // Atualiza o state local 'trail'
+  // Busca atualizações da trilha APENAS quando o passo (step) muda
+  useEffect(() => {
+    if (step > 0 && trail?.id) {
+      async function fetchTrailData() {
+        const result = await getTrail(trail.id);
+        setTrail(result);
+      }
+      fetchTrailData();
     }
-    fetchTrailData();
-  }, [step, data?.id]); // Adicione data.id
+  }, [step]); 
 
   //steps
   async function startSteps() {
@@ -181,6 +190,11 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             trailId={trail.id}
             theme={theme}
           />
+        ) : loading || !plantInfo ? ( // OTIMIZAÇÃO: Exibe um spinner IMEDIATAMENTE enquanto o plantInfo é carregado
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={theme.primary} />
+                <ThemedText type="text" style={{ marginTop: 10 }}>Carregando detalhes...</ThemedText>
+            </View>
         ) : (
           <>
             <ThemedText type="title" color={theme.primary}>
@@ -298,7 +312,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             )}
           </>
         )}
-        {step <= 0 && (
+        {step <= 0 && !loading && (
           <TouchableOpacity
             onPress={handleDeleteTrail}
             style={{
