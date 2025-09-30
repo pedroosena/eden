@@ -9,11 +9,8 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"; 
 import TabBarBackground from "../../assets/svg/TabBarBackground";
-
-import { MaterialIcons, Ionicons, FontAwesome5 } from "@expo/vector-icons";
+import { MaterialIcons, FontAwesome5 } from "@expo/vector-icons";
 import { useTheme } from "../contexts/ThemeContext";
-import colors from "../../constants/colors";
-
 import Home from "../pages/home/Home";
 import Plants from "../pages/plants/Plants";
 import Therapy from "../pages/therapy/Therapy";
@@ -23,20 +20,23 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import NewPlantingModal from "../components/modals/newPlantingModal/NewPlantingModal";
 import { hp } from "../utils/common";
 
-
 const Tabs = createBottomTabNavigator();
 
 
-const CustomTabBarButton = ({ children, onPress }: any) => (
-  <TouchableOpacity
-    style={styles.customButtonContainer}
-    onPress={onPress}
-    activeOpacity={0.8}
-    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-  >
-    <View style={styles.customButton}>{children}</View>
-  </TouchableOpacity>
-);
+const CustomTabBarButton = ({ children, onPress }: any) => {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
+  return (
+    <TouchableOpacity
+      style={styles.customButtonContainer}
+      onPress={onPress}
+      activeOpacity={0.8}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+    >
+      <View style={styles.customButton}>{children}</View>
+    </TouchableOpacity>
+  );
+};
 
 const TabIcon = ({
   focused,
@@ -45,15 +45,14 @@ const TabIcon = ({
   focused: boolean;
   icon: React.ReactNode;
 }) => {
-  const { currentTheme } = useTheme();
-  const theme = colors[currentTheme] ?? colors.light;
-
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
   return (
     <View
       style={[
         styles.iconContainer,
         focused && {
-          backgroundColor: theme.primary,
+          backgroundColor: theme.bottomTabsHighlight,
           shadowColor: "#000",
           shadowOpacity: 0.3,
           shadowRadius: 5,
@@ -67,21 +66,20 @@ const TabIcon = ({
 };
 
 export default function HomeTabs() {
+  const { theme } = useTheme();
+  const styles = createStyles(theme);
 
   const insets = useSafeAreaInsets();
 
   //modal
   const newPlantingModalRef = useRef<BottomSheetModal>(null);
   const snapPoints = useMemo(() => ["70%", "100%"], []);
-
   const handleOpenModal = useCallback(() => {
     newPlantingModalRef.current?.present();
   }, []);
-
   return (
     <>
       <NewPlantingModal ref={newPlantingModalRef} snapPoints={snapPoints} />
-
       <Tabs.Navigator
         screenOptions={{
           headerShown: false,
@@ -109,7 +107,6 @@ export default function HomeTabs() {
             ),
           }}
         />
-
         <Tabs.Screen
           name="Plants"
           component={Plants}
@@ -129,7 +126,6 @@ export default function HomeTabs() {
             ),
           }}
         />
-
         <Tabs.Screen
           name="New"
           component={() => null}
@@ -138,14 +134,10 @@ export default function HomeTabs() {
               <FontAwesome5 name="plus" size={25} color="#fff" />
             ),
             tabBarButton: (props) => (
-              <CustomTabBarButton
-                {...props}
-                onPress={() => handleOpenModal()}
-              />
+              <CustomTabBarButton {...props} onPress={handleOpenModal} />
             ),
           }}
         />
-
         <Tabs.Screen
           name="Therapy"
           component={Therapy}
@@ -164,7 +156,6 @@ export default function HomeTabs() {
             ),
           }}
         />
-
         <Tabs.Screen
           name="Sustainability"
           component={Sustainability}
@@ -182,43 +173,44 @@ export default function HomeTabs() {
   );
 }
 
-const styles = StyleSheet.create({
-  icon: {
-    backgroundColor: "#254D33",
-    height: 40,
-    width: 40,
-    borderRadius: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowOffset: { width: 0, height: 8 },
-  },
-  customButtonContainer: {
-    top: -hp(4),
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  customButton: {
-    width: 50,
-    height: 50,
-    borderRadius: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#254D33",
-  },
-  tabBar: {
-    position: "absolute",
-    elevation: 0,
-    paddingTop: 10,
-    borderTopWidth: 0,
-    paddingHorizontal: 20,
-  },
-  iconContainer: {
-    backgroundColor: "transparent",
-    height: 40,
-    width: 40,
-    borderRadius: 60,
-    justifyContent: "center",
-    alignItems: "center",
-    shadowOffset: { width: 0, height: 8 },
-  },
-});
+const createStyles = (theme) =>
+  StyleSheet.create({
+    icon: {
+      backgroundColor: theme.bottomTabsHighlight,
+      height: 40,
+      width: 40,
+      borderRadius: 60,
+      justifyContent: "center",
+      alignItems: "center",
+      shadowOffset: { width: 0, height: 8 },
+    },
+    customButtonContainer: {
+      top: -hp(2.5),
+      justifyContent: "center",
+      alignItems: "center",
+    },
+    customButton: {
+      width: 50,
+      height: 50,
+      borderRadius: 50,
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: theme.bottomTabsHighlight,
+    },
+    tabBar: {
+      position: "absolute",
+      elevation: 0,
+      paddingTop: 10,
+      borderTopWidth: 0,
+      paddingHorizontal: 20,
+    },
+    iconContainer: {
+      backgroundColor: "transparent",
+      height: 40,
+      width: 40,
+      borderRadius: 60,
+      justifyContent: "center",
+      alignItems: "center",
+      shadowOffset: { width: 0, height: 8 },
+    },
+  });

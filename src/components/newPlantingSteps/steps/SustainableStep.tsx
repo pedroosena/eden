@@ -39,7 +39,7 @@ export default function SustainableStep({ onSelect, onBack, theme }) {
         <TouchableOpacity
           style={[
             styles.optionButtonContainer,
-            { backgroundColor: colors.brown },
+            { backgroundColor: theme.brown },
           ]}
           onPress={() => onSelect(false)}
         >

@@ -55,7 +55,7 @@ export default function Quiz() {
       label: "Grande",
       description: "Espaços como quintais e terrenos amplos.",
       value: "&indoor=0",
-      color: colors.brown,
+      color: theme.brown,
     },
   ];
 
@@ -73,7 +73,7 @@ export default function Quiz() {
     {
       label: "Sei tudo sobre horta!",
       value: "&hardiness=1-13",
-      color: colors.brown,
+      color: theme.brown,
     },
   ];
 
@@ -101,12 +101,14 @@ export default function Quiz() {
         `v2/species-list?key=${perenualKey}${query}`
       );
 
+      let plantList = ["626","861","1202","25","27","1147","26","19","20","30"]
+
       if (!response?.data?.data) {
         throw new Error("Nenhum resultado encontrado");
+      } else {
+        plantList = response.data.data.map((planta) => planta.id);
       }
 
-      //criando o array com recomendações
-      let plantList = response.data.data.map((planta) => planta.id);
       console.log("Lista: ", plantList);
 
       //embaralhando o array

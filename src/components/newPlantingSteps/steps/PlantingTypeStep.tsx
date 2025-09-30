@@ -35,7 +35,7 @@ export default function PlantingTypeStep({ onSelect, onBack, theme }) {
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.optionButtonContainer, {backgroundColor: colors.brown}]}
+          style={[styles.optionButtonContainer, {backgroundColor: theme.brown}]}
           onPress={() => onSelect("seedling")}
         >
           <ThemedText color="#fff">Muda</ThemedText>

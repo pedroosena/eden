@@ -129,12 +129,12 @@ export default function SignIn() {
             <ThemedText style={{ color: "#fff" }}>Entrar</ThemedText>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: colors.brown }]}
-            onPress={() => navigation.navigate("SignUp")}
-          >
-            <ThemedText style={{ color: "#fff" }}>Cadastrar</ThemedText>
-          </TouchableOpacity>
+      <TouchableOpacity
+        style={[styles.button, { backgroundColor: theme.brown }]}
+        onPress={() => navigation.navigate("SignUp")}
+      >
+        <ThemedText style={{ color: "#fff" }}>Cadastrar</ThemedText>
+      </TouchableOpacity>
 
           {/*<TouchableOpacity
         style={[styles.button, { backgroundColor: theme.foreground }]}

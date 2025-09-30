@@ -17,7 +17,7 @@ function TrailItem({ data, horizontal, onPress }) {
 
   const getColor = () => {
     if (data?.sustainable == true) {
-      return colors.brown;
+      return theme.brown;
     } else if (data?.medicinal == true) {
       return colors.yellow;
     } else {

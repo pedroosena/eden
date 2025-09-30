@@ -14,6 +14,7 @@ const styles = StyleSheet.create({
         marginTop: 25,
         marginBottom: 25,
         borderRadius: 5,
+        opacity: 0.5,     
     }
 
 })

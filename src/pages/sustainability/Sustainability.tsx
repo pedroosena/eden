@@ -286,13 +286,19 @@ export default function Sustainability() {
           </TouchableOpacity>
         </View>
 
-        <View
+        <ScrollView
           style={{
+            flexDirection: "row",
+          }}
+        >
+          <View
+              style={{
             flexDirection: "row",
             justifyContent: "space-between",
             marginBottom: 20,
-          }}
-        >
+          }}>
+            
+         
           {Object.entries(genres).map(([label, value]) => (
             <TouchableOpacity
               key={value}
@@ -312,7 +318,8 @@ export default function Sustainability() {
               </ThemedText>
             </TouchableOpacity>
           ))}
-        </View>
+         </View>
+        </ScrollView>
 
         {expandArticles
           ? articles.map((item, index) => (

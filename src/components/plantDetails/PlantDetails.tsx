@@ -123,7 +123,7 @@ export default function PlantDetails({
 
         <ThemedText
           type="text"
-          style={{ textAlign: "justify", marginBottom: 10 }}
+          style={{ textAlign: "justify", marginBottom: 30 }}
         >
           {data?.pt_description ? data?.pt_description : data?.description}
         </ThemedText>
@@ -206,17 +206,17 @@ export default function PlantDetails({
               theme={theme}
             />
             <PlantInfo
-              title={"venenoso para humanos"}
+              title={"venenoso para humanos?"}
               info={data?.poisonous_to_humans}
               theme={theme}
             />
             <PlantInfo
-              title={"venenoso para pets"}
+              title={"venenoso para pets?"}
               info={String(data?.poisonous_to_pets)}
               theme={theme}
             />
             <PlantInfo
-              title={"Interno"}
+              title={"Interna"}
               info={String(data?.indoor)}
               theme={theme}
             />

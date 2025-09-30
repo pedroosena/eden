@@ -43,9 +43,9 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
       case "receita":
         return colors.yellow;
       case "tutorial":
-        return colors.brown;
+        return theme.brown;
       default:
-        return theme.text; // fallback
+        return theme.text; 
     }
   };
 
@@ -67,7 +67,7 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
       snapPoints={snapPoints}
       index={1}
       enablePanDownToClose={true}
-      handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
+      handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF"}}
       backgroundStyle={{ backgroundColor: theme.background }}
       onDismiss={onDismiss}
     >

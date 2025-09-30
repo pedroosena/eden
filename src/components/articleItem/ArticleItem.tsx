@@ -17,7 +17,7 @@ const ArticleItem = ({ data, horizontal, onPress }) => {
       case "receita":
         return colors.yellow;
       case "tutorial":
-        return colors.brown;
+        return theme.brown;
       default:
         return theme.text; // fallback
     }
