@@ -47,11 +47,17 @@ import {
 } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
-import { useNavigation } from "@react-navigation/native";
+import susteinabilityPlantItem from "../../components/susteinabilityPlantItem/susteinabilityPlantItem";
+import { QuizItem } from "../../components/quizItem/QuizItem";
+import colors from "../../../constants/colors";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
+
 
 export default function Sustainability() {
   const { theme } = useTheme();
   const { user } = useAuth();
+  const [tooltipKey, setTooltipKey] = useState(0); 
 
   const navigation = useNavigation();
 
@@ -183,6 +189,16 @@ export default function Sustainability() {
     setRefreshing(false);
   }, []);
 
+  useFocusEffect(
+        useCallback(() => {
+          setTooltipKey(prevKey => prevKey + 1);
+          
+          return () => {
+          };
+        }, [])
+      );
+  
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
@@ -239,7 +255,10 @@ export default function Sustainability() {
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
-
+            <AutoTooltip
+                                      key={`${tooltipKey}-0`}
+                                      message="Expandir trilhas"
+                                  />
         {trailsLoading ? (
           <View style={styles.trailPlaceholderContainer}>
             <ActivityIndicator size={20} color={theme.primary} />
@@ -278,7 +297,11 @@ export default function Sustainability() {
             keyExtractor={(item) => String(item.id)}
           />
         )}
-
+            <AutoTooltip
+                                          key={`${tooltipKey}-1`}
+                                          message="Expandir artigos"
+                                            top={300}
+                                      />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
           <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>

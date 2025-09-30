@@ -40,11 +40,13 @@ import { getArticlesByGenre } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import TrailModal from "../../components/modals/trailModal/TrailModal";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 
 export default function Plants() {
   const { theme } = useTheme();
   const { user } = useAuth();
+  const [tooltipKey, setTooltipKey] = useState(0);
 
   const navigation = useNavigation();
 
@@ -162,6 +164,15 @@ export default function Plants() {
     setRefreshing(false);
   }, []);
 
+  useFocusEffect(
+        useCallback(() => {
+          setTooltipKey(prevKey => prevKey + 1);
+          
+          return () => {
+          };
+        }, [])
+      );
+  
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={snapPoints} />
@@ -211,6 +222,10 @@ export default function Plants() {
           }}
         />
 
+           <AutoTooltip
+                                            key={`${tooltipKey}-0`}
+                                            message="Expandir plantas"
+                                        />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Suas plantas</ThemedText>
 
@@ -271,7 +286,11 @@ export default function Plants() {
           showsHorizontalScrollIndicator={false}
           keyExtractor={(item) => String(item?.id)}
         />
-
+             <AutoTooltip
+                                                  key={`${tooltipKey}-1`}
+                                                  message="Expandir artigos"
+                                                    top={580}
+                                              />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
           <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>

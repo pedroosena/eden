@@ -47,7 +47,8 @@ import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import Popover, { PopoverPlacement } from "react-native-popover-view";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -57,6 +58,7 @@ export default function Home() {
   const navigation = useNavigation();
 
   const insets = useSafeAreaInsets();
+  const [tooltipKey, setTooltipKey] = useState(0); 
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
@@ -211,6 +213,15 @@ export default function Home() {
     setRefreshing(false);
   }, []);
 
+    useFocusEffect(
+          useCallback(() => {
+            setTooltipKey(prevKey => prevKey + 1);
+            
+            return () => {
+            };
+          }, [])
+        );
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
@@ -284,7 +295,10 @@ export default function Home() {
             <FontAwesome6 name="expand" size={20} color={theme.title} />
           </TouchableOpacity>
         </View>
-
+            <AutoTooltip
+                                                key={`${tooltipKey}-0`}
+                                                message="Expandir trilhas"
+                                            />
         {trailsLoading ? (
           <View style={styles.trailPlaceholderContainer}>
             <ActivityIndicator size={20} color={theme.primary} />
@@ -341,7 +355,11 @@ export default function Home() {
             />
           </View>
         )}
-
+         <AutoTooltip
+                                                  key={`${tooltipKey}-1`}
+                                                  message="Expandir artigos"
+                                                    top={290}
+                                              />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Seus lembretes</ThemedText>
           <Popover
