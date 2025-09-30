@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Image,
+  FlatList,
 } from "react-native";
 import React, {
   useCallback,
@@ -116,7 +117,6 @@ export default function SearchScreen({ route }) {
     return () => {
       isActive = false;
     };
-    
   }, [route?.params?.search]);
 
   return (
@@ -170,50 +170,75 @@ export default function SearchScreen({ route }) {
               sustainableTrails?.length === 0 &&
               articles?.length === 0 && <ThemedText>Sem resultados</ThemedText>}
 
+            {/* Trilhas Iniciadas (Usando FlatList) */}
             {trails?.length > 0 && (
               <>
                 <ThemedText type="title" style={{ marginBottom: 10 }}>
                   Trilhas iniciadas
                 </ThemedText>
-                {trails?.map((item, index) => (
-                  <TrailItem
-                    key={index}
-                    data={item}
-                    horizontal={false}
-                    onPress={() => selectTrail(item)}
-                  />
-                ))}
+                <FlatList
+                  data={trails}
+                  keyExtractor={(item, index) =>
+                    item.id?.toString() || index.toString()
+                  }
+                  renderItem={({ item }) => (
+                    <TrailItem
+                      data={item}
+                      horizontal={false}
+                      onPress={() => selectTrail(item)}
+                    />
+                  )}
+                  // Seções vazias usam o FlatList
+                  scrollEnabled={false}
+                  contentContainerStyle={{ marginBottom: 20 }}
+                />
               </>
             )}
 
+            {/* Trilhas Sustentáveis (Usando FlatList) */}
             {sustainableTrails?.length > 0 && (
               <>
                 <ThemedText type="title" style={{ marginBottom: 10 }}>
                   Trilhas sustentáveis
                 </ThemedText>
-                {sustainableTrails?.map((item, index) => (
-                  <TrailItem
-                    key={index}
-                    data={item}
-                    horizontal={false}
-                    onPress={() => selectTrail(item)}
-                  />
-                ))}
+                <FlatList
+                  data={sustainableTrails}
+                  keyExtractor={(item, index) =>
+                    item.id?.toString() || `sust-${index}`
+                  }
+                  renderItem={({ item }) => (
+                    <TrailItem
+                      data={item}
+                      horizontal={false}
+                      onPress={() => selectTrail(item)}
+                    />
+                  )}
+                  scrollEnabled={false}
+                  contentContainerStyle={{ marginBottom: 20 }}
+                />
               </>
             )}
 
+            {/* Artigos e tutoriais (Usando FlatList) */}
             {articles?.length > 0 && (
               <>
                 <ThemedText type="title" style={{ marginBottom: 10 }}>
                   Artigos e tutoriais
                 </ThemedText>
-                {articles?.map((item, index) => (
-                  <ArticleItem
-                    key={index}
-                    data={item}
-                    onPress={() => selectArticle(item)} // Para esta nova função
-                  />
-                ))}
+                <FlatList
+                  data={articles}
+                  keyExtractor={(item, index) =>
+                    item.id?.toString() || `article-${index}`
+                  }
+                  renderItem={({ item }) => (
+                    <ArticleItem
+                      data={item}
+                      onPress={() => selectArticle(item)}
+                    />
+                  )}
+                  scrollEnabled={false}
+                  contentContainerStyle={{ marginBottom: 20 }}
+                />
               </>
             )}
           </>

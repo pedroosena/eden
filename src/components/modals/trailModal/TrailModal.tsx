@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   BottomSheetModal,
@@ -31,6 +31,9 @@ import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { Image } from "expo-image";
 import { translateText } from "../../../../services/translateService";
+
+import AwesomeAlert from 'react-native-awesome-alerts';
+
 
 export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   //if (!data?.id) return null;
@@ -167,6 +170,14 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
     []
   );
 
+  const translatedSunlight = useMemo(() => {
+    const sunlight = plantInfo?.sunlight.join(", ");
+    if (sunlight) {
+      return translateText(sunlight, "EN", "PT") || sunlight;
+    }
+    return "";
+  }, [plantInfo?.sunlight]);
+
   return (
     <BottomSheetModal
       ref={ref}
@@ -235,11 +246,11 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                       "Não foi possível obter essa informação"}
                 </ThemedText>
                 <ThemedText type="text">
-                  Tipo de sombra: { translateText(plantInfo?.sunlight.join(", "), "EN", "PT") || plantInfo?.sunlight.join(", ")}
+                  Tipo de sombra: {translatedSunlight}
                 </ThemedText>
                 {trail?.last_watering && (
                   <ThemedText type="text">
-                    Ultima rega:
+                    Ultima rega:{" "}
                     {formatDaysDifference(daysDifference(trail?.last_watering))}
                   </ThemedText>
                 )}

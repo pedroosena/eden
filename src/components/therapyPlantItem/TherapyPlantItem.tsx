@@ -20,8 +20,8 @@ const TherapyPlantItem = ({ data, index = 0, onPress }) => {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <TouchableOpacity onPress={onPress}>
-        <Text style={[styles.title, { color: colors.text }]}>{data.name}</Text>
-        <Text style={[styles.subtitle, { color: colors.text }]}>{data.subtitle}</Text>
+        <Text numberOfLines={2} style={[styles.title, { color: colors.text }]}>{data.name}</Text>
+        <Text numberOfLines={1} style={[styles.subtitle, { color: colors.text }]}>{data.subtitle}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -46,10 +46,11 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: "Lexend-Bold",
     fontSize: 14,
+    lineHeight: 15,
   },
   subtitle: {
     fontFamily: "Lexend-Regular",
-    fontSize: 12,
+    fontSize: 10,
   },
 });
 

@@ -46,7 +46,6 @@ export default function ReminderItem({ item, index, onPress, priority }) {
     async function fetchData() {
       const result = await getPlant(item.plant_id);
       setPlantData(result);
-
     }
 
     fetchData();

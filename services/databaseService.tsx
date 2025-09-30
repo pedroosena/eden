@@ -34,14 +34,14 @@ export const getPlants = async () => {
   try {
     const { data, error } = await supabase
       .from('plants')
-      .select('id, common_name, scientific_name')
+      .select('id, pt_name, scientific_name')
       .eq('medicinal', true);
 
     if (error) throw error;
 
     return data.map(item => ({
       id: item.id,
-      name: item.common_name,
+      name: item.pt_name,
       subtitle: item.scientific_name,
     }));
 

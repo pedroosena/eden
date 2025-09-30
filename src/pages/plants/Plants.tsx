@@ -42,6 +42,8 @@ import TrailModal from "../../components/modals/trailModal/TrailModal";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
+import { LinearGradient } from "expo-linear-gradient";
+import { MotiView } from "moti";
 
 export default function Plants() {
   const { theme } = useTheme();
@@ -165,14 +167,13 @@ export default function Plants() {
   }, []);
 
   useFocusEffect(
-        useCallback(() => {
-          setTooltipKey(prevKey => prevKey + 1);
-          
-          return () => {
-          };
-        }, [])
-      );
-  
+    useCallback(() => {
+      setTooltipKey((prevKey) => prevKey + 1);
+
+      return () => {};
+    }, [])
+  );
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={snapPoints} />
@@ -207,25 +208,42 @@ export default function Plants() {
           />
         }
       >
-        <HeaderTitle
-          title={"Olá, " + user?.name}
-          subtitle="Aqui está sua horta!"
-        />
-        <SearchBar
-          value={search}
-          onChangeText={setSearch}
-          onPress={() => {
-            navigation.navigate("Search", { search: search });
+        <MotiView
+          from={{ opacity: 0, translateY: -10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{
+            type: "timing",
+            duration: 500,
           }}
-          onSubmit={() => {
-            navigation.navigate("Search", { search: search });
-          }}
-        />
+        >
+          <HeaderTitle
+            title={"Olá, " + user?.name}
+            subtitle="Vamos cuidar da sua horta hoje?"
+          />
+        </MotiView>
 
-           <AutoTooltip
-                                            key={`${tooltipKey}-0`}
-                                            message="Expandir plantas"
-                                        />
+        <MotiView
+          from={{ opacity: 0, translateY: 10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{
+            type: "timing",
+            duration: 400,
+            delay: 100, // Pequeno atraso para aparecer depois do título
+          }}
+        >
+          <SearchBar
+            value={search}
+            onChangeText={setSearch}
+            onPress={() => {
+              navigation.navigate("Search", { search: search });
+            }}
+            onSubmit={() => {
+              navigation.navigate("Search", { search: search });
+            }}
+          />
+        </MotiView>
+
+        <AutoTooltip key={`${tooltipKey}-0`} message="Expandir plantas" />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Suas plantas</ThemedText>
 
@@ -270,27 +288,55 @@ export default function Plants() {
           </>
         )}
 
-        <View style={[styles.titleContainer, { marginTop: 15 }]}>
-          <ThemedText type="title">Recomendações de plantio</ThemedText>
-        </View>
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 400, // Atraso para aparecer depois dos lembretes
+          }}
+        >
+          <View style={[styles.titleContainer, { marginTop: 15 }]}>
+            <ThemedText type="title">Recomendações de plantio</ThemedText>
+          </View>
 
-        <FlatList
-          data={suggestedPlants}
-          renderItem={({ item }) => (
-            <SuggestedPlantItem
-              data={item}
-              onPress={() => selectPlant(item)} // chama função da tela
+          <View>
+            <LinearGradient
+              // Background Linear Gradient
+              colors={[
+                "transparent",
+                "transparent",
+                "transparent",
+                "transparent",
+                "transparent",
+                theme.background,
+              ]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.trailsGradient}
+              pointerEvents="none"
             />
-          )}
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => String(item?.id)}
+            <FlatList
+              data={suggestedPlants}
+              renderItem={({ item }) => (
+                <SuggestedPlantItem
+                  data={item}
+                  onPress={() => selectPlant(item)} // chama função da tela
+                />
+              )}
+              horizontal={true}
+              showsHorizontalScrollIndicator={false}
+              keyExtractor={(item) => String(item?.id)}
+            />
+          </View>
+        </MotiView>
+
+        <AutoTooltip
+          key={`${tooltipKey}-1`}
+          message="Expandir artigos"
+          top={580}
         />
-             <AutoTooltip
-                                                  key={`${tooltipKey}-1`}
-                                                  message="Expandir artigos"
-                                                    top={580}
-                                              />
         <View style={styles.titleContainer}>
           <ThemedText type="title">Artigos e Tutoriais</ThemedText>
           <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>

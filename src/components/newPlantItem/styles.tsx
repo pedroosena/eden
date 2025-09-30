@@ -7,6 +7,14 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
+  loadingContainer: {
+    marginBottom: 15,
+    justifyContent: "center",
+    alignItems: "center",
+    height: 90,
+    borderTopLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
   image: {
     height: 95,
     width: 95,

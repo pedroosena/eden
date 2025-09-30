@@ -40,15 +40,21 @@ export default function PlantItem({ index, item, data, onChange }) {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.dateContainer, {borderColor: theme.foreground}]}>
+    <View
+      style={styles.container}
+    >
+      <View style={[styles.dateContainer, { borderColor: theme.foreground }]}>
         <ThemedText>
           {wateringTime ? wateringTime.substring(0, 5) : ""}
         </ThemedText>
       </View>
 
       <View
-        style={index === 0 ? [styles.firstItemContainer, {backgroundColor: getColor()}] : styles.curvedContainer}
+        style={
+          index === 0
+            ? [styles.firstItemContainer, { backgroundColor: getColor() }]
+            : styles.curvedContainer
+        }
       >
         {index != 0 && (
           <CardBackground

@@ -29,7 +29,7 @@ import { FontAwesome6, Entypo } from "@expo/vector-icons";
 import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
-import { MotiText } from "moti";
+import { MotiText, MotiView } from "moti";
 
 import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
@@ -51,6 +51,7 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Tooltip from "../../components/tooltip/Tooltip";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -58,7 +59,7 @@ export default function Home() {
   const navigation = useNavigation();
 
   const insets = useSafeAreaInsets();
-  const [tooltipKey, setTooltipKey] = useState(0); 
+  const [tooltipKey, setTooltipKey] = useState(0);
 
   const [trails, setTrails] = useState([]);
   const [expandTrials, setExpandTrials] = useState(false);
@@ -179,7 +180,6 @@ export default function Home() {
       return;
     }
 
-
     const plantPromises = result.plants_id.map((id) => getPlant(id));
 
     //Usa Promise.all para executar todas as Promises em paralelo
@@ -213,14 +213,13 @@ export default function Home() {
     setRefreshing(false);
   }, []);
 
-    useFocusEffect(
-          useCallback(() => {
-            setTooltipKey(prevKey => prevKey + 1);
-            
-            return () => {
-            };
-          }, [])
-        );
+  useFocusEffect(
+    useCallback(() => {
+      setTooltipKey((prevKey) => prevKey + 1);
+
+      return () => {};
+    }, [])
+  );
 
   return (
     <ThemedView>
@@ -258,71 +257,285 @@ export default function Home() {
           />
         }
       >
-        <HeaderTitle
-          title={"Olá, " + user?.name}
-          subtitle="Vamos cuidar da sua horta hoje?"
-        />
-        <MotiText
-          from={{ opacity: 0, scale: 0.9 }}
+        <MotiView
+          from={{ opacity: 0, translateY: -10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+          }}
+        >
+          <HeaderTitle
+            title={"Olá, " + user?.name}
+            subtitle="Vamos cuidar da sua horta hoje?"
+          />
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, translateY: 10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{
+            type: "timing",
+            duration: 400,
+            delay: 100, // Pequeno atraso para aparecer depois do título
+          }}
+        >
+          <SearchBar
+            value={search}
+            onChangeText={setSearch}
+            onPress={() => {
+              navigation.navigate("Search", { search: search });
+            }}
+            onSubmit={() => {
+              navigation.navigate("Search", { search: search });
+            }}
+          />
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{
             type: "timing",
-            duration: 5000,
-          }}
-          style={{
-            fontSize: 24,
-            fontWeight: "bold",
+            duration: 500,
+            delay: 200, // Atraso para aparecer depois da barra de pesquisa
           }}
         >
-          {insets.bottom}
-        </MotiText>
-        <SearchBar
-          value={search}
-          onChangeText={setSearch}
-          onPress={() => {
-            navigation.navigate("Search", { search: search });
-          }}
-          onSubmit={() => {
-            navigation.navigate("Search", { search: search });
-          }}
-        />
-
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Trilhas iniciadas</ThemedText>
-          <TouchableOpacity
-            onPress={() => trails?.length > 0 && setExpandTrials(!expandTrials)}
-          >
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
-          </TouchableOpacity>
-        </View>
-            <AutoTooltip
-                                                key={`${tooltipKey}-0`}
-                                                message="Expandir trilhas"
-                                            />
-        {trailsLoading ? (
-          <View style={styles.trailPlaceholderContainer}>
-            <ActivityIndicator size={20} color={theme.primary} />
+          <View style={styles.titleContainer}>
+            <ThemedText type="title">Trilhas iniciadas</ThemedText>
+            <TouchableOpacity
+              onPress={() =>
+                trails?.length > 0 && setExpandTrials(!expandTrials)
+              }
+            >
+              <FontAwesome6 name="expand" size={20} color={theme.title} />
+            </TouchableOpacity>
           </View>
-        ) : trails?.length === 0 ? (
-          <ThemedView
-            type="foreground"
-            style={styles.trailPlaceholderContainer}
-          >
-            <ThemedText>Sem trilhas iniciadas</ThemedText>
-          </ThemedView>
-        ) : expandTrials ? (
-          <>
-            {trails.map((item, index) => (
-              <TrailItem
-                key={index}
-                data={item}
-                horizontal={false}
-                onPress={() => selectTrail(item)}
+          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {trailsLoading ? (
+            <View style={styles.trailPlaceholderContainer}>
+              <ActivityIndicator size={20} color={theme.primary} />
+            </View>
+          ) : trails?.length === 0 ? (
+            <ThemedView
+              type="foreground"
+              style={styles.trailPlaceholderContainer}
+            >
+              <ThemedText>Sem trilhas iniciadas</ThemedText>
+            </ThemedView>
+          ) : expandTrials ? (
+            <>
+              {trails.map((item, index) => (
+                <TrailItem
+                  key={index}
+                  data={item}
+                  horizontal={false}
+                  onPress={() => selectTrail(item)}
+                />
+              ))}
+              <ThemedText>Sua trilha chegou ao fim...</ThemedText>
+            </>
+          ) : (
+            <View>
+              <LinearGradient
+                // Background Linear Gradient
+                colors={[
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  theme.background,
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.trailsGradient}
+                pointerEvents="none"
               />
-            ))}
-            <ThemedText>Sua trilha chegou ao fim...</ThemedText>
-          </>
-        ) : (
+
+              <FlatList
+                data={trails}
+                renderItem={({ item }) => (
+                  <TrailItem
+                    data={item}
+                    horizontal={true}
+                    onPress={() => selectTrail(item)}
+                  />
+                )}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => String(item?.id)}
+              />
+            </View>
+          )}
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 300, // Atraso para aparecer depois das trilhas
+          }}
+        >
+          <AutoTooltip
+            key={`${tooltipKey}-1`}
+            message="Expandir artigos"
+            top={290}
+          />
+
+          <View style={styles.titleContainer}>
+            <ThemedText type="title">Seus lembretes</ThemedText>
+            <Popover
+              placement={PopoverPlacement.BOTTOM}
+              ref={reminderPopoverRef}
+              popoverStyle={[
+                styles.remindersPopoverContaier,
+                { backgroundColor: theme.background },
+              ]}
+              backgroundStyle={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
+              from={
+                <TouchableOpacity onPress={() => {}}>
+                  <Entypo
+                    name="dots-three-vertical"
+                    size={20}
+                    color={theme.title}
+                  />
+                </TouchableOpacity>
+              }
+            >
+              <ThemedView
+                type="foreground"
+                style={[
+                  styles.reminderFilterContainer,
+                  {
+                    backgroundColor:
+                      reminderFilter === "High"
+                        ? theme.brown
+                        : theme.foreground,
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    reminderFilter == "High"
+                      ? setReminderFilter(null)
+                      : setReminderFilter("High");
+                    //reminderPopoverRef?.current?.requestClose()
+                  }}
+                >
+                  <ThemedText
+                    type="text"
+                    style={{
+                      color: reminderFilter == "High" ? "#fff" : theme.title,
+                    }}
+                  >
+                    Alta
+                  </ThemedText>
+                </TouchableOpacity>
+              </ThemedView>
+
+              <ThemedView
+                type="foreground"
+                style={[
+                  styles.reminderFilterContainer,
+                  {
+                    backgroundColor:
+                      reminderFilter === "Medium"
+                        ? colors.yellow
+                        : theme.foreground,
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    reminderFilter == "Medium"
+                      ? setReminderFilter(null)
+                      : setReminderFilter("Medium");
+                    //reminderPopoverRef?.current?.requestClose()
+                  }}
+                >
+                  <ThemedText
+                    type="text"
+                    style={{
+                      color: reminderFilter == "Medium" ? "#fff" : theme.title,
+                    }}
+                  >
+                    Média
+                  </ThemedText>
+                </TouchableOpacity>
+              </ThemedView>
+
+              <ThemedView
+                type="foreground"
+                style={[
+                  styles.reminderFilterContainer,
+                  {
+                    backgroundColor:
+                      reminderFilter === "Low"
+                        ? colors.green
+                        : theme.foreground,
+                  },
+                ]}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    reminderFilter == "Low"
+                      ? setReminderFilter(null)
+                      : setReminderFilter("Low");
+                    //reminderPopoverRef?.current?.requestClose()
+                  }}
+                >
+                  <ThemedText
+                    type="text"
+                    style={{
+                      color: reminderFilter == "Low" ? "#fff" : theme.title,
+                    }}
+                  >
+                    Baixa
+                  </ThemedText>
+                </TouchableOpacity>
+              </ThemedView>
+            </Popover>
+          </View>
+
+          {remindersLoading ? (
+            <View style={styles.trailPlaceholderContainer}>
+              <ActivityIndicator size={20} color={theme.primary} />
+            </View>
+          ) : filteredReminders?.length === 0 ? (
+            <ThemedView
+              type="foreground"
+              style={[styles.trailPlaceholderContainer, { height: 150 }]}
+            >
+              <ThemedText>Sem lembretes por enquanto!</ThemedText>
+            </ThemedView>
+          ) : (
+            filteredReminders?.map((item, index) => (
+              <ReminderItem
+                key={index}
+                item={item}
+                index={index}
+                priority={calculateReminderPriority(item.date)}
+                onPress={() => selectReminder(item)}
+              />
+            ))
+          )}
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 400, // Atraso para aparecer depois dos lembretes
+          }}
+        >
+          <View style={styles.titleContainer}>
+            <ThemedText type="title">Recomendações de plantio</ThemedText>
+          </View>
           <View>
             <LinearGradient
               // Background Linear Gradient
@@ -339,193 +552,20 @@ export default function Home() {
               style={styles.trailsGradient}
               pointerEvents="none"
             />
-
             <FlatList
-              data={trails}
+              data={suggestedPlants}
               renderItem={({ item }) => (
-                <TrailItem
+                <SuggestedPlantItem
                   data={item}
-                  horizontal={true}
-                  onPress={() => selectTrail(item)}
+                  onPress={() => selectPlant(item)} // chama função da tela
                 />
               )}
-              horizontal
+              horizontal={true}
               showsHorizontalScrollIndicator={false}
               keyExtractor={(item) => String(item?.id)}
             />
           </View>
-        )}
-         <AutoTooltip
-                                                  key={`${tooltipKey}-1`}
-                                                  message="Expandir artigos"
-                                                    top={290}
-                                              />
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Seus lembretes</ThemedText>
-          <Popover
-            placement={PopoverPlacement.BOTTOM}
-            ref={reminderPopoverRef}
-            popoverStyle={[
-              styles.remindersPopoverContaier,
-              { backgroundColor: theme.background },
-            ]}
-            backgroundStyle={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
-            from={
-              <TouchableOpacity onPress={() => {}}>
-                <Entypo
-                  name="dots-three-vertical"
-                  size={20}
-                  color={theme.title}
-                />
-              </TouchableOpacity>
-            }
-          >
-            <ThemedView
-              type="foreground"
-              style={[
-                styles.reminderFilterContainer,
-                {
-                  backgroundColor:
-                    reminderFilter === "High" ? theme.brown : theme.foreground,
-                },
-              ]}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  reminderFilter == "High"
-                    ? setReminderFilter(null)
-                    : setReminderFilter("High");
-                  //reminderPopoverRef?.current?.requestClose()
-                }}
-              >
-                <ThemedText
-                  type="text"
-                  style={{
-                    color: reminderFilter == "High" ? "#fff" : theme.title,
-                  }}
-                >
-                  Alta
-                </ThemedText>
-              </TouchableOpacity>
-            </ThemedView>
-
-            <ThemedView
-              type="foreground"
-              style={[
-                styles.reminderFilterContainer,
-                {
-                  backgroundColor:
-                    reminderFilter === "Medium"
-                      ? colors.yellow
-                      : theme.foreground,
-                },
-              ]}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  reminderFilter == "Medium"
-                    ? setReminderFilter(null)
-                    : setReminderFilter("Medium");
-                  //reminderPopoverRef?.current?.requestClose()
-                }}
-              >
-                <ThemedText
-                  type="text"
-                  style={{
-                    color: reminderFilter == "Medium" ? "#fff" : theme.title,
-                  }}
-                >
-                  Média
-                </ThemedText>
-              </TouchableOpacity>
-            </ThemedView>
-
-            <ThemedView
-              type="foreground"
-              style={[
-                styles.reminderFilterContainer,
-                {
-                  backgroundColor:
-                    reminderFilter === "Low" ? colors.green : theme.foreground,
-                },
-              ]}
-            >
-              <TouchableOpacity
-                onPress={() => {
-                  reminderFilter == "Low"
-                    ? setReminderFilter(null)
-                    : setReminderFilter("Low");
-                  //reminderPopoverRef?.current?.requestClose()
-                }}
-              >
-                <ThemedText
-                  type="text"
-                  style={{
-                    color: reminderFilter == "Low" ? "#fff" : theme.title,
-                  }}
-                >
-                  Baixa
-                </ThemedText>
-              </TouchableOpacity>
-            </ThemedView>
-          </Popover>
-        </View>
-
-        {remindersLoading ? (
-          <View style={styles.trailPlaceholderContainer}>
-            <ActivityIndicator size={20} color={theme.primary} />
-          </View>
-        ) : filteredReminders?.length === 0 ? (
-          <ThemedView
-            type="foreground"
-            style={[styles.trailPlaceholderContainer, { height: 150 }]}
-          >
-            <ThemedText>Sem lembretes por enquanto!</ThemedText>
-          </ThemedView>
-        ) : (
-          filteredReminders?.map((item, index) => (
-            <ReminderItem
-              key={index}
-              item={item}
-              index={index}
-              priority={calculateReminderPriority(item.date)}
-              onPress={() => selectReminder(item)}
-            />
-          ))
-        )}
-
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Recomendações de plantio</ThemedText>
-        </View>
-        <View>
-          <LinearGradient
-            // Background Linear Gradient
-            colors={[
-              "transparent",
-              "transparent",
-              "transparent",
-              "transparent",
-              "transparent",
-              theme.background,
-            ]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.trailsGradient}
-            pointerEvents="none"
-          />
-          <FlatList
-            data={suggestedPlants}
-            renderItem={({ item }) => (
-              <SuggestedPlantItem
-                data={item}
-                onPress={() => selectPlant(item)} // chama função da tela
-              />
-            )}
-            horizontal={true}
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item?.id)}
-          />
-        </View>
+        </MotiView>
       </ScrollView>
     </ThemedView>
   );

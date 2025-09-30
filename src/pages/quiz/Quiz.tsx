@@ -117,7 +117,10 @@ export default function Quiz() {
         [plantList[i], plantList[j]] = [plantList[j], plantList[i]];
       }
 
-      const limitedPlantsId = plantList.slice(0, 10).filter((id) => id <= 3000);
+      let limitedPlantsId = plantList.slice(0, 10).filter((id) => id <= 3000);
+      
+      if (limitedPlantsId.length === 0 ) limitedPlantsId = ["626","861","1202","25","27","1147","26","19","20","30"]
+
       console.log("Lista cortada: ", limitedPlantsId);
 
       //buscar detalhes e salvar planta

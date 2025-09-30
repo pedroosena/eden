@@ -82,6 +82,7 @@ export default function HomeTabs() {
       <NewPlantingModal ref={newPlantingModalRef} snapPoints={snapPoints} />
       <Tabs.Navigator
         screenOptions={{
+          unmountOnBlur: true,
           headerShown: false,
           tabBarShowLabel: false,
           tabBarStyle: [styles.tabBar, {bottom: insets.bottom > 0 ? 0 : 15}],
@@ -99,10 +100,11 @@ export default function HomeTabs() {
           name="Home"
           component={Home}
           options={{
+            // >>> OTIMIZAÇÃO CRÍTICA: Desmonta a tela quando ela não está em foco
             tabBarIcon: ({ focused }) => (
               <TabIcon
                 focused={focused}
-                icon={<MaterialIcons name="home" size={25} color="#fff" />}
+                icon={<MaterialIcons name="home" size={20} color="#fff" />}
               />
             ),
           }}
@@ -159,6 +161,7 @@ export default function HomeTabs() {
         <Tabs.Screen
           name="Sustainability"
           component={Sustainability}
+          
           options={{
             tabBarIcon: ({ focused }) => (
               <TabIcon
@@ -185,7 +188,7 @@ const createStyles = (theme) =>
       shadowOffset: { width: 0, height: 8 },
     },
     customButtonContainer: {
-      top: -hp(2.5),
+      top: -hp(4),
       justifyContent: "center",
       alignItems: "center",
     },

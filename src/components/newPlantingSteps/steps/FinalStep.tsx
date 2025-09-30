@@ -30,7 +30,7 @@ export default function FinalStep({ choices, onBack, onNext, theme }) {
 
         <TouchableOpacity style={[styles.button]} onPress={onNext}>
           <ThemedText style={{ color: "#fff" }} type="text">
-            FInalizar
+            Finalizar
           </ThemedText>
         </TouchableOpacity>
       </View>

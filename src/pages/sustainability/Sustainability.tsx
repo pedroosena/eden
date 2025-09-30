@@ -52,12 +52,13 @@ import { QuizItem } from "../../components/quizItem/QuizItem";
 import colors from "../../../constants/colors";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
-
+import { LinearGradient } from "expo-linear-gradient";
+import { MotiView } from "moti";
 
 export default function Sustainability() {
   const { theme } = useTheme();
   const { user } = useAuth();
-  const [tooltipKey, setTooltipKey] = useState(0); 
+  const [tooltipKey, setTooltipKey] = useState(0);
 
   const navigation = useNavigation();
 
@@ -111,7 +112,7 @@ export default function Sustainability() {
 
   function selectTrail(item) {
     setSelectedTrail(item);
-    handlePresentTrailModal(); 
+    handlePresentTrailModal();
   }
 
   // modal de plantas sugeridas
@@ -190,14 +191,12 @@ export default function Sustainability() {
   }, []);
 
   useFocusEffect(
-        useCallback(() => {
-          setTooltipKey(prevKey => prevKey + 1);
-          
-          return () => {
-          };
-        }, [])
-      );
-  
+    useCallback(() => {
+      setTooltipKey((prevKey) => prevKey + 1);
+
+      return () => {};
+    }, [])
+  );
 
   return (
     <ThemedView>
@@ -232,129 +231,211 @@ export default function Sustainability() {
           />
         }
       >
-        <HeaderTitle
-          title={"Olá, " + user?.name}
-          subtitle="Ajude o meio ambiente enquanto cuida da sua horta!"
-        />
-        <SearchBar
-          value={search}
-          onChangeText={setSearch}
-          onPress={() => {
-            navigation.navigate("Search", { search: search });
-          }}
-          onSubmit={() => {
-            navigation.navigate("Search", { search: search });
-          }}
-        />
-
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Trilhas sustentáveis iniciadas</ThemedText>
-          <TouchableOpacity
-            onPress={() => trails?.length > 0 && setExpandTrials(!expandTrials)}
-          >
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
-          </TouchableOpacity>
-        </View>
-            <AutoTooltip
-                                      key={`${tooltipKey}-0`}
-                                      message="Expandir trilhas"
-                                  />
-        {trailsLoading ? (
-          <View style={styles.trailPlaceholderContainer}>
-            <ActivityIndicator size={20} color={theme.primary} />
-          </View>
-        ) : trails?.length === 0 ? (
-          <ThemedView
-            type="foreground"
-            style={styles.trailPlaceholderContainer}
-          >
-            <ThemedText>Sem trilhas sustentáveis iniciadas</ThemedText>
-          </ThemedView>
-        ) : expandTrials ? (
-          <>
-            {trails.map((item, index) => (
-              <TrailItem
-                key={index}
-                data={item}
-                horizontal={false}
-                onPress={() => selectTrail(item)}
-              />
-            ))}
-            <ThemedText>Sua trilha chegou ao fim...</ThemedText>
-          </>
-        ) : (
-          <FlatList
-            data={trails}
-            renderItem={({ item }) => (
-              <TrailItem
-                data={item}
-                horizontal={true}
-                onPress={() => selectTrail(item)}
-              />
-            )}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(item) => String(item.id)}
-          />
-        )}
-            <AutoTooltip
-                                          key={`${tooltipKey}-1`}
-                                          message="Expandir artigos"
-                                            top={300}
-                                      />
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Artigos e Tutoriais</ThemedText>
-          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView
-          style={{
-            flexDirection: "row",
+        <MotiView
+          from={{ opacity: 0, translateY: -10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{
+            type: "timing",
+            duration: 500,
           }}
         >
-          <View
-              style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            marginBottom: 20,
-          }}>
-            
-         
-          {Object.entries(genres).map(([label, value]) => (
-            <TouchableOpacity
-              key={value}
-              style={[
-                styles.genreSelect,
-                selectedGenre === value && styles.genreSelected,
-              ]}
-              onPress={() => setSelectedGenre(value)}
-            >
-              <ThemedText
-                style={[
-                  { fontSize: 12 },
-                  selectedGenre === value && styles.genreSelectedText,
-                ]}
-              >
-                {label}
-              </ThemedText>
-            </TouchableOpacity>
-          ))}
-         </View>
-        </ScrollView>
+          <HeaderTitle
+            title={"Olá, " + user?.name}
+            subtitle="Vamos cuidar da sua horta hoje?"
+          />
+        </MotiView>
 
-        {expandArticles
-          ? articles.map((item, index) => (
-              <ArticleItem
-                key={index}
-                data={item}
-                onPress={() => handlePresentArticleModal(item)}
-                horizontal={undefined}
+        <MotiView
+          from={{ opacity: 0, translateY: 10 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          transition={{
+            type: "timing",
+            duration: 400,
+            delay: 100, // Pequeno atraso para aparecer depois do título
+          }}
+        >
+          <SearchBar
+            value={search}
+            onChangeText={setSearch}
+            onPress={() => {
+              navigation.navigate("Search", { search: search });
+            }}
+            onSubmit={() => {
+              navigation.navigate("Search", { search: search });
+            }}
+          />
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 200, // Atraso para aparecer depois da barra de pesquisa
+          }}
+        >
+          <View style={styles.titleContainer}>
+            <ThemedText type="title" style={{ width: "90%" }}>
+              Trilhas sustentáveis iniciadas
+            </ThemedText>
+            <TouchableOpacity
+              onPress={() =>
+                trails?.length > 0 && setExpandTrials(!expandTrials)
+              }
+            >
+              <FontAwesome6 name="expand" size={20} color={theme.title} />
+            </TouchableOpacity>
+          </View>
+          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {trailsLoading ? (
+            <View style={styles.trailPlaceholderContainer}>
+              <ActivityIndicator size={20} color={theme.primary} />
+            </View>
+          ) : trails?.length === 0 ? (
+            <ThemedView
+              type="foreground"
+              style={styles.trailPlaceholderContainer}
+            >
+              <ThemedText>Sem trilhas sustentáveis iniciadas</ThemedText>
+            </ThemedView>
+          ) : expandTrials ? (
+            <>
+              {trails.map((item, index) => (
+                <TrailItem
+                  key={index}
+                  data={item}
+                  horizontal={false}
+                  onPress={() => selectTrail(item)}
+                />
+              ))}
+              <ThemedText>Sua trilha chegou ao fim...</ThemedText>
+            </>
+          ) : (
+            <View>
+              <LinearGradient
+                // Background Linear Gradient
+                colors={[
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  theme.background,
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.trailsGradient}
+                pointerEvents="none"
               />
-            ))
-          : articles
-              .slice(0, 4)
+              <FlatList
+                data={trails}
+                renderItem={({ item }) => (
+                  <TrailItem
+                    data={item}
+                    horizontal={true}
+                    onPress={() => selectTrail(item)}
+                  />
+                )}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => String(item.id)}
+              />
+            </View>
+          )}
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 300, // Atraso para aparecer depois da barra de pesquisa
+          }}
+        >
+          <AutoTooltip
+            key={`${tooltipKey}-1`}
+            message="Expandir artigos"
+            top={300}
+          />
+          <View style={styles.titleContainer}>
+            <ThemedText type="title">Artigos e Tutoriais</ThemedText>
+            <TouchableOpacity
+              onPress={() => setExpandArticles(!expandArticles)}
+            >
+              <FontAwesome6 name="expand" size={20} color={theme.title} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView
+            style={{
+              flexDirection: "row",
+            }}
+            horizontal={true}
+            showsHorizontalScrollIndicator={false}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                marginBottom: 20,
+                // Recomendo adicionar um padding horizontal aqui para que o primeiro item não fique colado na borda
+                paddingHorizontal: 15,
+              }}
+            >
+              {Object.entries(genres).map(([label, value], index) => (
+                // Usamos o index para criar um delay escalonado
+                <MotiView
+                  key={value} // A key foi movida para o MotiView
+                  from={{ opacity: 0, translateX: 50 }} // Começa 50 unidades à direita
+                  animate={{ opacity: 1, translateX: 0 }} // Desliza para a posição final (0)
+                  transition={{
+                    type: "timing",
+                    duration: 400,
+                    delay: 400 + index * 70, // Atraso progressivo (100ms de base + 70ms por item)
+                  }}
+                  style={{ marginRight: 10 }} // Adicionado margem para separar os botões (se necessário)
+                >
+                  <TouchableOpacity
+                    style={[
+                      styles.genreSelect,
+                      selectedGenre === value && styles.genreSelected,
+                    ]}
+                    onPress={() => setSelectedGenre(value)}
+                  >
+                    <ThemedText
+                      style={[
+                        { fontSize: 12 },
+                        selectedGenre === value && styles.genreSelectedText,
+                      ]}
+                    >
+                      {label}
+                    </ThemedText>
+                  </TouchableOpacity>
+                </MotiView>
+              ))}
+            </View>
+          </ScrollView>
+
+          {expandArticles ? (
+            <FlatList
+              data={articles}
+              keyExtractor={(item, index) =>
+                item.id?.toString() || `article-${index}`
+              }
+              renderItem={({ item }) => (
+                <ArticleItem
+                  data={item}
+                  onPress={() => handlePresentArticleModal(item)}
+                />
+              )}
+              scrollEnabled={false}
+              contentContainerStyle={{ marginBottom: 20 }}
+            />
+          ) : (
+            articles
+              .slice(0, 3)
               .map((item, index) => (
                 <ArticleItem
                   key={index}
@@ -362,7 +443,9 @@ export default function Sustainability() {
                   onPress={() => handlePresentArticleModal(item)}
                   horizontal={undefined}
                 />
-              ))}
+              ))
+          )}
+        </MotiView>
       </ScrollView>
     </ThemedView>
   );

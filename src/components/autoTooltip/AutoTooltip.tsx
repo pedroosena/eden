@@ -48,7 +48,7 @@ export default function AutoTooltip({
     return null;
   }
 
-  const tooltipBackgroundColor = "#254D33";
+  const tooltipBackgroundColor = theme.primary;
 
   return (
     <Animated.View
