@@ -10,15 +10,21 @@ const colors = {
     primary: "#254D33",
     background: "#fff",
     foreground: "#EDEDED",
+    brown: "#7C6956",
     title: "#525252",
     subTitle: "#9F9F9F",
+    bottomTabsPrimary: '#50704D',
+    bottomTabsHighlight: '#254D33',
   },
   dark: {
     primary: "#6D8F79",
     background: "#444444",
     foreground: "#3B3B3B",
+    brown: "#9b7c5eff",
     title: "#C8C8C8",
     subTitle: "#9F9F9F",
+    bottomTabsPrimary: '#607D6A',
+    bottomTabsHighlight: '#427654',
   },
 };
 

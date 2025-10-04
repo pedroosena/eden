@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 25,
-    alignItems: 'center',
+    alignItems: "center",
   },
   title: {
     fontFamily: "Lexend-Bold",
@@ -18,13 +18,21 @@ const styles = StyleSheet.create({
     fontFamily: "Lexend-Bold",
     color: "#fff",
   },
-      trailPlaceholderContainer: {
-        height: 80,
-        justifyContent: "center",
-        alignItems: "center",
-        marginTop: -10,
-        marginBottom: 10,
-    }
+  trailPlaceholderContainer: {
+    height: 80,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: -10,
+    marginBottom: 10,
+  },
+  trailsGradient: {
+    position: "absolute",
+    right: -10,
+    top: 0,
+    width: "100%",
+    height: "80%",
+    zIndex: 10,
+  },
 });
 
 export default styles;

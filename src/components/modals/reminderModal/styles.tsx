@@ -6,6 +6,7 @@ const styles = StyleSheet.create({
     padding: 20,
     paddingTop: 20,
     paddingBottom: 50,
+    
   },
   startButtonContainer: {
     backgroundColor: colors.green,
@@ -17,6 +18,10 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 30,
     borderBottomRightRadius: 30,
   },
+  description: {
+    marginBottom: 10,
+    marginTop: 10,
+  }
 });
 
 export default styles;

@@ -5,8 +5,9 @@ import {
   Alert,
   Touchable,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   BottomSheetModal,
@@ -18,6 +19,7 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
+import {MaterialIcons} from "@expo/vector-icons"
 import {
   deleteTrail,
   getTrail,
@@ -28,6 +30,10 @@ import { getPlant } from "../../../../services/plantService";
 import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { Image } from "expo-image";
+import { translateText } from "../../../../services/translateService";
+
+import AwesomeAlert from 'react-native-awesome-alerts';
+
 
 export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   //if (!data?.id) return null;
@@ -38,6 +44,10 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   const [plantInfo, setPlantInfo] = useState<any>(null);
   const [trail, setTrail] = useState(data || null);
   const [step, setStep] = useState(0);
+
+  const [expandPruning, setExpandPruning] = useState(false);
+  const [expandSunlight, setExpandSunlight] = useState(false);
+  const [expandWatering, setExpandWatering] = useState(false);
 
   const { date: startedDate, time: startedTime } = formatDateTime(
     trail?.created_at
@@ -70,6 +80,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   function onClose(index: number) {
     if (index == -1) {
       setStep(0);
+      if (step > 0) onDismiss();
     }
   }
 
@@ -88,6 +99,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
           onPress: async () => {
             await deleteTrail(trail.id);
             ref.current.dismiss();
+            onDismiss();
           },
         },
       ],
@@ -95,35 +107,47 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
     );
   }
 
-  // buscar detalhes da planta
   useEffect(() => {
-    // Use data?.id como trigger e para a busca
-    if (!data?.id) return;
 
-    // Limpa estados ao mudar de item
-    setPlantInfo(null);
-    setStep(0);
-    setTrail(data); // Inicia com os dados passados para garantir que trail.id exista
+    if (!data?.id) {
+        setPlantInfo(null);
+        setTrail(null);
+        return;
+    }
+
+    let isActive = 
+
+    setLoading(true);
 
     async function fetchData() {
-      setLoading(true);
-      const result = await getPlant(data.plant_id);
-      setPlantInfo(result);
-      setLoading(false);
+      try {
+        // Busca o detalhe da planta (componente mais lento)
+        const plantResult = await getPlant(data.plant_id);
+        setPlantInfo(plantResult);
+
+        // Busca o trail mais atualizado (em paralelo/logo em seguida)
+        const updatedTrail = await getTrail(data.id);
+        setTrail(updatedTrail);
+      } catch (error) {
+        console.error("Erro ao buscar dados da trilha:", error);
+      } finally {
+        setLoading(false);
+      }
     }
     fetchData();
   }, [data?.id]); // Apenas data.id como dependência
 
-  // buscar atualizações da trilha
-  useEffect(() => {
-    if (!data?.id) return;
 
-    async function fetchTrailData() {
-      const result = await getTrail(data.id);
-      setTrail(result); // Atualiza o state local 'trail'
+  // Busca atualizações da trilha APENAS quando o passo (step) muda
+  useEffect(() => {
+    if (step > 0 && trail?.id) {
+      async function fetchTrailData() {
+        const result = await getTrail(trail.id);
+        setTrail(result);
+      }
+      fetchTrailData();
     }
-    fetchTrailData();
-  }, [step, data?.id]); // Adicione data.id
+  }, [step]); 
 
   //steps
   async function startSteps() {
@@ -150,6 +174,14 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
     []
   );
 
+  const translatedSunlight = useMemo(() => {
+    const sunlight = plantInfo?.sunlight.join(", ");
+    if (sunlight) {
+      return translateText(sunlight, "EN", "PT") || sunlight;
+    }
+    return "";
+  }, [plantInfo?.sunlight]);
+
   return (
     <BottomSheetModal
       ref={ref}
@@ -160,7 +192,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
       enablePanDownToClose={true}
       handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
       backgroundStyle={{ backgroundColor: theme.background }}
-      onDismiss={onDismiss}
+      //onDismiss={onDismiss}
     >
       <BottomSheetScrollView contentContainerStyle={styles.container}>
         {step > 0 ? (
@@ -171,7 +203,13 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             onSubmit={onSubmitSteps}
             data={plantInfo}
             trailId={trail.id}
+            theme={theme}
           />
+        ) : loading || !plantInfo ? ( // OTIMIZAÇÃO: Exibe um spinner IMEDIATAMENTE enquanto o plantInfo é carregado
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={theme.primary} />
+                <ThemedText type="text" style={{ marginTop: 10 }}>Carregando detalhes...</ThemedText>
+            </View>
         ) : (
           <>
             <ThemedText type="title" color={theme.primary}>
@@ -212,12 +250,14 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                       "Não foi possível obter essa informação"}
                 </ThemedText>
                 <ThemedText type="text">
-                  Tipo de sombra: {plantInfo?.sunlight}
+                  Tipo de sombra: {translatedSunlight}
                 </ThemedText>
-                <ThemedText type="text">
-                  Ultima rega:{" "}
-                  {formatDaysDifference(daysDifference(trail?.last_watering))}
-                </ThemedText>
+                {trail?.last_watering && (
+                  <ThemedText type="text">
+                    Ultima rega:{" "}
+                    {formatDaysDifference(daysDifference(trail?.last_watering))}
+                  </ThemedText>
+                )}
 
                 <View style={{ marginBottom: 15 }}></View>
 
@@ -243,6 +283,36 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
 
                 <ThemedText type="text">Benefícios:</ThemedText>
                 <ThemedText type="text">{plantInfo?.pt_description}</ThemedText>
+
+                <View style={styles.line}></View>
+
+                <ThemedText color={theme.title} style={{marginBottom: 15}}>Guias de cuidado:</ThemedText>
+
+                <View style={styles.guideContainer}>
+                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandWatering(!expandWatering)}>
+                    <ThemedText  color={theme.title}>Rega</ThemedText>
+                    <MaterialIcons name={ expandWatering ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  </TouchableOpacity>
+                  {expandWatering && <ThemedText type="text">{trail?.care_guides.watering}</ThemedText> }
+                </View>  
+
+                <View style={styles.guideContainer}>
+                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandPruning(!expandPruning)}>
+                    <ThemedText  color={theme.title}>Poda</ThemedText>
+                    <MaterialIcons name={ expandPruning ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  </TouchableOpacity>
+                  {expandPruning && <ThemedText type="text">{trail?.care_guides.pruning}</ThemedText> }
+                </View>  
+
+                <View style={styles.guideContainer}>
+                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandSunlight(!expandSunlight)}>
+                    <ThemedText  color={theme.title}>Luz Solar</ThemedText>
+                    <MaterialIcons name={ expandSunlight ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  </TouchableOpacity>
+                  {expandSunlight && <ThemedText type="text">{trail?.care_guides.sunlight}</ThemedText> }
+                </View>  
+                
+
               </>
             )}
 
@@ -265,17 +335,19 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             )}
           </>
         )}
-        <TouchableOpacity
-          onPress={handleDeleteTrail}
-          style={{
-            marginTop: 20,
-            width: "100%",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <ThemedText type="title">Excluir trilha</ThemedText>
-        </TouchableOpacity>
+        {step <= 0 && !loading && (
+          <TouchableOpacity
+            onPress={handleDeleteTrail}
+            style={{
+              marginTop: 20,
+              width: "100%",
+              justifyContent: "center",
+              alignItems: "center",
+            }}
+          >
+            <ThemedText type="title" color={theme.title}>Excluir trilha</ThemedText>
+          </TouchableOpacity>
+        )}
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

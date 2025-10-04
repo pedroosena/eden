@@ -17,7 +17,7 @@ function TrailItem({ data, horizontal, onPress }) {
 
   const getColor = () => {
     if (data?.sustainable == true) {
-      return colors.brown;
+      return theme.brown;
     } else if (data?.medicinal == true) {
       return colors.yellow;
     } else {
@@ -36,6 +36,7 @@ function TrailItem({ data, horizontal, onPress }) {
 
   return (
     <TouchableOpacity onPress={onPress}>
+      
       <ThemedView
         type="foreground"
         style={
@@ -74,7 +75,7 @@ function TrailItem({ data, horizontal, onPress }) {
               { fontSize: horizontal ? 10 : 13, color: getColor() },
             ]}
           >
-            {(data?.step / 6).toFixed(0) * 100}%
+            {(data?.step / 6).toFixed(2) * 100}%
           </ThemedText>
         </View>
       </ThemedView>

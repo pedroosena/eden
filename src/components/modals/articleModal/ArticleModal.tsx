@@ -43,9 +43,9 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
       case "receita":
         return colors.yellow;
       case "tutorial":
-        return colors.brown;
+        return theme.brown;
       default:
-        return theme.text; // fallback
+        return theme.text; 
     }
   };
 
@@ -67,11 +67,11 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
       snapPoints={snapPoints}
       index={1}
       enablePanDownToClose={true}
-      handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
+      handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF"}}
       backgroundStyle={{ backgroundColor: theme.background }}
       onDismiss={onDismiss}
     >
-      <BottomSheetScrollView style={styles.container}>
+      <BottomSheetScrollView contentContainerStyle={styles.container}>
         {/* Título e subtítulo */}
         <ThemedText type="title" style={{ color: getColor() }}>{data?.title}</ThemedText>
         <ThemedText type="subtitle" style={{ color: getColor() }}>{data?.subtitle}</ThemedText>

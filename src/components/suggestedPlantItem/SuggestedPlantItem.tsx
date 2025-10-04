@@ -8,7 +8,7 @@ import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
 
 
-export default function SuggestedPlantItem({ data, onPress }) {
+function SuggestedPlantItem({ data, onPress }) {
   const { theme } = useTheme();
 
   return (
@@ -31,3 +31,5 @@ export default function SuggestedPlantItem({ data, onPress }) {
     </ThemedView>
   );
 }
+
+export default React.memo(SuggestedPlantItem)

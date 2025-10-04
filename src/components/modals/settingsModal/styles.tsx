@@ -5,10 +5,12 @@ const styles = StyleSheet.create({
     container: {
         padding: 20,
         paddingTop: 20,
+    
     },
     title: {
         fontSize: 22,
-        marginBottom: 10,
+        marginBottom: 30,   
+      
     },
     buttonContainer: {
         backgroundColor: colors.green,
@@ -18,6 +20,8 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 5,
+     
+        
     },
 })
 

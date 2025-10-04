@@ -10,7 +10,7 @@ import {
 import ThemedView from "../../themedComponents/ThemedView";
 import ThemedText from "../../themedComponents/ThemedText";
 
-import { Fontisto } from "@expo/vector-icons";
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import styles from "./styles";
 import { ThemeContext, useTheme } from "../../../contexts/ThemeContext";
@@ -21,9 +21,17 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();
+
+  const { currentTheme } = useContext(ThemeContext);
+
+  const isDark = currentTheme === "dark";
+
+
   const { setAuth } = useAuth();
   const navigation = useNavigation();
   const route = useRoute();
+
+
 
   const handlePress = () => {
       navigation.navigate("Quiz");
@@ -53,36 +61,44 @@ export default function SettingsModal({ ref, snapPoints }) {
 
   return (
     <>
-      <BottomSheetModal
+      <BottomSheetModal      
         ref={ref}
         backdropComponent={renderBackdrop}
         snapPoints={snapPoints}
         index={1}
         enablePanDownToClose={true}
-        handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
+        handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF", opacity: 0.5, }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
         <BottomSheetView>
           <View style={styles.container}>
-            <ThemedText type="title" style={styles.title}>
+            <ThemedText type="title" style={styles.title} color={theme.title}>
               Configurações
             </ThemedText>
 
             <View
               style={{ flexDirection: "row", justifyContent: "space-between" }}
             >
-              <Pressable
-                style={{ flexDirection: "row" }}
-                onPress={() => toggleTheme()}
-              >
-                <View style={styles.buttonContainer}>
-                  <Fontisto name="day-sunny" size={20} color="#fff" />
-                </View>
-                <ThemedText type="subtitle">Modo claro</ThemedText>
-              </Pressable>
+            <Pressable
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={toggleTheme}
+            >
+              <View style={styles.buttonContainer}>
+                {isDark ? (
+                  <Ionicons name="sunny" size={20} color="#fff" />
+                ) : (
+                  <Ionicons name="moon" size={20} color="#fff" />
+                )}
+              </View>
+
+              <ThemedText type="subtitle" style={{ marginLeft: 8, opacity: 0.7, }}>
+                {isDark ? "Modo claro" : "Modo escuro"}
+              </ThemedText>
+            </Pressable>
+
 
               <Pressable onPress={handlePress}>
-                <ThemedText type="subtitle">Alterar seus dados</ThemedText>
+                <ThemedText type="subtitle" style={{ opacity: 0.7, }}>Alterar seus dados</ThemedText>
               </Pressable>
             </View>
 
@@ -91,11 +107,11 @@ export default function SettingsModal({ ref, snapPoints }) {
                 width: "100%",
                 justifyContent: "center",
                 alignItems: "center",
-                marginTop: 20,
+                marginTop: 30,
               }}
               onPress={onLogout}
             >
-              <ThemedText type="title">Sair</ThemedText>
+              <ThemedText type="title" color={theme.title}>Sair</ThemedText>
             </Pressable>
           </View>
         </BottomSheetView>

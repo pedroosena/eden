@@ -29,6 +29,7 @@ import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
+import { LinearGradient } from "expo-linear-gradient";
 
 import perenual from "../../../../services/api";
 import { perenualKey } from "../../../../services/api";
@@ -53,13 +54,14 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const { user } = useAuth();
 
   const [data, setData] = useState([]);
-  const [plantData, setPlantData] = useState([null]);
-  const [selectedPlantId, setSelectedPlantId] = useState(1);
+  const [plantData, setPlantData] = useState(null);
+  const [selectedPlantId, setSelectedPlantId] = useState(null);
   const [search, setSearch] = useState("");
   const [step, setStep] = useState(null);
   const [currentTrail, setCurrentTrail] = useState("");
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [startTrailLoading, setStartTrailLoading] = useState(false);
 
   const [edibleFilter, setEdibleFilter] = useState(false);
   const [indoorFilter, setIndoorFilter] = useState(false);
@@ -79,12 +81,14 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   );
 
   function selectPlant(item) {
+    setPlantData(null); 
     setSelectedPlantId(item.id);
-    console.log(item.id);
+    console.log("Planta selecionada ID: ", item.id);
   }
 
   function closePlantDetails() {
     setSelectedPlantId(null);
+    setPlantData(null); // Limpa os dados ao fechar a visualização de detalhes
   }
 
   //buscar dados da pesquisa
@@ -123,7 +127,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
       console.log(selectedPlantId);
       setDetailLoading(true);
       const plant = await getPlant(selectedPlantId);
-      console.log(plant);
+      //console.log(plant);
 
       if (plant == null) {
         const response = await perenual
@@ -152,10 +156,14 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   //steps
   async function startTrail() {
+    if (startTrailLoading) return;
+
+    setStartTrailLoading(true)
     const trail = await createTrail(user?.id, plantData, 1);
     setCurrentTrail(trail.id);
 
     setStep(1);
+    setStartTrailLoading(false);
   }
 
   function onSubmitSteps() {
@@ -202,6 +210,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 onSubmit={onSubmitSteps}
                 data={plantData}
                 trailId={currentTrail}
+                theme={theme}
               />
             </View>
           </BottomSheetView>
@@ -222,6 +231,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
+        
         <View style={styles.container}>
           {selectedPlantId == null ? (
             <>
@@ -232,12 +242,12 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 Novo plantio
               </ThemedText>
 
-              <ThemedText type="subtitle">
-                Lorem Ipsum is simply dummy text
+              <ThemedText type="text">
+                Use o nome científico para mais precisão!
               </ThemedText>
 
               <View style={styles.searchContainer}>
-                <ThemedView type="foreground" style={styles.searchBarContainer}>
+                <ThemedView type="foreground" style={[styles.searchBarContainer, {backgroundColor: theme.foreground}]}>
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -299,6 +309,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                       { label: "Sombra total", value: "full_shade" },
                       { label: "-----", value: null },
                     ]}
+                    theme={theme}
                   />
 
                   <FilterPicker
@@ -311,6 +322,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                       { label: "Mínima", value: "minimum" },
                       { label: "-----", value: null },
                     ]}
+                    theme={theme}
                   />
                 </Popover>
               </View>
@@ -327,26 +339,40 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
               ) : (
-                <BottomSheetFlatList
-                  data={data}
-                  showsVerticalScrollIndicator={false}
-                  contentContainerStyle={{ paddingBottom: 180 }}
-                  renderItem={({ item }) => (
-                    <NewPlantItem
-                      data={item}
-                      onPress={() => selectPlant(item)}
-                    />
-                  )}
-                />
+                <View style={{marginBottom: 300, borderBottomWidth: data.length > 5 ? 1 : 0, borderColor: theme.foreground}}>
+                  <LinearGradient
+                    colors={[theme.background, "transparent"]}
+                    style={styles.topGradient}
+                    pointerEvents="none"
+                  />
+
+                  <BottomSheetFlatList
+                    data={data}
+                    showsVerticalScrollIndicator={false}
+                    extraData={theme}
+                    contentContainerStyle={{ paddingBottom: 50 }}
+                    renderItem={({ item }) => (
+                      <NewPlantItem
+                        data={item}
+                        onPress={() => selectPlant(item)}
+                        currentTheme={theme}
+                      />
+                    )}
+                  />
+                </View>
               )}
             </>
           ) : detailLoading ? (
+            <View style={{marginTop: 250}}>
             <ActivityIndicator size="large" color={theme.primary} />
+            </View>
           ) : (
             /* DETALHES DA PLANTA */ <PlantDetails
               data={plantData}
               onPress={startTrail}
               onClose={closePlantDetails}
+              loading={startTrailLoading}
+              theme={theme}
             />
           )}
         </View>

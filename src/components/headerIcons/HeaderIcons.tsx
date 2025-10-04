@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Image } from "react-native";
 
 import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./styles";
+import Icon from "../../../assets/icons";
 
 
 export default function HeaderIcons({ onPress }: { onPress: () => void}) {
@@ -12,12 +13,9 @@ export default function HeaderIcons({ onPress }: { onPress: () => void}) {
     <View style={styles.container}>
       <View style={styles.icons}>
         <TouchableOpacity onPress={onPress}>
-          <Image source={require("../../../assets/icons/settings-icon.png")} />
+          <Icon name="settings" color={theme.primary} />
         </TouchableOpacity>
-        <Image
-          style={styles.logo}
-          source={require("../../../assets/icons/green-logo.png")}
-        />
+        <Icon name="logo" color={theme.primary} />
       </View>
     </View>
   );

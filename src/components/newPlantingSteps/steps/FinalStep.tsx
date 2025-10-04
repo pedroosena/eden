@@ -5,15 +5,14 @@ import ThemedText from "../../themedComponents/ThemedText";
 
 import { FontAwesome5 } from "@expo/vector-icons";
 import { useTheme } from "../../../contexts/ThemeContext";
-export default function FinalStep({ choices, onBack, onNext }) {
-  const { theme } = useTheme();
+export default function FinalStep({ choices, onBack, onNext, theme }) {
   const { plantingType, sustainable } = choices;
 
   return (
     <View style={styles.container}>
       <View style={[styles.header, { borderColor: theme.foreground }]}>
         <View style={styles.titleContainer}>
-          <ThemedText type="title">Instruções</ThemedText>
+          <ThemedText type="title" color={theme.title}>Instruções</ThemedText>
           <View style={styles.nextButton}>
             <FontAwesome5 name="step-forward" size={10} color="#fff" />
           </View>
@@ -31,7 +30,7 @@ export default function FinalStep({ choices, onBack, onNext }) {
 
         <TouchableOpacity style={[styles.button]} onPress={onNext}>
           <ThemedText style={{ color: "#fff" }} type="text">
-            FInalizar
+            Finalizar
           </ThemedText>
         </TouchableOpacity>
       </View>

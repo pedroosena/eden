@@ -26,6 +26,14 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     marginBottom: 8,
   },
+   trailsGradient: {
+    position: 'absolute',
+    right: -10,
+    top: 0,
+    width: "100%",
+    height: "80%",
+    zIndex: 10
+  },
 });
 
 export default styles;

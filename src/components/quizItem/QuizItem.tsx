@@ -35,13 +35,14 @@ export const QuizItem: React.FC<Props> = ({ options, selected, onSelect }) => {
             ]}
             onPress={() => onSelect(opt.value)}
           >
-            <ThemedText
+            <ThemedText color={theme.title}
               style={[styles.optionTitle, isSelected && styles.selectedText, !opt.description && {fontSize: 12,}]}
             >
               {opt.label}
             </ThemedText>
             {opt.description && (
               <ThemedText
+              color={theme.title}
                 style={[
                   styles.optionDescription,
                   isSelected && styles.selectedText,
