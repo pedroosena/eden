@@ -60,9 +60,17 @@ export default function SignUp() {
     });
 
     if (error) {
-      Alert.alert("Erro", translateText(error.message, "EN", "PT"));
+      const translatedMessageArray = await translateText(
+        error.message,
+        "EN",
+        "PT"
+      );
+
       setLoading(false);
-      return;
+      const translatedMessage =
+        translatedMessageArray[0] || "Erro desconhecido ao fazer criar conta.";
+
+      Alert.alert("Erro", translatedMessage);
     }
 
     setLoading(false);

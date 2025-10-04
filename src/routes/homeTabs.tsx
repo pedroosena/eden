@@ -100,7 +100,6 @@ export default function HomeTabs() {
           name="Home"
           component={Home}
           options={{
-            // >>> OTIMIZAÇÃO CRÍTICA: Desmonta a tela quando ela não está em foco
             tabBarIcon: ({ focused }) => (
               <TabIcon
                 focused={focused}

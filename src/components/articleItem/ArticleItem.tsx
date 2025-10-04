@@ -7,7 +7,7 @@ import styles from "./styles";
 import ThemedView from "../themedComponents/ThemedView";
 import colors from "../../../constants/colors";
 
-const ArticleItem = ({ data, horizontal, onPress }) => {
+const ArticleItem = ({ data, onPress }) => {
   const { theme } = useTheme();
 
   const getColor = () => {
@@ -57,7 +57,6 @@ const ArticleItem = ({ data, horizontal, onPress }) => {
             color={getColor()}
             unfilledColor={getColor()}
             borderWidth={0}
-            height={horizontal ? 8 : 10}
             width={null}
           />
         </View>

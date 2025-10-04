@@ -47,6 +47,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
 
   const [expandPruning, setExpandPruning] = useState(false);
   const [expandSunlight, setExpandSunlight] = useState(false);
+  const [expandWatering, setExpandWatering] = useState(false);
 
   const { date: startedDate, time: startedTime } = formatDateTime(
     trail?.created_at
@@ -107,11 +108,14 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   }
 
   useEffect(() => {
+
     if (!data?.id) {
         setPlantInfo(null);
         setTrail(null);
         return;
     }
+
+    let isActive = 
 
     setLoading(true);
 
@@ -283,6 +287,14 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                 <View style={styles.line}></View>
 
                 <ThemedText color={theme.title} style={{marginBottom: 15}}>Guias de cuidado:</ThemedText>
+
+                <View style={styles.guideContainer}>
+                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandWatering(!expandWatering)}>
+                    <ThemedText  color={theme.title}>Rega</ThemedText>
+                    <MaterialIcons name={ expandWatering ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  </TouchableOpacity>
+                  {expandWatering && <ThemedText type="text">{trail?.care_guides.watering}</ThemedText> }
+                </View>  
 
                 <View style={styles.guideContainer}>
                   <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandPruning(!expandPruning)}>

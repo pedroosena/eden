@@ -8,7 +8,8 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import { translateText } from "../../../services/translateService";
 
-export default function NewPlantItem({ data, onPress, currentTheme }) {
+
+function NewPlantItem({ data, onPress, currentTheme }) {
   //const { theme } = useTheme();
   const theme = currentTheme;
 
@@ -79,3 +80,7 @@ export default function NewPlantItem({ data, onPress, currentTheme }) {
     </TouchableOpacity>
   );
 }
+
+
+
+export default React.memo(NewPlantItem)

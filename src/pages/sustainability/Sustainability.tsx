@@ -62,6 +62,8 @@ export default function Sustainability() {
 
   const navigation = useNavigation();
 
+  const [shouldHide, setShouldHide] = useState(false);
+
   const [selectedGenre, setSelectedGenre] = useState<string>("susteinability");
 
   const genres: Record<string, string> = {
@@ -198,6 +200,17 @@ export default function Sustainability() {
     }, [])
   );
 
+  useFocusEffect(() => {
+    setShouldHide(false);
+    return () => {
+      setShouldHide(true);
+    };
+  });
+
+  if (shouldHide) {
+    return null;
+  }
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
@@ -283,8 +296,16 @@ export default function Sustainability() {
               onPress={() =>
                 trails?.length > 0 && setExpandTrials(!expandTrials)
               }
+              style={{ paddingRight: 1 }}
             >
-              <FontAwesome6 name="expand" size={20} color={theme.title} />
+              <MotiView
+                animate={{
+                  scale: expandTrials ? 1.1 : 1,
+                }}
+                transition={{ type: "timing", duration: 150 }}
+              >
+                <FontAwesome6 name="expand" size={20} color={theme.title} />
+              </MotiView>
             </TouchableOpacity>
           </View>
           <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
@@ -301,15 +322,32 @@ export default function Sustainability() {
             </ThemedView>
           ) : expandTrials ? (
             <>
-              {trails.map((item, index) => (
-                <TrailItem
-                  key={index}
-                  data={item}
-                  horizontal={false}
-                  onPress={() => selectTrail(item)}
-                />
-              ))}
-              <ThemedText>Sua trilha chegou ao fim...</ThemedText>
+              <FlatList
+                data={trails}
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <TrailItem
+                      data={item}
+                      horizontal={false}
+                      onPress={() => selectTrail(item)}
+                    />
+                  </MotiView>
+                )}
+                scrollEnabled={false}
+                keyExtractor={(item) => String(item?.id)}
+              />
+              <ThemedText style={{ marginVertical: 10 }}>
+                Sua trilha chegou ao fim...
+              </ThemedText>
             </>
           ) : (
             <View>
@@ -328,18 +366,30 @@ export default function Sustainability() {
                 style={styles.trailsGradient}
                 pointerEvents="none"
               />
+
               <FlatList
                 data={trails}
-                renderItem={({ item }) => (
-                  <TrailItem
-                    data={item}
-                    horizontal={true}
-                    onPress={() => selectTrail(item)}
-                  />
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <TrailItem
+                      data={item}
+                      horizontal={true}
+                      onPress={() => selectTrail(item)}
+                    />
+                  </MotiView>
                 )}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                keyExtractor={(item) => String(item.id)}
+                keyExtractor={(item) => String(item?.id)}
               />
             </View>
           )}
@@ -363,8 +413,16 @@ export default function Sustainability() {
             <ThemedText type="title">Artigos e Tutoriais</ThemedText>
             <TouchableOpacity
               onPress={() => setExpandArticles(!expandArticles)}
+              style={{ paddingRight: 1 }}
             >
-              <FontAwesome6 name="expand" size={20} color={theme.title} />
+              <MotiView
+                animate={{
+                  scale: expandArticles ? 1.1 : 1,
+                }}
+                transition={{ type: "timing", duration: 150 }}
+              >
+                <FontAwesome6 name="expand" size={20} color={theme.title} />
+              </MotiView>
             </TouchableOpacity>
           </View>
 
@@ -419,31 +477,62 @@ export default function Sustainability() {
           </ScrollView>
 
           {expandArticles ? (
+            <>
+              <FlatList
+                data={articles}
+                keyExtractor={(item, index) =>
+                  item.id?.toString() || `article-${index}`
+                }
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <ArticleItem
+                      data={item}
+                      onPress={() => handlePresentArticleModal(item)}
+                    />
+                  </MotiView>
+                )}
+                scrollEnabled={false}
+                contentContainerStyle={{ marginBottom: 20 }}
+              />
+              <ThemedText style={{ marginTop: 10 }}>
+                Você chegou ao fim...
+              </ThemedText>
+            </>
+          ) : (
             <FlatList
-              data={articles}
+              data={articles.slice(0, 3)}
               keyExtractor={(item, index) =>
                 item.id?.toString() || `article-${index}`
               }
-              renderItem={({ item }) => (
-                <ArticleItem
-                  data={item}
-                  onPress={() => handlePresentArticleModal(item)}
-                />
+              renderItem={({ item, index }) => (
+                <MotiView
+                  key={item?.id}
+                  from={{ opacity: 0, translateY: 10 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: 300,
+                    delay: index * 80,
+                  }}
+                >
+                  <ArticleItem
+                    data={item}
+                    onPress={() => handlePresentArticleModal(item)}
+                  />
+                </MotiView>
               )}
               scrollEnabled={false}
               contentContainerStyle={{ marginBottom: 20 }}
             />
-          ) : (
-            articles
-              .slice(0, 3)
-              .map((item, index) => (
-                <ArticleItem
-                  key={index}
-                  data={item}
-                  onPress={() => handlePresentArticleModal(item)}
-                  horizontal={undefined}
-                />
-              ))
           )}
         </MotiView>
       </ScrollView>

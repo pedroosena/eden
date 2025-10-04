@@ -15,6 +15,7 @@ import {
   Button,
   Alert,
   RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 
@@ -52,6 +53,8 @@ export default function Plants() {
 
   const navigation = useNavigation();
 
+  const [shouldHide, setShouldHide] = useState(false);
+
   const [expandTrials, setExpandTrials] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -67,6 +70,7 @@ export default function Plants() {
 
   const [selectedPlant, setSelectedPlant] = useState(null);
   const [suggestedPlants, setSuggestedPlants] = useState(null);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
 
   const [articles, setArticles] = useState([]);
   const [expandArticles, setExpandArticles] = useState(false);
@@ -131,6 +135,8 @@ export default function Plants() {
   async function fetchSuggestedPlants() {
     if (!user?.id) return;
 
+    setSuggestionsLoading(true);
+
     const result = await getSuggestedPlants(user?.id);
 
     let plantsTemp = [];
@@ -141,6 +147,7 @@ export default function Plants() {
     }
 
     setSuggestedPlants(plantsTemp);
+    setSuggestionsLoading(false);
   }
 
   async function fetchArticles() {
@@ -173,6 +180,17 @@ export default function Plants() {
       return () => {};
     }, [])
   );
+
+  useFocusEffect(() => {
+    setShouldHide(false);
+    return () => {
+      setShouldHide(true);
+    };
+  });
+
+  if (shouldHide) {
+    return null;
+  }
 
   return (
     <ThemedView>
@@ -244,49 +262,158 @@ export default function Plants() {
         </MotiView>
 
         <AutoTooltip key={`${tooltipKey}-0`} message="Expandir plantas" />
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Suas plantas</ThemedText>
 
-          <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
-            {expandTrials ? (
-              <MaterialIcons name="expand-less" size={30} color={theme.title} />
-            ) : (
-              <MaterialIcons name="expand-more" size={30} color={theme.title} />
-            )}
-          </TouchableOpacity>
-        </View>
-        <View style={styles.titleContainer}>
-          <ThemedText type="subtitle">Regar</ThemedText>
-          <ThemedText type="subtitle">Nome da Planta </ThemedText>
-        </View>
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 200, // Atraso para aparecer depois da barra de pesquisa
+          }}
+        >
+          <View style={styles.titleContainer}>
+            <ThemedText type="title">Suas plantas</ThemedText>
 
-        {expandTrials ? (
-          <>
-            {trails?.map((data, index) => (
-              <PlantItem
-                index={index}
-                item={data}
-                data={data}
-                key={index}
-                onChange={() => {}}
+            <TouchableOpacity onPress={() => setExpandTrials(!expandTrials)}>
+              {expandTrials ? (
+                <MaterialIcons
+                  name="expand-less"
+                  size={30}
+                  color={theme.title}
+                />
+              ) : (
+                <MaterialIcons
+                  name="expand-more"
+                  size={30}
+                  color={theme.title}
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+          <View style={styles.titleContainer}>
+            <ThemedText type="subtitle">Regar</ThemedText>
+            <ThemedText type="subtitle">Nome da Planta </ThemedText>
+          </View>
+
+          {expandTrials ? (
+            <>
+              {trails?.map((data, index) => (
+                <MotiView
+                  key={data?.id}
+                  from={{ opacity: 0, translateY: 10 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: 300,
+                    delay: index * 80,
+                  }}
+                >
+                  <PlantItem
+                    index={index}
+                    item={data}
+                    data={data}
+                    key={index}
+                    onChange={() => {}}
+                  />
+                </MotiView>
+              ))}
+
+              <ThemedText style={{ marginVertical: 10 }}>
+                Suas plantas chegeram ao fim...
+              </ThemedText>
+            </>
+          ) : (
+            <>
+              {trails?.slice(0, 3).map((data, index) => (
+                <MotiView
+                  key={data?.id}
+                  from={{ opacity: 0, translateY: 10 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: 300,
+                    delay: index * 80,
+                  }}
+                >
+                  <PlantItem
+                    key={index}
+                    index={index}
+                    item={data}
+                    data={data}
+                    onChange={() => {}}
+                  />
+                </MotiView>
+              ))}
+            </>
+          )}
+        </MotiView>
+
+        <MotiView
+          from={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "timing",
+            duration: 500,
+            delay: 300, // Atraso para aparecer depois das trilhas
+          }}
+        >
+          <View style={[styles.titleContainer, { marginTop: 15 }]}>
+            <ThemedText type="title">Recomendações de plantio</ThemedText>
+          </View>
+          {suggestionsLoading ? (
+            <View style={styles.suggestionsPlaceholderContainer}>
+              <ActivityIndicator size={20} color={theme.primary} />
+            </View>
+          ) : (
+            <View>
+              <LinearGradient
+                // Background Linear Gradient
+                colors={[
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  "transparent",
+                  theme.background,
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.trailsGradient}
+                pointerEvents="none"
               />
-            ))}
-
-            <ThemedText>Suas plantas chegeram ao fim...</ThemedText>
-          </>
-        ) : (
-          <>
-            {trails?.slice(0, 3).map((data, index) => (
-              <PlantItem
-                key={index}
-                index={index}
-                item={data}
-                data={data}
-                onChange={() => {}}
+              <FlatList
+                data={suggestedPlants}
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <SuggestedPlantItem
+                      data={item}
+                      onPress={() => selectPlant(item)} // chama função da tela
+                    />
+                  </MotiView>
+                )}
+                horizontal={true}
+                showsHorizontalScrollIndicator={false}
+                keyExtractor={(item) => String(item?.id)}
               />
-            ))}
-          </>
-        )}
+            </View>
+          )}
+        </MotiView>
+
+        <AutoTooltip
+          key={`${tooltipKey}-1`}
+          message="Expandir artigos"
+          top={580}
+        />
 
         <MotiView
           from={{ opacity: 0, scale: 0.98 }}
@@ -297,69 +424,81 @@ export default function Plants() {
             delay: 400, // Atraso para aparecer depois dos lembretes
           }}
         >
-          <View style={[styles.titleContainer, { marginTop: 15 }]}>
-            <ThemedText type="title">Recomendações de plantio</ThemedText>
+          <View style={styles.titleContainer}>
+            <ThemedText type="title">Artigos e Tutoriais</ThemedText>
+            <TouchableOpacity
+              onPress={() => setExpandArticles(!expandArticles)}
+              style={{ paddingRight: 1 }}
+            >
+              <MotiView
+                animate={{
+                  scale: expandArticles ? 1.1 : 1,
+                }}
+                transition={{ type: "timing", duration: 150 }}
+              >
+                <FontAwesome6 name="expand" size={20} color={theme.title} />
+              </MotiView>
+            </TouchableOpacity>
           </View>
-
-          <View>
-            <LinearGradient
-              // Background Linear Gradient
-              colors={[
-                "transparent",
-                "transparent",
-                "transparent",
-                "transparent",
-                "transparent",
-                theme.background,
-              ]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.trailsGradient}
-              pointerEvents="none"
-            />
-            <FlatList
-              data={suggestedPlants}
-              renderItem={({ item }) => (
-                <SuggestedPlantItem
-                  data={item}
-                  onPress={() => selectPlant(item)} // chama função da tela
-                />
-              )}
-              horizontal={true}
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(item) => String(item?.id)}
-            />
-          </View>
-        </MotiView>
-
-        <AutoTooltip
-          key={`${tooltipKey}-1`}
-          message="Expandir artigos"
-          top={580}
-        />
-        <View style={styles.titleContainer}>
-          <ThemedText type="title">Artigos e Tutoriais</ThemedText>
-          <TouchableOpacity onPress={() => setExpandArticles(!expandArticles)}>
-            <FontAwesome6 name="expand" size={20} color={theme.title} />
-          </TouchableOpacity>
-        </View>
-        {expandArticles
-          ? articles.map((item, index) => (
-              <ArticleItem
-                key={index}
-                data={item}
-                onPress={() => handlePresentArticleModal(item)}
+          {expandArticles ? (
+            <>
+              <FlatList
+                data={articles}
+                keyExtractor={(item, index) =>
+                  item.id?.toString() || `article-${index}`
+                }
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <ArticleItem
+                      data={item}
+                      onPress={() => handlePresentArticleModal(item)}
+                    />
+                  </MotiView>
+                )}
+                scrollEnabled={false}
+                contentContainerStyle={{ marginBottom: 20 }}
               />
-            ))
-          : articles
-              .slice(0, 4)
-              .map((item, index) => (
-                <ArticleItem
-                  key={index}
-                  data={item}
-                  onPress={() => handlePresentArticleModal(item)}
-                />
-              ))}
+              <ThemedText style={{ marginTop: 10 }}>
+                Você chegou ao fim...
+              </ThemedText>
+            </>
+          ) : (
+            <FlatList
+              data={articles.slice(0, 3)}
+              keyExtractor={(item, index) =>
+                item.id?.toString() || `article-${index}`
+              }
+              renderItem={({ item, index }) => (
+                <MotiView
+                  key={item?.id}
+                  from={{ opacity: 0, translateY: 10 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: 300,
+                    delay: index * 80,
+                  }}
+                >
+                  <ArticleItem
+                    data={item}
+                    onPress={() => handlePresentArticleModal(item)}
+                  />
+                </MotiView>
+              )}
+              scrollEnabled={false}
+              contentContainerStyle={{ marginBottom: 20 }}
+            />
+          )}
+        </MotiView>
       </ScrollView>
     </ThemedView>
   );

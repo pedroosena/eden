@@ -8,12 +8,9 @@ import React, {
 
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   FlatList,
-  Button,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
@@ -29,9 +26,8 @@ import { FontAwesome6, Entypo } from "@expo/vector-icons";
 import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
-import { MotiText, MotiView } from "moti";
+import { MotiView } from "moti";
 
-import { getTrilhas, getLembretes } from "../../../dbTemp";
 import ReminderItem from "../../components/reminderItem/ReminderItem";
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
@@ -44,14 +40,12 @@ import ReminderModal from "../../components/modals/reminderModal/ReminderModal";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
 import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 
-import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import Popover, { PopoverPlacement } from "react-native-popover-view";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Tooltip from "../../components/tooltip/Tooltip";
 
 export default function Home() {
   const { theme } = useTheme();
@@ -59,6 +53,7 @@ export default function Home() {
   const navigation = useNavigation();
 
   const insets = useSafeAreaInsets();
+  const [shouldHide, setShouldHide] = useState(false);
   const [tooltipKey, setTooltipKey] = useState(0);
 
   const [trails, setTrails] = useState([]);
@@ -221,6 +216,17 @@ export default function Home() {
     }, [])
   );
 
+  useFocusEffect(() => {
+    setShouldHide(false);
+    return () => {
+      setShouldHide(true);
+    };
+  });
+
+  if (shouldHide) {
+    return null;
+  }
+
   return (
     <ThemedView>
       <SettingsModal ref={settingsModalRef} snapPoints={settingsSnapPoints} />
@@ -307,8 +313,16 @@ export default function Home() {
               onPress={() =>
                 trails?.length > 0 && setExpandTrials(!expandTrials)
               }
+              style={{ paddingRight: 1 }}
             >
-              <FontAwesome6 name="expand" size={20} color={theme.title} />
+              <MotiView
+                animate={{
+                  scale: expandTrials ? 1.1 : 1,
+                }}
+                transition={{ type: "timing", duration: 150 }}
+              >
+                <FontAwesome6 name="expand" size={20} color={theme.title} />
+              </MotiView>
             </TouchableOpacity>
           </View>
           <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
@@ -325,15 +339,32 @@ export default function Home() {
             </ThemedView>
           ) : expandTrials ? (
             <>
-              {trails.map((item, index) => (
-                <TrailItem
-                  key={index}
-                  data={item}
-                  horizontal={false}
-                  onPress={() => selectTrail(item)}
-                />
-              ))}
-              <ThemedText>Sua trilha chegou ao fim...</ThemedText>
+              <FlatList
+                data={trails}
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <TrailItem
+                      data={item}
+                      horizontal={false}
+                      onPress={() => selectTrail(item)}
+                    />
+                  </MotiView>
+                )}
+                scrollEnabled={false}
+                keyExtractor={(item) => String(item?.id)}
+              />
+              <ThemedText style={{ marginVertical: 10 }}>
+                Sua trilha chegou ao fim...
+              </ThemedText>
             </>
           ) : (
             <View>
@@ -355,12 +386,23 @@ export default function Home() {
 
               <FlatList
                 data={trails}
-                renderItem={({ item }) => (
-                  <TrailItem
-                    data={item}
-                    horizontal={true}
-                    onPress={() => selectTrail(item)}
-                  />
+                renderItem={({ item, index }) => (
+                  <MotiView
+                    key={item?.id}
+                    from={{ opacity: 0, translateY: 10 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{
+                      type: "timing",
+                      duration: 300,
+                      delay: index * 80,
+                    }}
+                  >
+                    <TrailItem
+                      data={item}
+                      horizontal={true}
+                      onPress={() => selectTrail(item)}
+                    />
+                  </MotiView>
                 )}
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -512,15 +554,31 @@ export default function Home() {
               <ThemedText>Sem lembretes por enquanto!</ThemedText>
             </ThemedView>
           ) : (
-            filteredReminders?.map((item, index) => (
-              <ReminderItem
-                key={index}
-                item={item}
-                index={index}
-                priority={calculateReminderPriority(item.date)}
-                onPress={() => selectReminder(item)}
-              />
-            ))
+            <FlatList
+              data={filteredReminders}
+              scrollEnabled={false}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item, index }) => (
+                <MotiView
+                  key={item?.id}
+                  from={{ opacity: 0, translateY: 10 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: 300,
+                    delay: index * 80,
+                  }}
+                >
+                  <ReminderItem
+                    key={index}
+                    item={item}
+                    index={index}
+                    priority={calculateReminderPriority(item.date)}
+                    onPress={() => selectReminder(item)}
+                  />
+                </MotiView>
+              )}
+            />
           )}
         </MotiView>
 
@@ -554,11 +612,22 @@ export default function Home() {
             />
             <FlatList
               data={suggestedPlants}
-              renderItem={({ item }) => (
-                <SuggestedPlantItem
-                  data={item}
-                  onPress={() => selectPlant(item)} // chama função da tela
-                />
+              renderItem={({ item, index }) => (
+                <MotiView
+                  key={item?.id}
+                  from={{ opacity: 0, translateY: 10 }}
+                  animate={{ opacity: 1, translateY: 0 }}
+                  transition={{
+                    type: "timing",
+                    duration: 300,
+                    delay: index * 80,
+                  }}
+                >
+                  <SuggestedPlantItem
+                    data={item}
+                    onPress={() => selectPlant(item)} // chama função da tela
+                  />
+                </MotiView>
               )}
               horizontal={true}
               showsHorizontalScrollIndicator={false}

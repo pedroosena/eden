@@ -36,6 +36,7 @@ function TrailItem({ data, horizontal, onPress }) {
 
   return (
     <TouchableOpacity onPress={onPress}>
+      
       <ThemedView
         type="foreground"
         style={
