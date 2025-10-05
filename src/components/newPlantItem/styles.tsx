@@ -7,6 +7,14 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
     borderBottomRightRadius: 20,
   },
+  loadingContainer: {
+    marginBottom: 15,
+    justifyContent: "center",
+    alignItems: "center",
+    height: 90,
+    borderTopLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
   image: {
     height: 95,
     width: 95,
@@ -16,8 +24,10 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 0,
   },
   infoContainer: {
-    marginLeft: 10,
+    paddingHorizontal: 8,
     marginTop: 5,
+    width: "100%",
+    flexShrink: 1,
   },
 });
 export default styles;

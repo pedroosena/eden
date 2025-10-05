@@ -4,7 +4,7 @@ import { getTrail, updateTrail } from "../../services/trailService";
 export function convertWateringBenchmark(value): number | null{
     
   console.log(value)
-  if (!value) return null;
+  if (!value) return 7;
 
 
   if (Array.isArray(value)) {
@@ -29,15 +29,15 @@ export async function updateWatering(trailId, reminderId = null) {
   const nextWatering = new Date(now);
   nextWatering.setDate(now.getDate() + trail?.watering_frequency);
 
-  console.log(nextWatering)
+  console.log("Proxima rega: " + nextWatering)
 
   await updateTrail(trailId, {
     last_watering: new Date().toISOString(),
     next_watering: nextWatering.toISOString(),
   })  
 
-  deleteReminder(reminderId);
+  await deleteReminder(reminderId);
 
-  createReminder(trail?.user_id, trailId, trail.plant_id, nextWatering.toISOString(), "watering");
+  await createReminder(trail?.user_id, trailId, trail.plant_id, nextWatering.toISOString(), "watering");
 
 }

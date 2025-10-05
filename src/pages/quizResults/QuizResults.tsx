@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
 import React, {
   useCallback,
   useEffect,
@@ -82,7 +82,7 @@ export default function QuizResults() {
       <FlatList
         data={plants}
         renderItem={({ item }) => (
-          <NewPlantItem data={item} onPress={() => selectPlant(item)} />
+          <NewPlantItem data={item} onPress={() => selectPlant(item)} currentTheme={theme} />
         )}
         showsVerticalScrollIndicator={false}
         keyExtractor={(item) => String(item?.id)}

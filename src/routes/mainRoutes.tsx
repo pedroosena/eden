@@ -19,7 +19,7 @@ export default function MainRoutes() {
     async function fetchSuggestedPlants() {
       if (!user?.id) return;
 
-      const result = await getSuggestedPlants(user.id);
+      const result = await getSuggestedPlants(user?.id);
       console.log("sugestions", result); // aqui você vê se deu certo
 
       if (result.length == 0) {

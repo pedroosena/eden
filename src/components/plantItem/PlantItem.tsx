@@ -1,8 +1,6 @@
 import { View, Text } from "react-native";
 import React, { useEffect, useState } from "react";
 
-import { Feather } from "@expo/vector-icons";
-
 import ThemedText from "../themedComponents/ThemedText";
 
 import styles from "./styles";
@@ -40,15 +38,21 @@ export default function PlantItem({ index, item, data, onChange }) {
   }, []);
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.dateContainer, {borderColor: theme.foreground}]}>
+    <View
+      style={styles.container}
+    >
+      <View style={[styles.dateContainer, { borderColor: theme.foreground }]}>
         <ThemedText>
           {wateringTime ? wateringTime.substring(0, 5) : ""}
         </ThemedText>
       </View>
 
       <View
-        style={index === 0 ? [styles.firstItemContainer, {backgroundColor: getColor()}] : styles.curvedContainer}
+        style={
+          index === 0
+            ? [styles.firstItemContainer, { backgroundColor: getColor() }]
+            : styles.curvedContainer
+        }
       >
         {index != 0 && (
           <CardBackground
@@ -71,42 +75,3 @@ export default function PlantItem({ index, item, data, onChange }) {
     </View>
   );
 }
-/*
-  return (
-    <View
-      style={{
-        flexDirection: "row",
-        justifyContent: "space-between",
-        width: "95%",
-        alignSelf: "center",
-      }}
-    >
-      <ThemedText style={{ width: "30%", textAlign: "center" }}>
-        {wateringTime ? wateringTime.substring(0, 5) : ""}
-      </ThemedText>
-      <View style={index === 0 ? styles.firstItemContainer : styles.container}>
-        {index != 0 && (
-          <CardBackground
-            width="100%"
-            height={87}
-            style={{ position: "absolute", left: 0, top: -14 }}
-          />
-        )}
-
-        <View style={[styles.content]}>
-          <View style={{ flexDirection: "row" }}>
-            <View style={styles.descriptionContainer}>
-              <ThemedText type="text" style={styles.title}>
-                {plant?.pt_name ? plant?.pt_name : plant?.common_name}
-              </ThemedText>
-              <ThemedText style={styles.priority}>
-                {plant?.scientific_name}
-              </ThemedText>
-            </View>
-          </View>
-        </View>
-      </View>
-    </View>
-  );
-}
-*/

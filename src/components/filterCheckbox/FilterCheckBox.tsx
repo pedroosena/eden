@@ -1,4 +1,4 @@
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import React from "react";
 
 import BouncyCheckbox from "react-native-bouncy-checkbox";
@@ -20,7 +20,7 @@ export default function FilterCheckBox({ isChecked, setChecked, text }) {
         useBuiltInState={false}
         innerIconStyle={{borderRadius: 4}}
         iconStyle={{borderRadius: 4}}
-        onPress={(checked: boolean) => {
+        onPress={() => {
           setChecked();
         }}
       />

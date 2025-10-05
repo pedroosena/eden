@@ -1,16 +1,10 @@
 import {
   View,
-  Text,
-  Pressable,
-  Alert,
-  Touchable,
-  TouchableOpacity,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback } from "react";
 
 import {
   BottomSheetModal,
-  BottomSheetView,
   BottomSheetBackdrop,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
@@ -18,23 +12,16 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
-import {
-  getTrail,
-  updateTrail,
-  updateTrailStep,
-} from "../../../../services/trailService";
-import { getPlant } from "../../../../services/plantService";
-import { daysDifference, formatDateTime } from "../../../utils/date";
-import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
+
 import { Image } from "expo-image";
-import { ScrollView } from "react-native-gesture-handler";
+
 import colors from "../../../../constants/colors";
 
 export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
 
 
   const { theme } = useTheme();
-  const [loading, setLoading] = useState(false);
+ 
 
   const getColor = () => {
     switch (data?.type) {
@@ -71,7 +58,7 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
       backgroundStyle={{ backgroundColor: theme.background }}
       onDismiss={onDismiss}
     >
-      <BottomSheetScrollView style={styles.container}>
+      <BottomSheetScrollView contentContainerStyle={styles.container}>
         {/* Título e subtítulo */}
         <ThemedText type="title" style={{ color: getColor() }}>{data?.title}</ThemedText>
         <ThemedText type="subtitle" style={{ color: getColor() }}>{data?.subtitle}</ThemedText>

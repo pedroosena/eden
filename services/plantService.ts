@@ -130,13 +130,16 @@ export async function getSuggestedPlants(userId) {
       .from("suggested_plants")
       .select()
       .eq("user_id", userId)
-      .single();
+   
 
     if (error) {
       return { success: false, msg: error.message };
     }
 
-    return data;
+
+    if (data.length > 0) return data[0];
+    else return data
+    
   } catch (error) {
     console.log("erro", error);
     return { success: false, msg: error.message };

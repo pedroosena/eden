@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React from "react";
 import { Text, TextProps, StyleProp, TextStyle } from "react-native";
 import { useTheme } from "../../contexts/ThemeContext";
 

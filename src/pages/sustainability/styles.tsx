@@ -9,7 +9,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginBottom: 25,
-    alignItems: 'center',
+    alignItems: "center",
   },
   title: {
     fontFamily: "Lexend-Bold",
@@ -25,25 +25,32 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 20,
   },
 
-
   genreSelected: {
     padding: 10,
     backgroundColor: colors.green,
     borderBottomRightRadius: 20,
     borderTopLeftRadius: 20,
   },
-  genreSelectedText:{
+  genreSelectedText: {
     fontFamily: "Lexend-Bold",
     color: "#fff",
     fontSize: 11.5,
   },
   trailPlaceholderContainer: {
-        height: 80,
-        justifyContent: "center",
-        alignItems: "center",
-        marginTop: -10,
-        marginBottom: 10,
-    }
+    height: 80,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: -10,
+    marginBottom: 10,
+  },
+  trailsGradient: {
+    position: "absolute",
+    right: -10,
+    top: 0,
+    width: "100%",
+    height: "80%",
+    zIndex: 10,
+  },
 });
 
 export default styles;

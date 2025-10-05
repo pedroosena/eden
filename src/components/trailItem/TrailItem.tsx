@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import React, { useEffect, useState } from "react";
 import * as Progress from "react-native-progress";
 
@@ -36,6 +36,7 @@ function TrailItem({ data, horizontal, onPress }) {
 
   return (
     <TouchableOpacity onPress={onPress}>
+      
       <ThemedView
         type="foreground"
         style={
@@ -74,7 +75,7 @@ function TrailItem({ data, horizontal, onPress }) {
               { fontSize: horizontal ? 10 : 13, color: getColor() },
             ]}
           >
-            {(data?.step / 6).toFixed(0) * 100}%
+            {(data?.step / 6).toFixed(2) * 100}%
           </ThemedText>
         </View>
       </ThemedView>

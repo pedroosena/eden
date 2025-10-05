@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-end",
   },
   plantList: {
-    height: "63%",
+    height: "70%",
     flexGrow: 0,
     marginBottom: 20,
   },

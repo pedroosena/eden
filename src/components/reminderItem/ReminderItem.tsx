@@ -1,18 +1,19 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import React, { useEffect, useState } from "react";
 
 import ThemedText from "../themedComponents/ThemedText";
 
-import { MaterialIcons, Feather } from "@expo/vector-icons";
+import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 import styles from "./styles";
 import CardBackground from "../../../assets/svg/CardBackground";
 
 import { getPlant } from "../../../services/plantService";
-import { daysDifference, formatDateTime } from "../../utils/date";
+import { daysDifference } from "../../utils/date";
 import colors from "../../../constants/colors";
 
 export default function ReminderItem({ item, index, onPress, priority }) {
   const [plantData, setPlantData] = useState({});
+  const [showReminder, setShowReminder] = useState(true);
 
   const backgroundColors = {
     High: colors.brown,
@@ -26,7 +27,7 @@ export default function ReminderItem({ item, index, onPress, priority }) {
     Low: "Baixa",
   };
 
-  const date = daysDifference(item.date);
+  const dateDiff = daysDifference(item.date);
 
   function formatDate(date: number): string {
     if (date === 0) {
@@ -50,6 +51,18 @@ export default function ReminderItem({ item, index, onPress, priority }) {
     fetchData();
   }, []);
 
+  if (!showReminder) return null;
+
+  const title =
+    item.type === "watering"
+      ? `Regar ${plantData?.pt_name || plantData?.common_name || ""}`
+      : `Podar ${plantData?.pt_name || plantData?.common_name || ""}`;
+
+  const dateLabel =
+    item.type === "pruning"
+      ? "Clique para ver mais informações"
+      : "Para: " + formatDate(dateDiff);
+
   return (
     <View
       style={
@@ -72,19 +85,24 @@ export default function ReminderItem({ item, index, onPress, priority }) {
 
       <TouchableOpacity onPress={onPress} style={[styles.content]}>
         <View style={{ flexDirection: "row" }}>
-          <MaterialIcons name="water-drop" size={28} color="#fff" />
+          {item.type == "watering" ? (
+            <MaterialIcons name="water-drop" size={28} color="#fff" />
+          ) : (
+            <Ionicons name="cut" size={28} color="#fff" />
+          )}
 
           <View style={styles.descriptionContainer}>
             <ThemedText type="text" style={styles.title}>
-              {item.type == "watering" && "Regar " + plantData?.pt_name
-                ? plantData?.pt_name
-                : plantData.common_name}
+              {title}
+            </ThemedText>
+            {item.type == "watering"}
+            <ThemedText type="text" style={styles.priority}>
+              {item.type == "watering"
+                ? "Prioridade: " + translatedPriority[priority]
+                : "Durante esse mês"}
             </ThemedText>
             <ThemedText type="text" style={styles.priority}>
-              Prioridade: {translatedPriority[priority]}
-            </ThemedText>
-            <ThemedText type="text" style={styles.priority}>
-              Para: {formatDate(date)}
+              {dateLabel}
             </ThemedText>
           </View>
         </View>

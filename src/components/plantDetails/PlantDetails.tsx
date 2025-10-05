@@ -1,4 +1,10 @@
-import { View, Text, TouchableOpacity, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Pressable,
+  ActivityIndicator,
+} from "react-native";
 import React, { useEffect, useState } from "react";
 
 import ThemedText from "../themedComponents/ThemedText";
@@ -6,40 +12,50 @@ import ThemedText from "../themedComponents/ThemedText";
 import { useFocusEffect } from "@react-navigation/native";
 
 import styles from "./styles";
-import { useTheme } from "../../contexts/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
 import { translateText } from "../../../services/translateService";
 
 import PlantInfo from "../plantInfo/PlantInfo";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
-import { getPlant } from "../../../services/plantService";
 
-export default function PlantDetails({ data, onPress, onClose }) {
-  const { theme } = useTheme();
-
+export default function PlantDetails({
+  data,
+  onPress,
+  onClose,
+  loading,
+  theme,
+}) {
   const [translated, setTranslated] = useState(null);
-  const [plant, setPlant] = useState();
+  const [detailsLoading, setDetailLoading] = useState(false);
 
   useEffect(() => {
-    async function fetchData() {
-      const response = await getPlant(data.id);
-      setPlant(response);
-      console.log(response);
+    if (!data || !data.id) {
+      setTranslated(null);
+      return;
+    }
+    setTranslated(null);
+
+    async function translateDetails() {
+      console.log("Iniciando tradução para ID:", data.id);
+      setDetailLoading(true);
 
       const fieldsToTranslate = {
-        watering_frequency: response?.watering_frequency,
-        sunlight: response?.sunlight?.join(", "),
-        pruning_month: response?.pruning_month?.join(", "),
-        harvest_season: response?.harvest_season,
-        harvest_method: response?.harvest_method,
-        growth_rate: response?.growth_rate,
-        soil: response?.soil
+        watering_frequency: data?.watering_frequency,
+        sunlight: data?.sunlight?.join(", "),
+        pruning_month: data?.pruning_month?.join(", "),
+        harvest_season: data?.harvest_season,
+        harvest_method: data?.harvest_method,
+        growth_rate: data?.growth_rate,
+        soil: data?.soil,
+        maintenance: data?.maintenance
       };
 
-      const translatedFields: any = {};
+      const translatedFields = {};
 
       for (const [key, value] of Object.entries(fieldsToTranslate)) {
+        if (data.id !== data?.id) break;
+
         if (value !== null && value !== undefined && value !== "") {
           try {
             const result = await translateText(value, "en", "pt");
@@ -52,36 +68,43 @@ export default function PlantDetails({ data, onPress, onClose }) {
       }
 
       setTranslated(translatedFields);
+      setDetailLoading(false);
     }
-    fetchData();
-  }, []);
+    translateDetails();
+  }, [data?.id]);
 
-  if (data == null /*|| !translated*/) {
+  if (data == null || data.id === undefined) {
+    // O modal deve estar controlando o ActivityIndicator se os dados ainda não chegaram.
     return <Text>carregando</Text>;
   }
 
+  if (loading) {
+    return (
+      <View style={{ marginTop: 250 }}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
   return (
-    <View
-      style={{
-        width: "95%",
-        alignSelf: "center",
-      }}
-    >
+    <View>
       <BottomSheetScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 50 }}
+        contentContainerStyle={{ paddingBottom: 100 }}
         focusHook={useFocusEffect}
         nestedScrollEnabled
       >
         <View style={styles.header}>
           <Pressable onPress={onClose}>
-            <Ionicons name="arrow-back" size={35} color={theme.primary} />
+            <Ionicons name="arrow-back" size={35} color={theme?.title} />
           </Pressable>
           <View style={styles.titleContainer}>
-            <ThemedText type="title" style={styles.title}>
-              {plant?.pt_name ? plant?.pt_name : data?.common_name}
+            <ThemedText type="title" style={styles.title} color={theme?.title}>
+              {data?.pt_name ? data?.pt_name : data?.common_name}
             </ThemedText>
-            <ThemedText type="text">{data?.scientific_name}</ThemedText>
+            <ThemedText type="text" color={theme.subTitle}>
+              {data?.scientific_name}
+            </ThemedText>
           </View>
         </View>
 
@@ -98,47 +121,103 @@ export default function PlantDetails({ data, onPress, onClose }) {
           type="text"
           style={{ textAlign: "justify", marginBottom: 30 }}
         >
-          {plant?.pt_description ? plant?.pt_description : data?.description}
+          {data?.pt_description ? data?.pt_description : data?.description}
         </ThemedText>
 
-        <ThemedText type="title">Detalhes</ThemedText>
+        <ThemedText type="title" color={theme.title}>
+          Detalhes
+        </ThemedText>
 
-        <PlantInfo title={"Rega"} info={translated?.watering_frequency || data?.watering_frequency} />
-        <PlantInfo title={"Luz solar"} info={translated?.sunlight || data?.sunlight?.join(", ")} />
-        <PlantInfo
-          title={"Mês de poda"}
-          info={translated?.pruning_month || data?.pruning_month?.join(", ")}
-        />
-        <PlantInfo title={"Quantidade de poda"} info={data?.pruning_count} />
-        <PlantInfo title={"Flores"} info={String(data?.flowers)} />
-        {data?.soil?.length > 0 && (
-          <PlantInfo title={"Solo"} info={translated?.soil || data?.soil} />
+        {detailsLoading ? (
+          <ActivityIndicator size="large" color={theme.primary}  style={{marginTop: 50, marginBottom: 400}}/>
+        ) : (
+          <>
+            <PlantInfo
+              title={"Rega"}
+              info={translated?.watering_frequency || data?.watering_frequency}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Luz solar"}
+              info={translated?.sunlight || data?.sunlight?.join(", ")}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Mês de poda"}
+              info={
+                translated?.pruning_month || data?.pruning_month?.join(", ")
+              }
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Quantidade de poda"}
+              info={data?.pruning_count}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Flores"}
+              info={String(data?.flowers)}
+              theme={theme}
+            />
+            {data?.soil?.length > 0 && (
+              <PlantInfo
+                title={"Solo"}
+                info={translated?.soil || data?.soil}
+                theme={theme}
+              />
+            )}
+            <PlantInfo
+              title={"Frutas"}
+              info={String(data?.fruits)}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Comestível"}
+              info={String(data?.edible_fruit)}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Estação de colheita"}
+              theme={theme}
+              info={translated?.harvest_season || data?.harvest_season}
+            />
+            <PlantInfo
+              title={"Método de colheita"}
+              info={translated?.harvest_method || data?.harvest_method}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Taxa de crescimento"}
+              info={translated?.growth_rate || data?.growth_rate}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Manutenção"}
+              info={translated?.maintenance || data?.maintenance}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Medicinal"}
+              info={String(data?.medicinal)}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"venenoso para humanos?"}
+              info={data?.poisonous_to_humans}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"venenoso para pets?"}
+              info={String(data?.poisonous_to_pets)}
+              theme={theme}
+            />
+            <PlantInfo
+              title={"Interna"}
+              info={String(data?.indoor)}
+              theme={theme}
+            />
+          </>
         )}
-        <PlantInfo title={"Frutas"} info={String(data?.fruits)} />
-        <PlantInfo title={"Comestível"} info={String(data?.edible_fruit)} />
-        <PlantInfo
-          title={"Estação de colheita"}
-          info={translated?.harvest_season || data?.harvest_season}
-        />
-        <PlantInfo
-          title={"Método de colheita"}
-          info={translated?.harvest_method || data?.harvest_method}
-        />
-        <PlantInfo
-          title={"Taxa de crescimento"}
-          info={translated?.growth_rate || data?.growth_rate}
-        />
-        <PlantInfo title={"Manutenção"} info={String(data?.maintenance)} />
-        <PlantInfo title={"Medicinal"} info={String(data?.medicinal)} />
-        <PlantInfo
-          title={"Venenoso para humanos?"}
-          info={data?.poisonous_to_humans}
-        />
-        <PlantInfo
-          title={"Venenoso para pets?"}
-          info={String(data?.poisonous_to_pets)}
-        />
-        <PlantInfo title={"Interna"} info={String(data?.indoor)} />
       </BottomSheetScrollView>
 
       <View
