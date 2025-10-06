@@ -12,10 +12,6 @@ export default function SustainableStep({ onSelect, onBack, theme }) {
       <View style={[styles.header, { borderColor: theme.foreground }]}>
         <View style={styles.titleContainer}>
           <ThemedText type="title" color={theme.title}>Sustentabilidade</ThemedText>
-
-          <View style={styles.nextButton}>
-            <FontAwesome5 name="step-forward" size={10} color="#fff" />
-          </View>
         </View>
       </View>
 

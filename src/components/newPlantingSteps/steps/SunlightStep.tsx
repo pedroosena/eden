@@ -63,10 +63,6 @@ export default function SunlightStep({ data, onNext, onBack, theme }) {
     <View style={[styles.header, { borderColor: theme.foreground }]}>
       <View style={styles.titleContainer}>
         <ThemedText type="title" color={theme.title}>Luz solar</ThemedText>
-
-        <View style={styles.nextButton}>
-          <FontAwesome5 name="step-forward" size={10} color="#fff" />
-        </View>
       </View>
 
         <ThemedText>

@@ -13,9 +13,6 @@ export default function PlantingTypeStep({ onSelect, onBack, theme }) {
         <View style={styles.titleContainer}>
           <ThemedText type="title" color={theme.title}>Forma de plantio</ThemedText>
 
-          <View style={styles.nextButton}>
-            <FontAwesome5 name="step-forward" size={10} color="#fff" />
-          </View>
         </View>
       </View>
 
