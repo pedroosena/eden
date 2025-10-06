@@ -250,7 +250,7 @@ export default function Plants() {
           />
         </MotiView>
 
-        <AutoTooltip key={`${tooltipKey}-0`} message="Expandir plantas" />
+        {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir plantas" /> */}
 
         <MotiView
           from={{ opacity: 0, scale: 0.98 }}
@@ -398,11 +398,11 @@ export default function Plants() {
           )}
         </MotiView>
 
-        <AutoTooltip
+        {/* <AutoTooltip
           key={`${tooltipKey}-1`}
           message="Expandir artigos"
           top={580}
-        />
+        /> */}
 
         <MotiView
           from={{ opacity: 0, scale: 0.98 }}

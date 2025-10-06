@@ -285,7 +285,7 @@ export default function Sustainability() {
               </MotiView>
             </TouchableOpacity>
           </View>
-          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" /> */}
           {trailsLoading ? (
             <View style={styles.trailPlaceholderContainer}>
               <ActivityIndicator size={20} color={theme.primary} />
@@ -381,11 +381,11 @@ export default function Sustainability() {
             delay: 300, // Atraso para aparecer depois da barra de pesquisa
           }}
         >
-          <AutoTooltip
+          {/* <AutoTooltip
             key={`${tooltipKey}-1`}
             message="Expandir artigos"
             top={300}
-          />
+          /> */}
           <View style={styles.titleContainer}>
             <ThemedText type="title">Artigos e Tutoriais</ThemedText>
             <TouchableOpacity

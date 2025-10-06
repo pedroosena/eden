@@ -278,7 +278,7 @@ export default function Therapy() {
               </MotiView>
             </TouchableOpacity>
           </View>
-          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" /> */}
           {trailsLoading ? (
             <View style={styles.trailPlaceholderContainer}>
               <ActivityIndicator size={20} color={theme.primary} />
@@ -449,11 +449,11 @@ export default function Therapy() {
             </TouchableOpacity>
           </View>
 
-          <AutoTooltip
+          {/* <AutoTooltip
             key={`${tooltipKey}-1`}
             message="Expandir artigos"
             top={470}
-          />
+          /> */}
 
           {expandArticles ? (
             <>
