@@ -81,7 +81,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   );
 
   function selectPlant(item) {
-    setPlantData(null); 
+    setPlantData(null);
     setSelectedPlantId(item.id);
     console.log("Planta selecionada ID: ", item.id);
   }
@@ -158,7 +158,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   async function startTrail() {
     if (startTrailLoading) return;
 
-    setStartTrailLoading(true)
+    setStartTrailLoading(true);
     const trail = await createTrail(user?.id, plantData, 1);
     setCurrentTrail(trail.id);
 
@@ -168,6 +168,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   function onSubmitSteps() {
     setStep(0);
+    ref.current.dismiss();
   }
 
   const onClose = useCallback((index: number) => {
@@ -231,7 +232,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
-        
         <View style={styles.container}>
           {selectedPlantId == null ? (
             <>
@@ -247,7 +247,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               </ThemedText>
 
               <View style={styles.searchContainer}>
-                <ThemedView type="foreground" style={[styles.searchBarContainer, {backgroundColor: theme.foreground}]}>
+                <ThemedView
+                  type="foreground"
+                  style={[
+                    styles.searchBarContainer,
+                    { backgroundColor: theme.foreground },
+                  ]}
+                >
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -339,7 +345,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
               ) : (
-                <View style={{marginBottom: 300, borderBottomWidth: data.length > 5 ? 1 : 0, borderColor: theme.foreground}}>
+                <View
+                  style={{
+                    marginBottom: 300,
+                    borderBottomWidth: data.length > 5 ? 1 : 0,
+                    borderColor: theme.foreground,
+                  }}
+                >
                   <LinearGradient
                     colors={[theme.background, "transparent"]}
                     style={styles.topGradient}
@@ -363,8 +375,8 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               )}
             </>
           ) : detailLoading ? (
-            <View style={{marginTop: 250}}>
-            <ActivityIndicator size="large" color={theme.primary} />
+            <View style={{ marginTop: 250 }}>
+              <ActivityIndicator size="large" color={theme.primary} />
             </View>
           ) : (
             /* DETALHES DA PLANTA */ <PlantDetails

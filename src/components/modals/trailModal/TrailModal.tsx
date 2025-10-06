@@ -19,7 +19,7 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
-import {MaterialIcons} from "@expo/vector-icons"
+import { MaterialIcons } from "@expo/vector-icons";
 import {
   deleteTrail,
   getTrail,
@@ -32,8 +32,7 @@ import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 import { Image } from "expo-image";
 import { translateText } from "../../../../services/translateService";
 
-import AwesomeAlert from 'react-native-awesome-alerts';
-
+import AwesomeAlert from "react-native-awesome-alerts";
 
 export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   //if (!data?.id) return null;
@@ -107,36 +106,32 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
     );
   }
 
-  useEffect(() => {
-
-    if (!data?.id) {
-        setPlantInfo(null);
-        setTrail(null);
-        return;
-    }
-
-    let isActive = 
-
+  async function fetchData() {
     setLoading(true);
+    try {
+      // Busca o detalhe da planta (componente mais lento)
+      const plantResult = await getPlant(data.plant_id);
+      setPlantInfo(plantResult);
 
-    async function fetchData() {
-      try {
-        // Busca o detalhe da planta (componente mais lento)
-        const plantResult = await getPlant(data.plant_id);
-        setPlantInfo(plantResult);
-
-        // Busca o trail mais atualizado (em paralelo/logo em seguida)
-        const updatedTrail = await getTrail(data.id);
-        setTrail(updatedTrail);
-      } catch (error) {
-        console.error("Erro ao buscar dados da trilha:", error);
-      } finally {
-        setLoading(false);
-      }
+      // Busca o trail mais atualizado (em paralelo/logo em seguida)
+      const updatedTrail = await getTrail(data.id);
+      setTrail(updatedTrail);
+    } catch (error) {
+      console.error("Erro ao buscar dados da trilha:", error);
+    } finally {
+      setLoading(false);
     }
+  }
+
+  useEffect(() => {
+    if (!data?.id) {
+      setPlantInfo(null);
+      setTrail(null);
+      return;
+    }
+
     fetchData();
   }, [data?.id]); // Apenas data.id como dependência
-
 
   // Busca atualizações da trilha APENAS quando o passo (step) muda
   useEffect(() => {
@@ -147,7 +142,7 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
       }
       fetchTrailData();
     }
-  }, [step]); 
+  }, [step]);
 
   //steps
   async function startSteps() {
@@ -156,8 +151,9 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
     console.log(data.step);
   }
 
-  function onSubmitSteps() {
+  async function onSubmitSteps() {
     setStep(0);
+    await fetchData();
   }
 
   const nextStep = useCallback(() => {
@@ -206,10 +202,12 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
             theme={theme}
           />
         ) : loading || !plantInfo ? ( // OTIMIZAÇÃO: Exibe um spinner IMEDIATAMENTE enquanto o plantInfo é carregado
-            <View style={styles.loadingContainer}>
-                <ActivityIndicator size="large" color={theme.primary} />
-                <ThemedText type="text" style={{ marginTop: 10 }}>Carregando detalhes...</ThemedText>
-            </View>
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={theme.primary} />
+            <ThemedText type="text" style={{ marginTop: 10 }}>
+              Carregando detalhes...
+            </ThemedText>
+          </View>
         ) : (
           <>
             <ThemedText type="title" color={theme.primary}>
@@ -286,33 +284,66 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
 
                 <View style={styles.line}></View>
 
-                <ThemedText color={theme.title} style={{marginBottom: 15}}>Guias de cuidado:</ThemedText>
+                <ThemedText color={theme.title} style={{ marginBottom: 15 }}>
+                  Guias de cuidado:
+                </ThemedText>
 
                 <View style={styles.guideContainer}>
-                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandWatering(!expandWatering)}>
-                    <ThemedText  color={theme.title}>Rega</ThemedText>
-                    <MaterialIcons name={ expandWatering ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  <TouchableOpacity
+                    style={styles.guideHeader}
+                    onPress={() => setExpandWatering(!expandWatering)}
+                  >
+                    <ThemedText color={theme.title}>Rega</ThemedText>
+                    <MaterialIcons
+                      name={expandWatering ? "expand-less" : "expand-more"}
+                      size={30}
+                      color={theme.title}
+                    />
                   </TouchableOpacity>
-                  {expandWatering && <ThemedText type="text">{trail?.care_guides.watering}</ThemedText> }
-                </View>  
+                  {expandWatering && (
+                    <ThemedText type="text">
+                      {trail?.care_guides.watering}
+                    </ThemedText>
+                  )}
+                </View>
 
                 <View style={styles.guideContainer}>
-                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandPruning(!expandPruning)}>
-                    <ThemedText  color={theme.title}>Poda</ThemedText>
-                    <MaterialIcons name={ expandPruning ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  <TouchableOpacity
+                    style={styles.guideHeader}
+                    onPress={() => setExpandPruning(!expandPruning)}
+                  >
+                    <ThemedText color={theme.title}>Poda</ThemedText>
+                    <MaterialIcons
+                      name={expandPruning ? "expand-less" : "expand-more"}
+                      size={30}
+                      color={theme.title}
+                    />
                   </TouchableOpacity>
-                  {expandPruning && <ThemedText type="text">{trail?.care_guides.pruning}</ThemedText> }
-                </View>  
+                  {expandPruning && (
+                    <ThemedText type="text">
+                      {trail?.care_guides.pruning}
+                    </ThemedText>
+                  )}
+                </View>
 
                 <View style={styles.guideContainer}>
-                  <TouchableOpacity style={styles.guideHeader} onPress={() => setExpandSunlight(!expandSunlight)}>
-                    <ThemedText  color={theme.title}>Luz Solar</ThemedText>
-                    <MaterialIcons name={ expandSunlight ? "expand-less" : "expand-more"} size={30} color={theme.title} />
+                  <TouchableOpacity
+                    style={styles.guideHeader}
+                    onPress={() => setExpandSunlight(!expandSunlight)}
+                  >
+                    <ThemedText color={theme.title}>Luz Solar</ThemedText>
+                    <MaterialIcons
+                      name={expandSunlight ? "expand-less" : "expand-more"}
+                      size={30}
+                      color={theme.title}
+                    />
                   </TouchableOpacity>
-                  {expandSunlight && <ThemedText type="text">{trail?.care_guides.sunlight}</ThemedText> }
-                </View>  
-                
-
+                  {expandSunlight && (
+                    <ThemedText type="text">
+                      {trail?.care_guides.sunlight}
+                    </ThemedText>
+                  )}
+                </View>
               </>
             )}
 
@@ -345,7 +376,9 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
               alignItems: "center",
             }}
           >
-            <ThemedText type="title" color={theme.title}>Excluir trilha</ThemedText>
+            <ThemedText type="title" color={theme.title}>
+              Excluir trilha
+            </ThemedText>
           </TouchableOpacity>
         )}
       </BottomSheetScrollView>
