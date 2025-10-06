@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, TextProps, StyleProp, TextStyle } from "react-native";
 import { useTheme } from "../../contexts/ThemeContext";
+import { hp } from "../../utils/common";
 
 type TextType = "text" | "subtitle" | "title";
 
@@ -19,9 +20,9 @@ export default function ThemedText({
   const { theme } = useTheme();
 
   const fontSizes: Record<TextType, number> = {
-    title: 19.5,
-    subtitle: 16,
-    text: 14,
+    title: hp(2.2),
+    subtitle: hp(1.8),
+    text: hp(1.5),
   };
 
   const customColor = color

@@ -318,9 +318,9 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                   transition={1000}
                 />
                 <View style={styles.line}></View>
-                <ThemedText> Você ainda não finalizou essa trilha </ThemedText>
-                <TouchableOpacity onPress={startSteps}>
-                  <ThemedText>Clique aqui para finalizar</ThemedText>
+                <ThemedText>Você ainda não finalizou essa trilha </ThemedText>
+                <TouchableOpacity  onPress={startSteps}>
+                  <ThemedText style={{color: theme.primary}}>Clique aqui para finalizar</ThemedText>
                 </TouchableOpacity>
               </>
             )}
