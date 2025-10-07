@@ -1,6 +1,5 @@
 import { View, ActivityIndicator } from "react-native";
 import React from "react";
-
 import colors from "../../constants/colors";
 import { useTheme } from "../contexts/ThemeContext";
 

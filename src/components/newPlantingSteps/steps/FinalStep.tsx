@@ -3,7 +3,7 @@ import React from "react";
 import colors from "../../../../constants/colors";
 import ThemedText from "../../themedComponents/ThemedText";
 
-import { FontAwesome5 } from "@expo/vector-icons";
+
 export default function FinalStep({ choices, onBack, onNext, theme }) {
   const { plantingType, sustainable } = choices;
 

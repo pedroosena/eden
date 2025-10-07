@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import {
-  GestureHandlerRootView,
+  GestureHandlerRootView
 } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 
@@ -20,6 +20,7 @@ import "react-native-reanimated";
 import "react-native-gesture-handler";
 import {
   SafeAreaProvider,
+  useSafeAreaInsets,
 } from "react-native-safe-area-context";
 
 Notifications.setNotificationHandler({

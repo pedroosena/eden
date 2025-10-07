@@ -18,6 +18,7 @@ import { translateText } from "../../../services/translateService";
 import PlantInfo from "../plantInfo/PlantInfo";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function PlantDetails({
   data,
@@ -26,6 +27,7 @@ export default function PlantDetails({
   loading,
   theme,
 }) {
+  const insets = useSafeAreaInsets();
   const [translated, setTranslated] = useState(null);
   const [detailsLoading, setDetailLoading] = useState(false);
 

@@ -138,8 +138,8 @@ export default function SearchScreen({ route }) {
         <Icon name="logo" color={theme.primary} />
       </View>
       <HeaderTitle
-        title={"Resultados da Pesquisa"}
-        
+        title={"Olá, " + user?.name}
+        subtitle="Veja os resultados da sua pesquisa"
       />
 
       <SearchBar

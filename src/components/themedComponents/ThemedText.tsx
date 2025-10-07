@@ -1,6 +1,7 @@
 import React from "react";
 import { Text, TextProps, StyleProp, TextStyle } from "react-native";
 import { useTheme } from "../../contexts/ThemeContext";
+import { MotiText } from "moti";
 import { hp } from "../../utils/common";
 
 type TextType = "text" | "subtitle" | "title";

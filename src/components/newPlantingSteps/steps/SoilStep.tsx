@@ -4,7 +4,7 @@ import colors from "../../../../constants/colors";
 import ThemedText from "../../themedComponents/ThemedText";
 import Icon from "../../../../assets/icons";
 
-import { FontAwesome5 } from "@expo/vector-icons";
+
 import { translateText } from "../../../../services/translateService";
 
 

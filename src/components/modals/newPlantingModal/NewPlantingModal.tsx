@@ -55,6 +55,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [startTrailLoading, setStartTrailLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
 
   const [edibleFilter, setEdibleFilter] = useState(false);
   const [indoorFilter, setIndoorFilter] = useState(false);
@@ -63,7 +64,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [wateringFilter, setWateringFilter] = useState(null);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props) => (
       <BottomSheetBackdrop
         {...props}
         disappearsOnIndex={-1}
@@ -74,18 +75,17 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   );
 
   function selectPlant(item) {
-    setPlantData(null); 
+    setPlantData(null);
     setSelectedPlantId(item.id);
     console.log("Planta selecionada ID: ", item.id);
   }
 
   function closePlantDetails() {
     setSelectedPlantId(null);
-    setPlantData(null); // Limpa os dados ao fechar a visualização de detalhes
+    setPlantData(null); 
   }
 
-  //buscar dados da pesquisa
-  async function fetchData(search: string) {
+  async function fetchData(search) {
     setLoading(true);
 
     const translatedSearch = await translateText(search, "PT", "EN");
@@ -109,10 +109,9 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
     setLoading(false);
     setData(response.data.data);
-    //console.log(response.data.data);
+    setSearched(true);
   }
 
-  //buscar detalhes da planta
   useEffect(() => {
     if (!selectedPlantId) return;
 
@@ -120,7 +119,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
       console.log(selectedPlantId);
       setDetailLoading(true);
       const plant = await getPlant(selectedPlantId);
-      //console.log(plant);
 
       if (plant == null) {
         const response = await perenual
@@ -147,11 +145,10 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     fetchPlantData();
   }, [selectedPlantId]);
 
-  //steps
   async function startTrail() {
     if (startTrailLoading) return;
 
-    setStartTrailLoading(true)
+    setStartTrailLoading(true);
     const trail = await createTrail(user?.id, plantData, 1);
     setCurrentTrail(trail.id);
 
@@ -161,9 +158,10 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   function onSubmitSteps() {
     setStep(0);
+    ref.current.dismiss();
   }
 
-  const onClose = useCallback((index: number) => {
+  const onClose = useCallback((index) => {
     if (index === -1) setStep(0);
   }, []);
 
@@ -180,7 +178,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     []
   );
 
-  //STEPS
   if (step > 0) {
     return (
       <>
@@ -212,7 +209,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     );
   }
 
-  //MOSTRAR INFO
   return (
     <>
       <BottomSheetModal
@@ -240,7 +236,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               </ThemedText>
 
               <View style={styles.searchContainer}>
-                <ThemedView type="foreground" style={[styles.searchBarContainer, {backgroundColor: theme.foreground}]}>
+                <ThemedView
+                  type="foreground"
+                  style={[
+                    styles.searchBarContainer,
+                    { backgroundColor: theme.foreground },
+                  ]}
+                >
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -261,7 +263,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <Icon name="search" width={19} />
                 </TouchableOpacity>
 
-                {/*POPOVER DE FILTROS */}
                 <Popover
                   placement={PopoverPlacement.BOTTOM}
                   popoverStyle={[
@@ -320,7 +321,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 </Popover>
               </View>
 
-              {/*FLATLIST COM O RESULTADO DA PESQUISA */}
               {loading ? (
                 <View
                   style={{
@@ -331,8 +331,27 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 >
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
+              ) : searched && data.length === 0 ? (
+                <View
+                  style={{
+                    height: 200,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: 20,
+                  }}
+                >
+                  <ThemedText type="text" style={{ textAlign: "center", color: theme.subTitle }}>
+                    Nenhum resultado encontrado. 
+                  </ThemedText>
+                </View>
               ) : (
-                <View style={{marginBottom: 300, borderBottomWidth: data.length > 5 ? 1 : 0, borderColor: theme.foreground}}>
+                <View
+                  style={{
+                    marginBottom: 300,
+                    borderBottomWidth: data.length > 5 ? 1 : 0,
+                    borderColor: theme.foreground,
+                  }}
+                >
                   <LinearGradient
                     colors={[theme.background, "transparent"]}
                     style={styles.topGradient}
@@ -356,11 +375,11 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               )}
             </>
           ) : detailLoading ? (
-            <View style={{marginTop: 250}}>
-            <ActivityIndicator size="large" color={theme.primary} />
+            <View style={{ marginTop: 250 }}>
+              <ActivityIndicator size="large" color={theme.primary} />
             </View>
           ) : (
-            /* DETALHES DA PLANTA */ <PlantDetails
+            <PlantDetails
               data={plantData}
               onPress={startTrail}
               onClose={closePlantDetails}
