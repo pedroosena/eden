@@ -69,23 +69,23 @@ export default function SignUp() {
         translatedMessageArray[0] || "Erro desconhecido ao fazer criar conta.";
 
       Alert.alert("Erro", translatedMessage);
+      return;
     }
 
     setLoading(false);
 
-    console.log(user?.confirmed_at);
-    if (user && user.confirmed_at === undefined) {
+    if (user?.identities?.length === 0) {
+      Alert.alert("Conta existente", "Este email já está sendo usado.");
+
+      navigation.goBack();
+    } else {
       Alert.alert(
         "Quase lá!",
         "Sua conta foi criada com sucesso. Por favor, verifique sua caixa de entrada e clique no link de confirmação para poder acessar o aplicativo."
       );
 
       navigation.goBack();
-    } else if (user) {
-      navigation.navigate("MainRoutes", { screen: "Quiz" });
     }
-
-    //navigation.navigate("MainRoutes", { screen: "Quiz" });
   }
 
   return (

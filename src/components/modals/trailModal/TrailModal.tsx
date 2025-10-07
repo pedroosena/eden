@@ -1,10 +1,5 @@
-import {
-  View,
-  Alert,
-  TouchableOpacity,
-  ActivityIndicator,
-} from "react-native";
-import React, { useCallback, useEffect,  useMemo, useState } from "react";
+import { View, Alert, TouchableOpacity, ActivityIndicator } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   BottomSheetModal,
@@ -15,7 +10,7 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
-import {MaterialIcons} from "@expo/vector-icons"
+import { MaterialIcons } from "@expo/vector-icons";
 
 import {
   deleteTrail,
@@ -29,6 +24,7 @@ import { Image } from "expo-image";
 import { translateText } from "../../../../services/translateService";
 
 import AwesomeAlert from "react-native-awesome-alerts";
+import { MotiView } from "moti";
 
 export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   //if (!data?.id) return null;
@@ -43,7 +39,6 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
   const [expandPruning, setExpandPruning] = useState(false);
   const [expandSunlight, setExpandSunlight] = useState(false);
   const [expandWatering, setExpandWatering] = useState(false);
-
 
   const { date: startedDate, time: startedTime } = formatDateTime(
     trail?.created_at
@@ -300,9 +295,18 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                     />
                   </TouchableOpacity>
                   {expandWatering && (
-                    <ThemedText type="text">
-                      {trail?.care_guides.watering}
-                    </ThemedText>
+                    <>
+                      <MotiView
+                        from={{ opacity: 0, translateY: -10 }}
+                        animate={{ opacity: 1, translateY: 0 }}
+                        exit={{ opacity: 0, translateY: -10 }}
+                        transition={{ type: "timing", duration: 300 }}
+                      >
+                        <ThemedText type="text">
+                          {trail?.care_guides.watering}
+                        </ThemedText>
+                      </MotiView>
+                    </>
                   )}
                 </View>
 
@@ -319,9 +323,16 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                     />
                   </TouchableOpacity>
                   {expandPruning && (
-                    <ThemedText type="text">
-                      {trail?.care_guides.pruning}
-                    </ThemedText>
+                    <MotiView
+                      from={{ opacity: 0, translateY: -10 }}
+                      animate={{ opacity: 1, translateY: 0 }}
+                      exit={{ opacity: 0, translateY: -10 }}
+                      transition={{ type: "timing", duration: 300 }}
+                    >
+                      <ThemedText type="text">
+                        {trail?.care_guides.pruning}
+                      </ThemedText>
+                    </MotiView>
                   )}
                 </View>
 
@@ -338,9 +349,16 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                     />
                   </TouchableOpacity>
                   {expandSunlight && (
-                    <ThemedText type="text">
-                      {trail?.care_guides.sunlight}
-                    </ThemedText>
+                    <MotiView
+                      from={{ opacity: 0, translateY: -10 }}
+                      animate={{ opacity: 1, translateY: 0 }}
+                      exit={{ opacity: 0, translateY: -10 }}
+                      transition={{ type: "timing", duration: 300 }}
+                    >
+                      <ThemedText type="text">
+                        {trail?.care_guides.sunlight}
+                      </ThemedText>
+                    </MotiView>
                   )}
                 </View>
               </>
@@ -358,8 +376,10 @@ export default function TrailModal({ ref, snapPoints, data, onDismiss }) {
                 />
                 <View style={styles.line}></View>
                 <ThemedText>Você ainda não finalizou essa trilha </ThemedText>
-                <TouchableOpacity  onPress={startSteps}>
-                  <ThemedText style={{color: theme.primary}}>Clique aqui para finalizar</ThemedText>
+                <TouchableOpacity onPress={startSteps}>
+                  <ThemedText style={{ color: theme.primary }}>
+                    Clique aqui para finalizar
+                  </ThemedText>
                 </TouchableOpacity>
               </>
             )}

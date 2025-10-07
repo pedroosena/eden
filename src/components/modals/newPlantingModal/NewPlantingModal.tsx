@@ -32,10 +32,7 @@ import { perenualKey } from "../../../../services/api";
 import testData from "../../../../teste.json";
 import { useAuth } from "../../../contexts/AuthContext";
 
-import {
-  createTrail,
-  updateTrail,
-} from "../../../../services/trailService";
+import { createTrail, updateTrail } from "../../../../services/trailService";
 import { translateText } from "../../../../services/translateService";
 import Icon from "../../../../assets/icons";
 import FilterCheckBox from "../../filterCheckbox/FilterCheckBox";
@@ -82,7 +79,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   function closePlantDetails() {
     setSelectedPlantId(null);
-    setPlantData(null); 
+    setPlantData(null);
   }
 
   async function fetchData(search) {
@@ -162,8 +159,17 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   }
 
   const onClose = useCallback((index) => {
-    if (index === -1) setStep(0);
-  }, []);
+    if (index === -1) {
+      setStep(0);
+      console.log("ASDSD ", data)
+      if (searched && data?.length === 0) {
+        setData([]);
+        setSearch("");
+        setLoading(false);
+        setSearched(false);
+      }
+    }
+  }, [data, searched]);
 
   const nextStep = useCallback(() => {
     setStep((prev) => {
@@ -216,11 +222,11 @@ export default function NewPlantingModal({ ref, snapPoints }) {
         backdropComponent={renderBackdrop}
         snapPoints={snapPoints}
         index={1}
+        onChange={onClose}
         enablePanDownToClose={true}
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
-        
         <View style={styles.container}>
           {selectedPlantId == null ? (
             <>
@@ -331,8 +337,9 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 >
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
-              ) : searched && data.length === 0 ? (
+              ) : searched && data?.length === 0 ? (
                 <View
+                  key="no-results"
                   style={{
                     height: 200,
                     justifyContent: "center",
@@ -340,12 +347,16 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                     paddingHorizontal: 20,
                   }}
                 >
-                  <ThemedText type="text" style={{ textAlign: "center", color: theme.subTitle }}>
-                    Nenhum resultado encontrado. 
+                  <ThemedText
+                    type="text"
+                    style={{ textAlign: "center", color: theme.subTitle }}
+                  >
+                    Nenhum resultado encontrado.
                   </ThemedText>
                 </View>
               ) : (
                 <View
+                  key="plant-list"
                   style={{
                     marginBottom: 300,
                     borderBottomWidth: data.length > 5 ? 1 : 0,

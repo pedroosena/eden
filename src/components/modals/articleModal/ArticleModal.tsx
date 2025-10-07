@@ -74,6 +74,9 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
             source={{ uri: data.image }}
             style={{ width: "100%", height: 200, borderRadius: 12, marginBottom: 16 }}
             contentFit="cover"
+            transition={1000}
+            placeholder={require("../../../../assets/images/image_placeholder.png")}
+            placeholderContentFit="cover"
           />
         )}
         </>
@@ -85,6 +88,9 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
               source={{ uri: data.image }}
               style={{ width: "100%", height: 200, borderRadius: 12, marginBottom: 16 }}
               contentFit="cover"
+              transition={1000}
+              placeholder={require("../../../../assets/images/image_placeholder.png")}
+              placeholderContentFit="cover"
             />
           )}
             <ThemedText type="subtitle" style={{ color: getColor() }}>

@@ -82,7 +82,6 @@ export default function HomeTabs() {
       <NewPlantingModal ref={newPlantingModalRef} snapPoints={snapPoints} />
       <Tabs.Navigator
         screenOptions={{
-          unmountOnBlur: true,
           headerShown: false,
           tabBarShowLabel: false,
           tabBarStyle: [styles.tabBar, {bottom: insets.bottom > 0 ? 0 : 15}],
