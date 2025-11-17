@@ -309,7 +309,7 @@ export default function Plants() {
               ))}
 
               <ThemedText style={{ marginVertical: 10 }}>
-                Suas plantas chegeram ao fim...
+                Suas plantas chegaram ao fim...
               </ThemedText>
             </>
           ) : (
