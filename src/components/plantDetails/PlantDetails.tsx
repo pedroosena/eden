@@ -12,14 +12,12 @@ import ThemedText from "../themedComponents/ThemedText";
 import { useFocusEffect } from "@react-navigation/native";
 
 import styles from "./styles";
-import { useTheme } from "../../contexts/ThemeContext";
 import { Ionicons } from "@expo/vector-icons";
 import { translateText } from "../../../services/translateService";
 
 import PlantInfo from "../plantInfo/PlantInfo";
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
-import { getPlant } from "../../../services/plantService";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function PlantDetails({

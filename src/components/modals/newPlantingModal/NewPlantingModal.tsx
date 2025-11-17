@@ -1,6 +1,4 @@
 import {
-  Pressable,
-  Text,
   TouchableOpacity,
   View,
   TextInput,
@@ -14,11 +12,9 @@ import {
   BottomSheetView,
   BottomSheetBackdrop,
   BottomSheetFlatList,
-  BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 
 import Popover, { PopoverPlacement } from "react-native-popover-view";
-import { Picker } from "@react-native-picker/picker";
 
 import ThemedView from "../../themedComponents/ThemedView";
 import ThemedText from "../../themedComponents/ThemedText";
@@ -26,7 +22,6 @@ import PlantDetails from "../../plantDetails/PlantDetails";
 import NewPlantItem from "../../newPlantItem/NewPlantItem";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
 
-import { EvilIcons, Ionicons } from "@expo/vector-icons";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
 import { LinearGradient } from "expo-linear-gradient";
@@ -37,16 +32,11 @@ import { perenualKey } from "../../../../services/api";
 import testData from "../../../../teste.json";
 import { useAuth } from "../../../contexts/AuthContext";
 
-import {
-  createTrail,
-  finishTrail,
-  updateTrail,
-} from "../../../../services/trailService";
+import { createTrail, updateTrail } from "../../../../services/trailService";
 import { translateText } from "../../../../services/translateService";
 import Icon from "../../../../assets/icons";
 import FilterCheckBox from "../../filterCheckbox/FilterCheckBox";
 import FilterPicker from "../../filterPicker/FilterPicker";
-import { supabase } from "../../../lib/supabase";
 import { getPlant, savePlant } from "../../../../services/plantService";
 
 export default function NewPlantingModal({ ref, snapPoints }) {
@@ -62,6 +52,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
   const [startTrailLoading, setStartTrailLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
 
   const [edibleFilter, setEdibleFilter] = useState(false);
   const [indoorFilter, setIndoorFilter] = useState(false);
@@ -70,7 +61,7 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   const [wateringFilter, setWateringFilter] = useState(null);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props) => (
       <BottomSheetBackdrop
         {...props}
         disappearsOnIndex={-1}
@@ -81,18 +72,17 @@ export default function NewPlantingModal({ ref, snapPoints }) {
   );
 
   function selectPlant(item) {
-    setPlantData(null); 
+    setPlantData(null);
     setSelectedPlantId(item.id);
     console.log("Planta selecionada ID: ", item.id);
   }
 
   function closePlantDetails() {
     setSelectedPlantId(null);
-    setPlantData(null); // Limpa os dados ao fechar a visualização de detalhes
+    setPlantData(null);
   }
 
-  //buscar dados da pesquisa
-  async function fetchData(search: string) {
+  async function fetchData(search) {
     setLoading(true);
 
     const translatedSearch = await translateText(search, "PT", "EN");
@@ -116,10 +106,9 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
     setLoading(false);
     setData(response.data.data);
-    //console.log(response.data.data);
+    setSearched(true);
   }
 
-  //buscar detalhes da planta
   useEffect(() => {
     if (!selectedPlantId) return;
 
@@ -127,7 +116,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
       console.log(selectedPlantId);
       setDetailLoading(true);
       const plant = await getPlant(selectedPlantId);
-      //console.log(plant);
 
       if (plant == null) {
         const response = await perenual
@@ -154,11 +142,10 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     fetchPlantData();
   }, [selectedPlantId]);
 
-  //steps
   async function startTrail() {
     if (startTrailLoading) return;
 
-    setStartTrailLoading(true)
+    setStartTrailLoading(true);
     const trail = await createTrail(user?.id, plantData, 1);
     setCurrentTrail(trail.id);
 
@@ -168,11 +155,21 @@ export default function NewPlantingModal({ ref, snapPoints }) {
 
   function onSubmitSteps() {
     setStep(0);
+    ref.current.dismiss();
   }
 
-  const onClose = useCallback((index: number) => {
-    if (index === -1) setStep(0);
-  }, []);
+  const onClose = useCallback((index) => {
+    if (index === -1) {
+      setStep(0);
+      console.log("ASDSD ", data)
+      if (searched && data?.length === 0) {
+        setData([]);
+        setSearch("");
+        setLoading(false);
+        setSearched(false);
+      }
+    }
+  }, [data, searched]);
 
   const nextStep = useCallback(() => {
     setStep((prev) => {
@@ -187,7 +184,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     []
   );
 
-  //STEPS
   if (step > 0) {
     return (
       <>
@@ -219,7 +215,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
     );
   }
 
-  //MOSTRAR INFO
   return (
     <>
       <BottomSheetModal
@@ -227,11 +222,11 @@ export default function NewPlantingModal({ ref, snapPoints }) {
         backdropComponent={renderBackdrop}
         snapPoints={snapPoints}
         index={1}
+        onChange={onClose}
         enablePanDownToClose={true}
         handleIndicatorStyle={{ width: 100, backgroundColor: "#BFBFBF" }}
         backgroundStyle={{ backgroundColor: theme.background }}
       >
-        
         <View style={styles.container}>
           {selectedPlantId == null ? (
             <>
@@ -247,7 +242,13 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               </ThemedText>
 
               <View style={styles.searchContainer}>
-                <ThemedView type="foreground" style={[styles.searchBarContainer, {backgroundColor: theme.foreground}]}>
+                <ThemedView
+                  type="foreground"
+                  style={[
+                    styles.searchBarContainer,
+                    { backgroundColor: theme.foreground },
+                  ]}
+                >
                   <TextInput
                     style={styles.input}
                     value={search}
@@ -268,7 +269,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                   <Icon name="search" width={19} />
                 </TouchableOpacity>
 
-                {/*POPOVER DE FILTROS */}
                 <Popover
                   placement={PopoverPlacement.BOTTOM}
                   popoverStyle={[
@@ -327,7 +327,6 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 </Popover>
               </View>
 
-              {/*FLATLIST COM O RESULTADO DA PESQUISA */}
               {loading ? (
                 <View
                   style={{
@@ -338,8 +337,32 @@ export default function NewPlantingModal({ ref, snapPoints }) {
                 >
                   <ActivityIndicator size={30} color={theme.primary} />
                 </View>
+              ) : searched && data?.length === 0 ? (
+                <View
+                  key="no-results"
+                  style={{
+                    height: 200,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    paddingHorizontal: 20,
+                  }}
+                >
+                  <ThemedText
+                    type="text"
+                    style={{ textAlign: "center", color: theme.subTitle }}
+                  >
+                    Nenhum resultado encontrado.
+                  </ThemedText>
+                </View>
               ) : (
-                <View style={{marginBottom: 300, borderBottomWidth: data.length > 5 ? 1 : 0, borderColor: theme.foreground}}>
+                <View
+                  key="plant-list"
+                  style={{
+                    marginBottom: 300,
+                    borderBottomWidth: data.length > 5 ? 1 : 0,
+                    borderColor: theme.foreground,
+                  }}
+                >
                   <LinearGradient
                     colors={[theme.background, "transparent"]}
                     style={styles.topGradient}
@@ -363,11 +386,11 @@ export default function NewPlantingModal({ ref, snapPoints }) {
               )}
             </>
           ) : detailLoading ? (
-            <View style={{marginTop: 250}}>
-            <ActivityIndicator size="large" color={theme.primary} />
+            <View style={{ marginTop: 250 }}>
+              <ActivityIndicator size="large" color={theme.primary} />
             </View>
           ) : (
-            /* DETALHES DA PLANTA */ <PlantDetails
+            <PlantDetails
               data={plantData}
               onPress={startTrail}
               onClose={closePlantDetails}

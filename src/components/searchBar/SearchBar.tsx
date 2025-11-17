@@ -1,4 +1,4 @@
-import { View, Text, TextInput, TouchableOpacity } from 'react-native'
+import {TextInput, TouchableOpacity } from 'react-native'
 import React from 'react'
 
 import { EvilIcons } from '@expo/vector-icons'

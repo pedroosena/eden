@@ -1,5 +1,5 @@
-import { View, Text, Pressable, Alert, TouchableOpacity } from "react-native";
-import React, { useCallback, useContext, useEffect, useState } from "react";
+import { View, TouchableOpacity } from "react-native";
+import React, { useCallback, useEffect, useState } from "react";
 
 import {
   BottomSheetModal,
@@ -7,22 +7,18 @@ import {
   BottomSheetBackdrop,
 } from "@gorhom/bottom-sheet";
 
-import ThemedView from "../../themedComponents/ThemedView";
 import ThemedText from "../../themedComponents/ThemedText";
 
-import { Fontisto } from "@expo/vector-icons";
 
 import styles from "./styles";
-import { ThemeContext, useTheme } from "../../../contexts/ThemeContext";
-import { supabase } from "../../../lib/supabase";
-import { useAuth } from "../../../contexts/AuthContext";
+import { useTheme } from "../../../contexts/ThemeContext";
 import { getPlant } from "../../../../services/plantService";
 import { daysDifference } from "../../../utils/date";
 import { updateWatering } from "../../../utils/trailHelpers";
 import { getTrail } from "../../../../services/trailService";
 
 export default function ReminderModal({ ref, snapPoints, data, onFinish }) {
-  const { toggleTheme, theme } = useTheme();
+  const { theme } = useTheme();
 
   const [plantData, setPlantData] = useState({});
   const [trailData, setTrailData] = useState({});

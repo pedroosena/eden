@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import ThemedText from "../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";

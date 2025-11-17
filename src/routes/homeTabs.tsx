@@ -9,7 +9,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"; 
 import TabBarBackground from "../../assets/svg/TabBarBackground";
-import { MaterialIcons, FontAwesome5 } from "@expo/vector-icons";
+import { MaterialIcons, FontAwesome5, FontAwesome6 } from "@expo/vector-icons";
 import { useTheme } from "../contexts/ThemeContext";
 import Home from "../pages/home/Home";
 import Plants from "../pages/plants/Plants";
@@ -82,7 +82,6 @@ export default function HomeTabs() {
       <NewPlantingModal ref={newPlantingModalRef} snapPoints={snapPoints} />
       <Tabs.Navigator
         screenOptions={{
-          unmountOnBlur: true,
           headerShown: false,
           tabBarShowLabel: false,
           tabBarStyle: [styles.tabBar, {bottom: insets.bottom > 0 ? 0 : 15}],
@@ -103,7 +102,7 @@ export default function HomeTabs() {
             tabBarIcon: ({ focused }) => (
               <TabIcon
                 focused={focused}
-                icon={<MaterialIcons name="home" size={20} color="#fff" />}
+                icon={<MaterialIcons name="home" size={28} color="#fff" />}
               />
             ),
           }}
@@ -115,14 +114,7 @@ export default function HomeTabs() {
             tabBarIcon: ({ focused }) => (
               <TabIcon
                 focused={focused}
-                icon={
-                  <Image
-                    source={require("../../assets/icons/plant-icon.png")}
-                    width={27}
-                    height={23}
-                    resizeMode="contain"
-                  />
-                }
+                icon={<FontAwesome6 name="seedling" size={22} color="#fff" />                }
               />
             ),
           }}

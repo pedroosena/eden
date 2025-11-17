@@ -205,6 +205,7 @@ export default function Home() {
     setRefreshing(true);
     fetchTrails();
     fetchReminders();
+    fetchSuggestedPlants();
     setRefreshing(false);
   }, []);
 
@@ -325,7 +326,7 @@ export default function Home() {
               </MotiView>
             </TouchableOpacity>
           </View>
-          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" /> */}
           {trailsLoading ? (
             <View style={styles.trailPlaceholderContainer}>
               <ActivityIndicator size={20} color={theme.primary} />
@@ -421,11 +422,11 @@ export default function Home() {
             delay: 300, // Atraso para aparecer depois das trilhas
           }}
         >
-          <AutoTooltip
+          {/* <AutoTooltip
             key={`${tooltipKey}-1`}
             message="Expandir artigos"
             top={290}
-          />
+          /> */}
 
           <View style={styles.titleContainer}>
             <ThemedText type="title">Seus lembretes</ThemedText>

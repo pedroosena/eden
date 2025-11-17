@@ -1,4 +1,4 @@
-import { View, Text, Pressable, TouchableOpacity } from "react-native";
+import { View } from "react-native";
 import React, { useState } from "react";
 
 import SoilStep from "./steps/SoilStep";

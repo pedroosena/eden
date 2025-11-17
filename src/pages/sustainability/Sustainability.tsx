@@ -8,12 +8,9 @@ import React, {
 
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   FlatList,
-  Button,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
@@ -25,7 +22,7 @@ import HeaderTitle from "../../components/headerTitle/HeaderTitle";
 import SearchBar from "../../components/searchBar/SearchBar";
 import TrailItem from "../../components/trailItem/TrailItem";
 
-import { FontAwesome6, Entypo } from "@expo/vector-icons";
+import { FontAwesome6 } from "@expo/vector-icons";
 import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -33,12 +30,10 @@ import { useTheme } from "../../contexts/ThemeContext";
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
 import {
-  getUserTrails,
   getUserTrailsByGenre,
 } from "../../../services/trailService";
 import TrailModal from "../../components/modals/trailModal/TrailModal";
 
-import { getPlant } from "../../../services/plantService";
 
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import {
@@ -47,9 +42,6 @@ import {
 } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
 import ArticleModal from "../../components/modals/articleModal/ArticleModal";
-import susteinabilityPlantItem from "../../components/susteinabilityPlantItem/susteinabilityPlantItem";
-import { QuizItem } from "../../components/quizItem/QuizItem";
-import colors from "../../../constants/colors";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 import { LinearGradient } from "expo-linear-gradient";
@@ -121,22 +113,7 @@ export default function Sustainability() {
   const plantDetailsModalRef = useRef<BottomSheetModal>(null);
   const plantDetailsSnapPoints = useMemo(() => ["50%", "80%"], []);
 
-  const handlePresentPlantDetails = useCallback(() => {
-    plantDetailsModalRef.current?.present();
-  }, []);
 
-  async function selectPlant(item) {
-    try {
-      const plantData = await getPlant(item.plant_id); // busca os dados
-      if (!plantData || plantData.length === 0) return;
-
-      setSelectedPlant(plantData); // atualiza state
-
-      handlePresentPlantDetails(); // abre o modal
-    } catch (err) {
-      console.log("Erro ao buscar planta:", err);
-    }
-  }
 
   //buscar trilhas
   async function fetchTrails() {
@@ -253,8 +230,8 @@ export default function Sustainability() {
           }}
         >
           <HeaderTitle
-            title={"Olá, " + user?.name}
-            subtitle="Vamos cuidar da sua horta hoje?"
+            title={"Sustentabilidade"}
+            subtitle="Ajude o meio ambiente ao mesmo tempo que cuida da horta!"
           />
         </MotiView>
 
@@ -308,7 +285,7 @@ export default function Sustainability() {
               </MotiView>
             </TouchableOpacity>
           </View>
-          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" /> */}
           {trailsLoading ? (
             <View style={styles.trailPlaceholderContainer}>
               <ActivityIndicator size={20} color={theme.primary} />
@@ -404,11 +381,11 @@ export default function Sustainability() {
             delay: 300, // Atraso para aparecer depois da barra de pesquisa
           }}
         >
-          <AutoTooltip
+          {/* <AutoTooltip
             key={`${tooltipKey}-1`}
             message="Expandir artigos"
             top={300}
-          />
+          /> */}
           <View style={styles.titleContainer}>
             <ThemedText type="title">Artigos e Tutoriais</ThemedText>
             <TouchableOpacity

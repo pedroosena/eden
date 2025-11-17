@@ -1,11 +1,7 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet, TouchableOpacity } from "react-native";
 import React from "react";
 import colors from "../../../../constants/colors";
 import ThemedText from "../../themedComponents/ThemedText";
-import Icon from "../../../../assets/icons";
-
-import { FontAwesome5 } from "@expo/vector-icons";
-import { useTheme } from "../../../contexts/ThemeContext";
 
 export default function SustainableStep({ onSelect, onBack, theme }) {
 
@@ -14,15 +10,11 @@ export default function SustainableStep({ onSelect, onBack, theme }) {
       <View style={[styles.header, { borderColor: theme.foreground }]}>
         <View style={styles.titleContainer}>
           <ThemedText type="title" color={theme.title}>Sustentabilidade</ThemedText>
-
-          <View style={styles.nextButton}>
-            <FontAwesome5 name="step-forward" size={10} color="#fff" />
-          </View>
         </View>
       </View>
 
       <ThemedText>
-        Você gostaria de tornar esse plantio mais saudavel?
+        Você gostaria de tornar esse plantio mais sustentável?
       </ThemedText>
 
       <View style={styles.optionsContainer}>
@@ -32,7 +24,7 @@ export default function SustainableStep({ onSelect, onBack, theme }) {
         >
           <ThemedText color="#fff">Sim</ThemedText>
           <ThemedText type="text" style={styles.buttonSubtitle}>
-            Lorem ipsum dolor sit amet
+            Quero incluir práticas sustentáveis
           </ThemedText>
         </TouchableOpacity>
 
@@ -45,7 +37,7 @@ export default function SustainableStep({ onSelect, onBack, theme }) {
         >
           <ThemedText color="#fff">Não</ThemedText>
           <ThemedText type="text" style={styles.buttonSubtitle}>
-            Lorem ipsum dolor sit amet
+            Quero um plantio tradicional
           </ThemedText>
         </TouchableOpacity>
       </View>

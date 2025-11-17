@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { TouchableOpacity } from "react-native";
 import React, {
   useCallback,
   useEffect,
@@ -71,7 +71,7 @@ export default function QuizResults() {
         Quiz Inicial!
       </ThemedText>
       <ThemedText type="subtitle" style={{ marginBottom: 10 }}>
-        Aqui está! Com base nas suas respostas ao quiz, essas são as plantqas
+        Aqui está! Com base nas suas respostas ao quiz, essas são as plantas
         perfeitas para você!
       </ThemedText>
 

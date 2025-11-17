@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import ThemedText from "../themedComponents/ThemedText";
 import * as Progress from "react-native-progress";
 import { useTheme } from "../../contexts/ThemeContext";

@@ -1,10 +1,10 @@
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Image } from "expo-image";
+
 import React, { useEffect, useState } from "react";
 import styles from "./styles";
 import ThemedText from "../themedComponents/ThemedText";
 import ThemedView from "../themedComponents/ThemedView";
-import { useTheme } from "../../contexts/ThemeContext";
 
 import { translateText } from "../../../services/translateService";
 

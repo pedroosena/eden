@@ -1,8 +1,7 @@
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { Platform } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import {
-  GestureHandlerRootView,
-  Pressable,
+  GestureHandlerRootView
 } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 

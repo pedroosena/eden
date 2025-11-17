@@ -1,11 +1,8 @@
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet, TouchableOpacity } from "react-native";
 import React from "react";
 import colors from "../../../../constants/colors";
 import ThemedText from "../../themedComponents/ThemedText";
-import Icon from "../../../../assets/icons";
 
-import { FontAwesome5 } from "@expo/vector-icons";
-import { useTheme } from "../../../contexts/ThemeContext";
 
 export default function LocationStep({ onSelect, onBack, theme }) {  
 
@@ -14,10 +11,6 @@ export default function LocationStep({ onSelect, onBack, theme }) {
       <View style={[styles.header, { borderColor: theme.foreground }]}>
         <View style={styles.titleContainer}>
           <ThemedText type="title" color={theme.title}>Forma de plantio</ThemedText>
-
-          <View style={styles.nextButton}>
-            <FontAwesome5 name="step-forward" size={10} color="#fff" />
-          </View>
         </View>
       </View>
 
@@ -30,7 +23,7 @@ export default function LocationStep({ onSelect, onBack, theme }) {
         >
           <ThemedText color="#fff" >Jardim</ThemedText>
           <ThemedText type="text" style={styles.buttonSubtitle}>
-            Varandas maiores, sacada ou
+            Varandas maiores, jardins ou quintais
           </ThemedText>
         </TouchableOpacity>
 

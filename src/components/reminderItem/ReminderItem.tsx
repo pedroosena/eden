@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import React, { useEffect, useState } from "react";
 
 import ThemedText from "../themedComponents/ThemedText";
@@ -8,7 +8,7 @@ import styles from "./styles";
 import CardBackground from "../../../assets/svg/CardBackground";
 
 import { getPlant } from "../../../services/plantService";
-import { daysDifference, formatDateTime } from "../../utils/date";
+import { daysDifference } from "../../utils/date";
 import colors from "../../../constants/colors";
 
 export default function ReminderItem({ item, index, onPress, priority }) {

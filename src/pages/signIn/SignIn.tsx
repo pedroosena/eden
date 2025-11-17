@@ -1,11 +1,9 @@
 import {
   View,
-  Text,
   TextInput,
   TouchableOpacity,
   Alert,
   KeyboardAvoidingView,
-  ActivityIndicator,
   Platform,
 } from "react-native";
 import React, { useContext, useState } from "react";
@@ -15,7 +13,6 @@ import ThemedText from "../../components/themedComponents/ThemedText";
 
 import styles from "./styles";
 import { ThemeContext, useTheme } from "../../contexts/ThemeContext";
-import colors from "../../../constants/colors";
 import { useNavigation } from "@react-navigation/native";
 import { supabase } from "../../lib/supabase";
 import LightCompleteLogo from "../../../assets/svg/LightCompleteLogo";

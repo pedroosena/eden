@@ -3,7 +3,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Index from "../pages";
 import MainRoutes from "./mainRoutes";
 import LoginRoutes from "./loginRoutes";
-import { AuthProvider, useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/AuthContext";
 import { useEffect } from "react";
 import { supabase } from "../lib/supabase";
 import { useNavigation } from "@react-navigation/native";
@@ -14,7 +14,7 @@ import { StackActions } from "@react-navigation/native";
 const Stack = createNativeStackNavigator();
 
 export default function Routes() {
-  const { setAuth, setUserData, user } = useAuth();
+  const { setAuth, setUserData } = useAuth();
   const navigation = useNavigation();
 
   useEffect(() => {

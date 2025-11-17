@@ -1,10 +1,7 @@
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   ActivityIndicator,
-  Image,
   FlatList,
 } from "react-native";
 import React, {

@@ -1,12 +1,10 @@
 import {
   View,
-  Text,
-  TextInput,
   TouchableOpacity,
   Alert,
   ActivityIndicator,
 } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
 import { StackActions, useNavigation } from "@react-navigation/native";
 
@@ -19,7 +17,6 @@ import ThemedText from "../../components/themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../contexts/ThemeContext";
 import colors from "../../../constants/colors";
-import { supabase } from "../../lib/supabase";
 import Icon from "../../../assets/icons";
 import { QuizItem } from "../../components/quizItem/QuizItem";
 import { savePlant, saveSuggestedPlant } from "../../../services/plantService";

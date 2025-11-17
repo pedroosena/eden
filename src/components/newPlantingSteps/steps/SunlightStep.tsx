@@ -1,10 +1,8 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from "react-native";
+import { View, StyleSheet, TouchableOpacity, Image, ActivityIndicator } from "react-native";
 import React, { useEffect, useState } from "react";
 import ThemedText from "../../themedComponents/ThemedText";
-import Icon from "../../../../assets/icons";
-import { useTheme } from "../../../contexts/ThemeContext";
 import colors from "../../../../constants/colors";
-import { FontAwesome5 } from "@expo/vector-icons";
+
 import { translateText } from "../../../../services/translateService";
 
 export default function SunlightStep({ data, onNext, onBack, theme }) {
@@ -29,7 +27,7 @@ export default function SunlightStep({ data, onNext, onBack, theme }) {
     "full sun": {
       description:
         "Isso significa que ela precisa de luz solar direta por pelo menos 6 horas por dia. O lugar perfeito para ela são jardins e varandas!",
-      image: require("../../../../assets/images/full_sun.png"),
+      image: require("../../../../assets/images/full_sun.jpg"),
     },
     "part shade": {
       description:
@@ -39,12 +37,12 @@ export default function SunlightStep({ data, onNext, onBack, theme }) {
     "full shade": {
       description:
         "Isso significa que ela precisa apenas de luz solar filtrada ou artificial. O lugar perfeito para ela são ambientes internos com pouca luz natural.",
-      image: require("../../../../assets/images/full_shade.png"),
+      image: require("../../../../assets/images/full_shade.jpg"),
     },
     "sun-part shade": {
       description:
         "Isso significa que ela pode crescer tanto em sol pleno (luz solar direta por pelo menos 6 horas) quanto em meia-sombra (luz solar filtrada ou sol direto por 3 a 6 horas). Vai bem em jardins ensolarados, varandas ou locais que recebem sol em parte do dia.",
-      image: require("../../../../assets/images/sun_part_shade.png"),
+      image: require("../../../../assets/images/sun_part_shade.jpg"),
     },
   };
 
@@ -65,10 +63,6 @@ export default function SunlightStep({ data, onNext, onBack, theme }) {
     <View style={[styles.header, { borderColor: theme.foreground }]}>
       <View style={styles.titleContainer}>
         <ThemedText type="title" color={theme.title}>Luz solar</ThemedText>
-
-        <View style={styles.nextButton}>
-          <FontAwesome5 name="step-forward" size={10} color="#fff" />
-        </View>
       </View>
 
         <ThemedText>

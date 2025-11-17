@@ -1,16 +1,10 @@
 import {
   View,
-  Text,
-  Pressable,
-  Alert,
-  Touchable,
-  TouchableOpacity,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback } from "react";
 
 import {
   BottomSheetModal,
-  BottomSheetView,
   BottomSheetBackdrop,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
@@ -18,23 +12,16 @@ import {
 import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
-import {
-  getTrail,
-  updateTrail,
-  updateTrailStep,
-} from "../../../../services/trailService";
-import { getPlant } from "../../../../services/plantService";
-import { daysDifference, formatDateTime } from "../../../utils/date";
-import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
+
 import { Image } from "expo-image";
-import { ScrollView } from "react-native-gesture-handler";
+
 import colors from "../../../../constants/colors";
 
 export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
 
 
   const { theme } = useTheme();
-  const [loading, setLoading] = useState(false);
+ 
 
   const getColor = () => {
     switch (data?.type) {
@@ -87,6 +74,9 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
             source={{ uri: data.image }}
             style={{ width: "100%", height: 200, borderRadius: 12, marginBottom: 16 }}
             contentFit="cover"
+            transition={1000}
+            placeholder={require("../../../../assets/images/image_placeholder.png")}
+            placeholderContentFit="cover"
           />
         )}
         </>
@@ -98,6 +88,9 @@ export default function ArticleModal({ ref, snapPoints, data, onDismiss }) {
               source={{ uri: data.image }}
               style={{ width: "100%", height: 200, borderRadius: 12, marginBottom: 16 }}
               contentFit="cover"
+              transition={1000}
+              placeholder={require("../../../../assets/images/image_placeholder.png")}
+              placeholderContentFit="cover"
             />
           )}
             <ThemedText type="subtitle" style={{ color: getColor() }}>

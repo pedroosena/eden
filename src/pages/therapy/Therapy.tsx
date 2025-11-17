@@ -47,7 +47,7 @@ import AutoTooltip from "../../components/autoTooltip/AutoTooltip";
 import { LinearGradient } from "expo-linear-gradient";
 import { MotiView } from "moti";
 
-export default function Sustainability() {
+export default function Therapy() {
   const [tooltipKey, setTooltipKey] = useState(0);
   const { theme } = useTheme();
   const { user } = useAuth();
@@ -223,8 +223,8 @@ export default function Sustainability() {
           }}
         >
           <HeaderTitle
-            title={"Olá, " + user?.name}
-            subtitle="Vamos cuidar da sua horta hoje?"
+            title={"Hortoterapia"}
+            subtitle="Cuidar da horta também é cuidar de você!"
           />
         </MotiView>
 
@@ -278,7 +278,7 @@ export default function Sustainability() {
               </MotiView>
             </TouchableOpacity>
           </View>
-          <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" />
+          {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir trilhas" /> */}
           {trailsLoading ? (
             <View style={styles.trailPlaceholderContainer}>
               <ActivityIndicator size={20} color={theme.primary} />
@@ -449,11 +449,11 @@ export default function Sustainability() {
             </TouchableOpacity>
           </View>
 
-          <AutoTooltip
+          {/* <AutoTooltip
             key={`${tooltipKey}-1`}
             message="Expandir artigos"
             top={470}
-          />
+          /> */}
 
           {expandArticles ? (
             <>

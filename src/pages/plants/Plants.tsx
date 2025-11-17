@@ -8,12 +8,9 @@ import React, {
 
 import {
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   FlatList,
-  Button,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
@@ -31,11 +28,10 @@ import { useTheme } from "../../contexts/ThemeContext";
 
 import SettingsModal from "../../components/modals/settingsModal/SettingsModal";
 import { useAuth } from "../../contexts/AuthContext";
-import { getTrails, getUserTrails } from "../../../services/trailService";
+import { getUserTrails } from "../../../services/trailService";
 import { getPlant, getSuggestedPlants } from "../../../services/plantService";
 import PlantItem from "../../components/plantItem/PlantItem";
 import SuggestedPlantItem from "../../components/suggestedPlantItem/SuggestedPlantItem";
-import PlantDetails from "../../components/plantDetails/PlantDetails";
 import PlantModal from "../../components/modals/plantModal/PlantModal";
 import { getArticlesByGenre } from "../../../services/databaseService";
 import ArticleItem from "../../components/articleItem/ArticleItem";
@@ -83,14 +79,7 @@ export default function Plants() {
   const trailModalRef = useRef<BottomSheetModal>(null);
   const trailSnapPoints = useMemo(() => ["40%", "80%"], []);
 
-  const handlePresentTrailModal = useCallback(() => {
-    trailModalRef.current?.present();
-  }, []);
 
-  function selectTrail(item) {
-    handlePresentTrailModal();
-    setSelectedTrail(item);
-  }
 
   const articleModalRef = useRef<BottomSheetModal>(null);
   const articleSnapPoints = useMemo(() => ["40%"], []);
@@ -236,7 +225,7 @@ export default function Plants() {
         >
           <HeaderTitle
             title={"Olá, " + user?.name}
-            subtitle="Vamos cuidar da sua horta hoje?"
+            subtitle="Aqui está o seu jardim!"
           />
         </MotiView>
 
@@ -261,7 +250,7 @@ export default function Plants() {
           />
         </MotiView>
 
-        <AutoTooltip key={`${tooltipKey}-0`} message="Expandir plantas" />
+        {/* <AutoTooltip key={`${tooltipKey}-0`} message="Expandir plantas" /> */}
 
         <MotiView
           from={{ opacity: 0, scale: 0.98 }}
@@ -320,7 +309,7 @@ export default function Plants() {
               ))}
 
               <ThemedText style={{ marginVertical: 10 }}>
-                Suas plantas chegeram ao fim...
+                Suas plantas chegaram ao fim...
               </ThemedText>
             </>
           ) : (
@@ -409,11 +398,11 @@ export default function Plants() {
           )}
         </MotiView>
 
-        <AutoTooltip
+        {/* <AutoTooltip
           key={`${tooltipKey}-1`}
           message="Expandir artigos"
           top={580}
-        />
+        /> */}
 
         <MotiView
           from={{ opacity: 0, scale: 0.98 }}

@@ -1,11 +1,10 @@
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, StyleSheet, TouchableOpacity, Image } from "react-native";
 import React, { useEffect, useState } from "react";
 import colors from "../../../../constants/colors";
 import ThemedText from "../../themedComponents/ThemedText";
 import Icon from "../../../../assets/icons";
 
-import { FontAwesome5 } from "@expo/vector-icons";
-import { useTheme } from "../../../contexts/ThemeContext";
+
 import { translateText } from "../../../../services/translateService";
 
 
@@ -52,10 +51,6 @@ export default function SoilStep({ data, onNext, theme }) {
       <View style={[styles.header, { borderColor: theme.foreground }]}>
         <View style={styles.titleContainer}>
           <ThemedText type="title" color={theme.title}>Solo</ThemedText>
-
-          <View style={styles.nextButton}>
-            <FontAwesome5 name="step-forward" size={10} color="#fff" />
-          </View>
         </View>
 
         <ThemedText>{generateSoilText(translatedSoil)}</ThemedText>

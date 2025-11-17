@@ -1,12 +1,7 @@
 import {
   View,
-  Text,
-  Pressable,
-  Alert,
-  Touchable,
-  TouchableOpacity,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 
 import {
   BottomSheetModal,
@@ -14,19 +9,13 @@ import {
   BottomSheetBackdrop,
 } from "@gorhom/bottom-sheet";
 
-import ThemedText from "../../themedComponents/ThemedText";
 import styles from "./styles";
 import { useTheme } from "../../../contexts/ThemeContext";
 import {
   createTrail,
-  getTrail,
   updateTrail,
-  updateTrailStep,
 } from "../../../../services/trailService";
-import { getPlant } from "../../../../services/plantService";
-import { daysDifference, formatDateTime } from "../../../utils/date";
 import NewPlantingSteps from "../../newPlantingSteps/NewPlantingSteps";
-import { Image } from "expo-image";
 import PlantDetails from "../../plantDetails/PlantDetails";
 import { useAuth } from "../../../contexts/AuthContext";
 

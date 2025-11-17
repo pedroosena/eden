@@ -1,4 +1,4 @@
-import { View, Text, Pressable, Alert } from "react-native";
+import { View, Pressable, Alert } from "react-native";
 import React, { useCallback, useContext } from "react";
 
 import {
@@ -7,7 +7,7 @@ import {
   BottomSheetBackdrop,
 } from "@gorhom/bottom-sheet";
 
-import ThemedView from "../../themedComponents/ThemedView";
+
 import ThemedText from "../../themedComponents/ThemedText";
 
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -15,9 +15,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import styles from "./styles";
 import { ThemeContext, useTheme } from "../../../contexts/ThemeContext";
 import { supabase } from "../../../lib/supabase";
-import { useAuth } from "../../../contexts/AuthContext";
 
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 
 export default function SettingsModal({ ref, snapPoints }) {
   const { toggleTheme, theme } = useTheme();
@@ -26,10 +25,7 @@ export default function SettingsModal({ ref, snapPoints }) {
 
   const isDark = currentTheme === "dark";
 
-
-  const { setAuth } = useAuth();
   const navigation = useNavigation();
-  const route = useRoute();
 
 
 

@@ -25,11 +25,13 @@ export async function createReminder(userId, trailId, plantId, date, type) {
 
   //convertendo de timestamp pra date
   const originalDate = new Date(date);
-  const notificationDate = new Date(originalDate.getTime()); 
+  const notificationDate = new Date(originalDate.getTime());
+
+  const randomMinute = Math.floor(Math.random() * 60);
 
   //mudando o horario da notificação para 12h sempre
-  notificationDate.setHours(12);
-  notificationDate.setMinutes(0);
+  notificationDate.setHours(17);
+  notificationDate.setMinutes(randomMinute);
   notificationDate.setSeconds(0);
 
   const notificationId = await scheduleReminderNotification(

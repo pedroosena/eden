@@ -2,7 +2,6 @@ import { View } from "react-native";
 import React from "react";
 import { Picker } from "@react-native-picker/picker";
 import ThemedText from "../themedComponents/ThemedText";
-import { useTheme } from "../../contexts/ThemeContext";
 import styles from "./styles";
 
 export default function FilterPicker({ value, onValueChange, items, label, theme }) {
